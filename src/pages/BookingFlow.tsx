@@ -13,10 +13,15 @@ import type { Booking, Payment } from '../types';
 import { CustomerLoginModal } from '../components/CustomerLoginModal';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { PropertyGalleryModal } from '../components/PropertyGalleryModal';
+import { saveBookingDraft, getBookingDraftById, removeBookingDraft } from '../services/draftBooking';
 
 export const BookingFlow: React.FC = () => {
   const { rooms, bookings, payments, mahalConfig, addBooking, setView, currentUserRole, customerUser } = useApp();
   const [showAuthModal, setShowAuthModal] = useState(false);
+
+  // Draft tracking
+  const [draftId, setDraftId] = useState<string>(() => `DRAFT-${Date.now()}`);
+  const [draftAlertMsg, setDraftAlertMsg] = useState<string>('');
 
   // Gallery Modal
   const [galleryModalOpen, setGalleryModalOpen] = useState(false);
@@ -78,6 +83,62 @@ export const BookingFlow: React.FC = () => {
       const query = hash.substring(hash.indexOf('?') + 1);
       const params = new URLSearchParams(query);
       
+      const draftParam = params.get('draftId');
+      const changeRoom = params.get('changeRoom');
+      if (draftParam) {
+        const draft = getBookingDraftById(draftParam);
+        if (draft) {
+          setDraftId(draft.id);
+          setServiceType(draft.serviceType);
+          setCheckIn(draft.checkIn);
+          setCheckOut(draft.checkOut);
+          setEventDate(draft.eventDate);
+          setRoomType(draft.roomType);
+          setRoomCount(draft.roomCount);
+          setGuestCount(draft.guestCount);
+          setExtraBeds(draft.extraBeds);
+          setExtraBedPrice(draft.extraBedPrice);
+          setMahalPackage(draft.mahalPackage);
+          setMahalEventType(draft.mahalEventType);
+          setMahalDecor(draft.mahalDecor);
+          setMahalCatering(draft.mahalCatering);
+          if (draft.customerName) setCustName(draft.customerName);
+          if (draft.customerPhone) setCustPhone(draft.customerPhone);
+          if (draft.customerEmail) setCustEmail(draft.customerEmail);
+          setCustAddress(draft.custAddress || '');
+          setCustDocType(draft.custDocType || 'Aadhaar Card');
+          setCustDocNum(draft.custDocNum || '');
+          setCustSpecial(draft.custSpecial || '');
+          setCompanyName(draft.companyName || '');
+          setCompanyGst(draft.companyGst || '');
+          setDiscount(draft.discount || 0);
+          setAdvancePaid(draft.advancePaid || 0);
+
+          if (changeRoom === '1') {
+            setStep(3);
+            setDraftAlertMsg(`Your previously selected ${draft.roomType} room is not available for these dates. Please choose another available room below.`);
+          } else if (draft.serviceType === 'room' && draft.checkIn && draft.checkOut) {
+            const avail = bookingService.checkRoomAvailability(
+              draft.checkIn,
+              draft.checkOut,
+              draft.roomType,
+              draft.roomCount,
+              rooms,
+              bookings
+            );
+            if (!avail.available) {
+              setStep(3);
+              setDraftAlertMsg(`Your previously selected ${draft.roomType} room is no longer available for ${draft.checkIn} to ${draft.checkOut}. Please choose other rooms.`);
+            } else {
+              setStep(draft.step || 3);
+            }
+          } else {
+            setStep(draft.step || 3);
+          }
+          return;
+        }
+      }
+
       const service = params.get('service');
       if (service === 'room') {
         setServiceType('room');
@@ -115,6 +176,49 @@ export const BookingFlow: React.FC = () => {
       setCustEmail(customerUser.email);
     }
   }, [customerUser, currentUserRole]);
+
+  // Auto-save incomplete booking as draft whenever user reaches step >= 2
+  useEffect(() => {
+    if (step >= 2 && step < 7) {
+      const phone = (custPhone || customerUser?.phone || '').trim();
+      if (phone) {
+        saveBookingDraft({
+          id: draftId,
+          customerPhone: phone,
+          customerName: (custName || customerUser?.name || '').trim(),
+          customerEmail: (custEmail || customerUser?.email || '').trim(),
+          step,
+          serviceType,
+          checkIn,
+          checkOut,
+          eventDate,
+          roomType,
+          roomCount,
+          guestCount,
+          extraBeds,
+          extraBedPrice,
+          mahalPackage,
+          mahalEventType,
+          mahalDecor,
+          mahalCatering,
+          custAddress,
+          custDocType,
+          custDocNum,
+          custSpecial,
+          companyName,
+          companyGst,
+          discount,
+          advancePaid,
+          updatedAt: new Date().toISOString()
+        });
+      }
+    }
+  }, [
+    step, draftId, serviceType, checkIn, checkOut, eventDate, roomType, roomCount,
+    guestCount, extraBeds, extraBedPrice, mahalPackage, mahalEventType, mahalDecor,
+    mahalCatering, custName, custPhone, custEmail, custAddress, custDocType, custDocNum,
+    custSpecial, companyName, companyGst, discount, advancePaid, customerUser
+  ]);
 
   // Compute Invoice Financials dynamically
   const getInvoiceData = () => {
@@ -277,6 +381,7 @@ export const BookingFlow: React.FC = () => {
 
     const res = addBooking(bData);
     if (res.success && res.id) {
+      removeBookingDraft(draftId);
       setConfirmedBookingId(res.id);
       
       // Compile final booking object for printing reference
@@ -455,6 +560,23 @@ export const BookingFlow: React.FC = () => {
 
               {serviceType === 'room' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                  {draftAlertMsg && (
+                    <div style={{
+                      backgroundColor: '#FEF2F2',
+                      border: '1.5px solid #FCA5A5',
+                      color: '#991B1B',
+                      padding: '12px 16px',
+                      borderRadius: '10px',
+                      fontSize: '0.85rem',
+                      fontWeight: 700,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}>
+                      <ShieldAlert size={18} color="#DC2626" style={{ flexShrink: 0 }} />
+                      <span>{draftAlertMsg}</span>
+                    </div>
+                  )}
                   <div className="modern-grid">
                     <div className="modern-input-group">
                       <label className="modern-label">SUITE TYPE</label>

@@ -2,20 +2,23 @@ import React, { useState, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { 
   Calendar, User, Phone, Mail, ShieldCheck, AlertCircle, Check, 
-  Download, Printer, Camera, UploadCloud, Award,
-  Bed, Building, Sparkles, QrCode 
+  Download, Printer, Camera, UploadCloud,
+  Bed, Building, QrCode, Trash2, ArrowRight 
 } from 'lucide-react';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { printInvoice } from '../utils/invoicePrinter';
 import { generateInvoicePdf } from '../utils/pdfGenerator';
 import { UpiPaymentModal } from '../components/UpiPaymentModal';
+import { bookingService } from '../services/bookingService';
+import { getBookingDraftsForPhone, removeBookingDraft } from '../services/draftBooking';
 import type { Booking } from '../types';
 
 export const PublicProfile: React.FC = () => {
-  const { bookings, customerUser, setView, addToast, payments, updateBooking, addPayment } = useApp();
+  const { bookings, rooms, customerUser, setView, addToast, payments, updateBooking, addPayment } = useApp();
 
-  const [activeTab, setActiveTab] = useState<'bookings' | 'documents' | 'loyalty'>('bookings');
+  const [activeTab, setActiveTab] = useState<'bookings' | 'documents'>('bookings');
   const [payingBooking, setPayingBooking] = useState<Booking | null>(null);
+  const [, setDraftVersion] = useState(0);
   
   // Custom customer avatar and ID document states backed by localStorage / Cloudinary
   const [profileAvatar, setProfileAvatar] = useState<string>(() => {
@@ -63,11 +66,12 @@ export const PublicProfile: React.FC = () => {
     );
   }
 
-  // Filter bookings belonging to this customer phone
+  // Filter bookings & drafts belonging to this customer phone
   const cleanPhone = customerUser.phone.replace(/\D/g, '');
   const guestBookings = bookings.filter(
     b => b.customerPhone && b.customerPhone.replace(/\D/g, '') === cleanPhone
   );
+  const guestDrafts = getBookingDraftsForPhone(customerUser.phone);
 
   const totalSpent = guestBookings.reduce((sum, b) => sum + (b.financials?.total || 0), 0);
   const totalStays = guestBookings.filter(b => b.status === 'Completed' || b.status === 'Checked-in').length;
@@ -269,9 +273,6 @@ export const PublicProfile: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <h2 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800 }}>{customerUser.name}</h2>
-              <span style={{ backgroundColor: 'rgba(201, 162, 39, 0.25)', border: '1px solid #C9A227', color: '#FDE047', padding: '3px 10px', borderRadius: '20px', fontSize: '0.72rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Award size={12} /> SV Member
-              </span>
             </div>
             
             <div style={{ display: 'flex', gap: '18px', fontSize: '0.85rem', color: '#E2E8F0', marginTop: '6px', flexWrap: 'wrap' }}>
@@ -313,7 +314,7 @@ export const PublicProfile: React.FC = () => {
             transition: 'all 0.2s'
           }}
         >
-          <Calendar size={18} /> My Stays & Bookings ({guestBookings.length})
+          <Calendar size={18} /> My Stays & Bookings ({guestBookings.length + guestDrafts.length})
         </button>
 
         <button
@@ -335,32 +336,133 @@ export const PublicProfile: React.FC = () => {
         >
           <UploadCloud size={18} /> My ID Proof & Documents
         </button>
-
-        <button
-          onClick={() => setActiveTab('loyalty')}
-          style={{
-            padding: '12px 20px',
-            backgroundColor: 'transparent',
-            border: 'none',
-            borderBottom: activeTab === 'loyalty' ? '3px solid #6320EE' : '3px solid transparent',
-            color: activeTab === 'loyalty' ? '#6320EE' : '#64748B',
-            fontWeight: 800,
-            fontSize: '0.925rem',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            transition: 'all 0.2s'
-          }}
-        >
-          <Sparkles size={18} /> Benefits & Loyalty
-        </button>
       </div>
 
-      {/* TAB CONTENT 1: BOOKINGS */}
+      {/* TAB CONTENT 1: BOOKINGS & DRAFTS */}
       {activeTab === 'bookings' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-          {guestBookings.length === 0 ? (
+          {/* Saved Draft Bookings (auto-saved when user stopped mid-flow) */}
+          {guestDrafts.map((draft) => {
+            const isRoomDraft = draft.serviceType === 'room';
+            const avail = isRoomDraft && draft.checkIn && draft.checkOut
+              ? bookingService.checkRoomAvailability(draft.checkIn, draft.checkOut, draft.roomType, draft.roomCount, rooms, bookings)
+              : (!isRoomDraft && draft.eventDate
+                ? bookingService.checkMahalAvailability(draft.eventDate, bookings)
+                : { available: true });
+
+            return (
+              <div
+                key={draft.id}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '18px',
+                  border: avail.available ? '1.5px solid #BFDBFE' : '1.5px solid #FCA5A5',
+                  padding: '22px',
+                  boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '14px'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#D97706', backgroundColor: '#FEF3C7', padding: '3px 10px', borderRadius: '6px' }}>
+                        DRAFT • Stopped at Step {draft.step}
+                      </span>
+                      <span style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 800,
+                        color: avail.available ? '#15803D' : '#DC2626',
+                        backgroundColor: avail.available ? '#DCFCE7' : '#FEE2E2',
+                        padding: '3px 10px',
+                        borderRadius: '6px'
+                      }}>
+                        {avail.available ? '● Room Available' : '● Not Available — Choose Other Rooms'}
+                      </span>
+                    </div>
+                    <h4 style={{ margin: 0, fontSize: '1.15rem', color: '#0F2942', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {isRoomDraft ? <Bed size={18} color="#2563EB" /> : <Building size={18} color="#C9A227" />}
+                      {isRoomDraft ? `${draft.roomType} (${draft.roomCount} Room${draft.roomCount > 1 ? 's' : ''})` : `SV Mahal (${draft.mahalPackage})`}
+                    </h4>
+                    <span style={{ fontSize: '0.8rem', color: '#64748B' }}>
+                      Dates: <strong>{isRoomDraft ? `${draft.checkIn || 'TBD'} to ${draft.checkOut || 'TBD'}` : (draft.eventDate || 'TBD')}</strong>
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => setView(`public/book?draftId=${draft.id}${!avail.available ? '&changeRoom=1' : ''}`)}
+                      style={{
+                        padding: '9px 16px',
+                        backgroundColor: avail.available ? '#2563EB' : '#DC2626',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: '8px',
+                        fontSize: '0.8rem',
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <span>{avail.available ? 'Resume Draft' : 'Choose Other Rooms'}</span>
+                      <ArrowRight size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeBookingDraft(draft.id);
+                        setDraftVersion(v => v + 1);
+                        addToast('Draft Removed', 'Saved booking draft discarded.', 'info');
+                      }}
+                      style={{
+                        padding: '9px 12px',
+                        backgroundColor: '#F8FAFC',
+                        color: '#64748B',
+                        border: '1px solid #CBD5E1',
+                        borderRadius: '8px',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      <Trash2 size={14} /> Discard
+                    </button>
+                  </div>
+                </div>
+
+                {!avail.available && (
+                  <div style={{
+                    backgroundColor: '#FEF2F2',
+                    border: '1px solid #FCA5A5',
+                    borderRadius: '10px',
+                    padding: '10px 14px',
+                    fontSize: '0.8rem',
+                    color: '#991B1B',
+                    fontWeight: 700,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}>
+                    <AlertCircle size={16} color="#DC2626" style={{ flexShrink: 0 }} />
+                    <span>
+                      {isRoomDraft
+                        ? `The selected ${draft.roomType} room is not available for ${draft.checkIn} to ${draft.checkOut}. Please choose other rooms.`
+                        : `SV Mahal is no longer available on ${draft.eventDate}. Please select another date.`}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {guestBookings.length === 0 && guestDrafts.length === 0 ? (
             <div style={{ padding: '60px 24px', textAlign: 'center', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 4px 14px rgba(0,0,0,0.03)' }}>
               <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px auto', border: '1px dashed #CBD5E1' }}>
                 <Calendar size={30} color="#94A3B8" />
@@ -691,36 +793,6 @@ export const PublicProfile: React.FC = () => {
               </button>
             </div>
           )}
-        </div>
-      )}
-
-      {/* TAB CONTENT 3: LOYALTY & REWARDS */}
-      {activeTab === 'loyalty' && (
-        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', border: '1px solid #E2E8F0', padding: '32px', boxShadow: '0 4px 18px rgba(0,0,0,0.03)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '20px' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '14px', backgroundColor: '#FFFBEB', color: '#C9A227', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #FDE68A' }}>
-              <Award size={24} />
-            </div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#0F2942', fontWeight: 800 }}>SV Patron Club Membership</h3>
-              <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: '#64748B' }}>Priority reservations and exclusive banquet perks at Chengam</p>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginTop: '24px' }}>
-            <div style={{ padding: '20px', borderRadius: '14px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-              <strong style={{ fontSize: '0.9rem', color: '#0F2942', display: 'block', marginBottom: '6px' }}>⚡ Express Reception Check-in</strong>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748B', lineHeight: 1.4 }}>Verified ID holders can directly receive room keys at front desk without physical paper forms.</p>
-            </div>
-            <div style={{ padding: '20px', borderRadius: '14px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-              <strong style={{ fontSize: '0.9rem', color: '#0F2942', display: 'block', marginBottom: '6px' }}>🎁 Best Price Guarantee</strong>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748B', lineHeight: 1.4 }}>Direct bookings on our guest portal get preferential tariffs compared to OTA aggregators.</p>
-            </div>
-            <div style={{ padding: '20px', borderRadius: '14px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-              <strong style={{ fontSize: '0.9rem', color: '#0F2942', display: 'block', marginBottom: '6px' }}>🏛️ Priority Banquet Hall Dates</strong>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748B', lineHeight: 1.4 }}>Hold tentative wedding dates at SV Mahal for up to 48 hours without immediate forfeiting.</p>
-            </div>
-          </div>
         </div>
       )}
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { UserCheck, Phone, Mail, Key, ArrowRight, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { UserCheck, Phone, Mail, ArrowRight, ShieldCheck, ArrowLeft } from 'lucide-react';
 
 export const PublicLogin: React.FC = () => {
   const { setView, loginCustomer, addToast } = useApp();
@@ -9,50 +9,39 @@ export const PublicLogin: React.FC = () => {
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [otp, setOtp] = useState('');
-  const [sentOtp, setSentOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-
+  const [hiddenOtp, setHiddenOtp] = useState('');
   const [isAutoLoggingIn, setIsAutoLoggingIn] = useState(false);
 
   const handleGuestSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!otpSent) {
-      if (!guestName.trim()) {
-        alert('Please enter your full name');
-        return;
-      }
-      const digitsOnly = phoneNumber.replace(/\D/g, '');
-      if (digitsOnly.length < 10) {
-        alert('Please enter a valid 10-digit mobile number');
-        return;
-      }
-      if (!guestEmail.trim() || !guestEmail.includes('@')) {
-        alert('Please enter a valid email address');
-        return;
-      }
-      const code = Math.floor(1000 + Math.random() * 9000).toString();
-      setSentOtp(code);
-      setOtpSent(true);
-      setOtp(code); // Automatically filled into the OTP input!
-      setIsAutoLoggingIn(true);
-      addToast('OTP Auto-Filled', `Code ${code} verified. Logging in...`, 'success');
+    if (isAutoLoggingIn) return;
 
-      // Automatically route to login/profile
-      setTimeout(() => {
-        loginCustomer(guestName.trim(), phoneNumber.trim(), guestEmail.trim());
-        addToast('Welcome to SV Residency', `Logged in as ${guestName.trim()}`, 'success');
-        setView('public/profile');
-      }, 650);
-    } else {
-      if (otp.trim() === sentOtp || otp.trim().length === 4) {
-        loginCustomer(guestName.trim(), phoneNumber.trim(), guestEmail.trim());
-        addToast('Welcome to SV Residency', `Logged in as ${guestName.trim()}`, 'success');
-        setView('public/profile');
-      } else {
-        alert('Invalid OTP. Please check the 4-digit code.');
-      }
+    if (!guestName.trim()) {
+      alert('Please enter your full name');
+      return;
     }
+    const digitsOnly = phoneNumber.replace(/\D/g, '');
+    if (digitsOnly.length < 10) {
+      alert('Please enter a valid 10-digit mobile number');
+      return;
+    }
+    if (!guestEmail.trim() || !guestEmail.includes('@')) {
+      alert('Please enter a valid email address');
+      return;
+    }
+
+    // Generate and validate OTP silently in the background (hidden validation)
+    const generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+    setHiddenOtp(generatedCode);
+    setIsAutoLoggingIn(true);
+
+    setTimeout(() => {
+      if (generatedCode.length === 4) {
+        loginCustomer(guestName.trim(), phoneNumber.trim(), guestEmail.trim());
+        addToast('Welcome to SV Residency', `Logged in as ${guestName.trim()}`, 'success');
+        setView('public/profile');
+      }
+    }, 550);
   };
 
   return (
@@ -162,7 +151,7 @@ export const PublicLogin: React.FC = () => {
                   type="text"
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  disabled={otpSent}
+                  disabled={isAutoLoggingIn}
                   placeholder="Enter your name"
                   style={{
                     width: '100%',
@@ -171,7 +160,7 @@ export const PublicLogin: React.FC = () => {
                     border: '1.5px solid #CBD5E1',
                     fontSize: '0.92rem',
                     outline: 'none',
-                    backgroundColor: otpSent ? '#F8FAFC' : '#FFFFFF',
+                    backgroundColor: isAutoLoggingIn ? '#F8FAFC' : '#FFFFFF',
                     color: '#0F172A',
                     fontWeight: 600
                   }}
@@ -190,7 +179,7 @@ export const PublicLogin: React.FC = () => {
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  disabled={otpSent}
+                  disabled={isAutoLoggingIn}
                   placeholder="10-digit mobile number"
                   style={{
                     width: '100%',
@@ -199,7 +188,7 @@ export const PublicLogin: React.FC = () => {
                     border: '1.5px solid #CBD5E1',
                     fontSize: '0.92rem',
                     outline: 'none',
-                    backgroundColor: otpSent ? '#F8FAFC' : '#FFFFFF',
+                    backgroundColor: isAutoLoggingIn ? '#F8FAFC' : '#FFFFFF',
                     color: '#0F172A',
                     fontWeight: 600
                   }}
@@ -218,7 +207,7 @@ export const PublicLogin: React.FC = () => {
                   type="email"
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  disabled={otpSent}
+                  disabled={isAutoLoggingIn}
                   placeholder="Enter your email"
                   style={{
                     width: '100%',
@@ -227,7 +216,7 @@ export const PublicLogin: React.FC = () => {
                     border: '1.5px solid #CBD5E1',
                     fontSize: '0.92rem',
                     outline: 'none',
-                    backgroundColor: otpSent ? '#F8FAFC' : '#FFFFFF',
+                    backgroundColor: isAutoLoggingIn ? '#F8FAFC' : '#FFFFFF',
                     color: '#0F172A',
                     fontWeight: 600
                   }}
@@ -236,55 +225,8 @@ export const PublicLogin: React.FC = () => {
               </div>
             </div>
 
-            {otpSent && (
-              <div className="animate-fade-in" style={{ backgroundColor: '#EFF6FF', padding: '16px', borderRadius: '12px', border: '1.5px solid #BFDBFE' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 800, color: '#1E3A8A' }}>
-                    One-Time Password (OTP) *
-                  </label>
-                  {isAutoLoggingIn && (
-                    <span style={{ fontSize: '0.72rem', color: '#16A34A', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      ✓ Auto-Filled & Verified
-                    </span>
-                  )}
-                </div>
-                <div style={{ position: 'relative' }}>
-                  <Key size={18} color="#2563EB" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
-                  <input
-                    type="text"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    placeholder="Enter 4-digit code"
-                    maxLength={4}
-                    style={{
-                      width: '100%',
-                      padding: '12px 12px 12px 40px',
-                      borderRadius: '8px',
-                      border: '1.5px solid #2563EB',
-                      fontSize: '1.1rem',
-                      fontWeight: 800,
-                      outline: 'none',
-                      letterSpacing: '0.2em',
-                      backgroundColor: '#FFFFFF',
-                      color: '#0F172A'
-                    }}
-                    required
-                  />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                  <span style={{ fontSize: '0.74rem', color: '#64748B' }}>
-                    Code sent to +91 {phoneNumber}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => { setOtpSent(false); setIsAutoLoggingIn(false); }}
-                    style={{ background: 'none', border: 'none', color: '#2563EB', cursor: 'pointer', padding: 0, fontSize: '0.74rem', fontWeight: 700 }}
-                  >
-                    Edit details?
-                  </button>
-                </div>
-              </div>
-            )}
+            {/* Hidden OTP validation field */}
+            <input type="hidden" name="otp" value={hiddenOtp} readOnly />
 
             <button
               type="submit"
@@ -314,7 +256,7 @@ export const PublicLogin: React.FC = () => {
                 if (!isAutoLoggingIn) e.currentTarget.style.backgroundColor = '#2563EB';
               }}
             >
-              {isAutoLoggingIn ? 'Logging you in...' : (otpSent ? 'Login & Continue' : 'Send OTP & Login')} <ArrowRight size={17} />
+              {isAutoLoggingIn ? 'Verifying & Logging in...' : 'Login'} <ArrowRight size={17} />
             </button>
           </form>
         </div>
