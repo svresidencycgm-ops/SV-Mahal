@@ -1,272 +1,78 @@
 import type { Room, MahalConfig, Booking, Customer, Payment, Expense, AuditLog, Notification } from '../types';
 
 export const SEED_ROOMS: Room[] = [
-  // 1st Floor - 10 rooms (101-110)
-  // Standard Rooms: 101-105
-  {
-    id: 'room-101',
-    number: '101',
-    type: 'Standard',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'Queen Bed',
-    price: 1500,
-    amenities: ['Free Wi-Fi', 'TV', 'Intercom', 'Attached Bathroom'],
-    status: 'Available',
-    description: 'A comfortable standard room ideal for budget travelers, featuring essential amenities and a cozy queen bed.',
-    images: ['/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg', '/images/property/reception-desk.jpg']
-  },
-  {
-    id: 'room-102',
-    number: '102',
-    type: 'Standard',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'Queen Bed',
-    price: 1500,
-    amenities: ['Free Wi-Fi', 'TV', 'Intercom', 'Attached Bathroom'],
-    status: 'Available',
-    description: 'A comfortable standard room ideal for budget travelers, featuring essential amenities and a cozy queen bed.',
-    images: ['/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg', '/images/property/reception-desk.jpg']
-  },
-  {
-    id: 'room-103',
-    number: '103',
-    type: 'Standard',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'Queen Bed',
-    price: 1500,
-    amenities: ['Free Wi-Fi', 'TV', 'Intercom', 'Attached Bathroom'],
-    status: 'Available',
-    description: 'A comfortable standard room ideal for budget travelers, featuring essential amenities and a cozy queen bed.',
-    images: ['/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg', '/images/property/reception-desk.jpg']
-  },
-  {
-    id: 'room-104',
-    number: '104',
-    type: 'Standard',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'Queen Bed',
-    price: 1500,
-    amenities: ['Free Wi-Fi', 'TV', 'Intercom', 'Attached Bathroom'],
-    status: 'Available',
-    description: 'A comfortable standard room ideal for budget travelers, featuring essential amenities and a cozy queen bed.',
-    images: ['/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg', '/images/property/reception-desk.jpg']
-  },
-  {
-    id: 'room-105',
-    number: '105',
-    type: 'Standard',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'Queen Bed',
-    price: 1500,
-    amenities: ['Free Wi-Fi', 'TV', 'Intercom', 'Attached Bathroom'],
-    status: 'Available',
-    description: 'A comfortable standard room ideal for budget travelers, featuring essential amenities and a cozy queen bed.',
-    images: ['/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg', '/images/property/reception-desk.jpg']
-  },
-  // Deluxe Rooms: 106-110
-  {
-    id: 'room-106',
-    number: '106',
-    type: 'Deluxe',
-    floor: '1st Floor',
+  // 2nd Floor - 9 rooms (201-209)
+  // Deluxe Rooms (₹1,800): 201-208
+  ...['201', '202', '203', '204', '205', '206', '207', '208'].map((num) => ({
+    id: `room-${num}`,
+    number: num,
+    type: 'Deluxe' as const,
+    floor: '2nd Floor',
     capacity: 2,
     bedType: 'King Bed',
-    price: 2400,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Intercom', 'Hot Water'],
-    status: 'Available',
-    description: 'An elegant air-conditioned deluxe room featuring a spacious king bed, modern interiors, and mini-fridge.',
+    price: 1800,
+    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Intercom', 'Hot Water', 'Wardrobe'],
+    status: 'Available' as const,
+    description: 'An elegant air-conditioned deluxe room featuring a spacious king bed, modern interiors, LED TV, and attached washroom.',
     images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
-  },
-  {
-    id: 'room-107',
-    number: '107',
-    type: 'Deluxe',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'King Bed',
-    price: 2400,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Intercom', 'Hot Water'],
-    status: 'Available',
-    description: 'An elegant air-conditioned deluxe room featuring a spacious king bed, modern interiors, and mini-fridge.',
-    images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
-  },
-  {
-    id: 'room-108',
-    number: '108',
-    type: 'Deluxe',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'King Bed',
-    price: 2400,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Intercom', 'Hot Water'],
-    status: 'Available',
-    description: 'An elegant air-conditioned deluxe room featuring a spacious king bed, modern interiors, and mini-fridge.',
-    images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
-  },
-  {
-    id: 'room-109',
-    number: '109',
-    type: 'Deluxe',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'King Bed',
-    price: 2400,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Intercom', 'Hot Water'],
-    status: 'Available',
-    description: 'An elegant air-conditioned deluxe room featuring a spacious king bed, modern interiors, and mini-fridge.',
-    images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
-  },
-  {
-    id: 'room-110',
-    number: '110',
-    type: 'Deluxe',
-    floor: '1st Floor',
-    capacity: 2,
-    bedType: 'King Bed',
-    price: 2400,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Intercom', 'Hot Water'],
-    status: 'Available',
-    description: 'An elegant air-conditioned deluxe room featuring a spacious king bed, modern interiors, and mini-fridge.',
-    images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
-  },
-
-  // 2nd Floor - 10 rooms (201-210)
-  // Premium Rooms: 201-205
-  {
-    id: 'room-201',
-    number: '201',
-    type: 'Premium',
-    floor: '2nd Floor',
-    capacity: 3,
-    bedType: 'King + Single Bed',
-    price: 3500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Balcony', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'A luxurious premium room offering partial town views from the balcony, a coffee maker, and premium bed set.',
-    images: ['/images/property/room-deluxe-1.jpg', '/images/property/room-302-suite.jpg', '/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg']
-  },
-  {
-    id: 'room-202',
-    number: '202',
-    type: 'Premium',
-    floor: '2nd Floor',
-    capacity: 3,
-    bedType: 'King + Single Bed',
-    price: 3500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Balcony', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'A luxurious premium room offering partial town views from the balcony, a coffee maker, and premium bed set.',
-    images: ['/images/property/room-deluxe-1.jpg', '/images/property/room-302-suite.jpg', '/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg']
-  },
-  {
-    id: 'room-203',
-    number: '203',
-    type: 'Premium',
-    floor: '2nd Floor',
-    capacity: 3,
-    bedType: 'King + Single Bed',
-    price: 3500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Balcony', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'A luxurious premium room offering partial town views from the balcony, a coffee maker, and premium bed set.',
-    images: ['/images/property/room-deluxe-1.jpg', '/images/property/room-302-suite.jpg', '/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg']
-  },
-  {
-    id: 'room-204',
-    number: '204',
-    type: 'Premium',
-    floor: '2nd Floor',
-    capacity: 3,
-    bedType: 'King + Single Bed',
-    price: 3500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Balcony', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'A luxurious premium room offering partial town views from the balcony, a coffee maker, and premium bed set.',
-    images: ['/images/property/room-deluxe-1.jpg', '/images/property/room-302-suite.jpg', '/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg']
-  },
-  {
-    id: 'room-205',
-    number: '205',
-    type: 'Premium',
-    floor: '2nd Floor',
-    capacity: 3,
-    bedType: 'King + Single Bed',
-    price: 3500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Balcony', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'A luxurious premium room offering partial town views from the balcony, a coffee maker, and premium bed set.',
-    images: ['/images/property/room-deluxe-1.jpg', '/images/property/room-302-suite.jpg', '/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg']
-  },
-  // Family Rooms: 206-210
-  {
-    id: 'room-206',
-    number: '206',
-    type: 'Family Room',
-    floor: '2nd Floor',
-    capacity: 4,
-    bedType: '2 Double Beds',
-    price: 4500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Separate Seating Area', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'Spacious family suite equipped with two double beds, dedicated lounge seating, and standard amenities for group comfort.',
-    images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
-  },
-  {
-    id: 'room-207',
-    number: '207',
-    type: 'Family Room',
-    floor: '2nd Floor',
-    capacity: 4,
-    bedType: '2 Double Beds',
-    price: 4500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Separate Seating Area', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'Spacious family suite equipped with two double beds, dedicated lounge seating, and standard amenities for group comfort.',
-    images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
-  },
-  {
-    id: 'room-208',
-    number: '208',
-    type: 'Family Room',
-    floor: '2nd Floor',
-    capacity: 4,
-    bedType: '2 Double Beds',
-    price: 4500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Separate Seating Area', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'Spacious family suite equipped with two double beds, dedicated lounge seating, and standard amenities for group comfort.',
-    images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
-  },
+  })),
+  // Standard Room (₹1,500): 209
   {
     id: 'room-209',
     number: '209',
-    type: 'Family Room',
+    type: 'Standard',
     floor: '2nd Floor',
-    capacity: 4,
-    bedType: '2 Double Beds',
-    price: 4500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Separate Seating Area', 'Luxury Toiletries'],
+    capacity: 2,
+    bedType: 'Queen Bed',
+    price: 1500,
+    amenities: ['Free Wi-Fi', 'TV', 'Intercom', 'Attached Bathroom'],
     status: 'Available',
-    description: 'Spacious family suite equipped with two double beds, dedicated lounge seating, and standard amenities for group comfort.',
-    images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
+    description: 'A comfortable standard room ideal for budget travelers and families, featuring essential amenities and a cozy queen bed.',
+    images: ['/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg', '/images/property/reception-desk.jpg']
   },
-  {
-    id: 'room-210',
-    number: '210',
-    type: 'Family Room',
-    floor: '2nd Floor',
-    capacity: 4,
-    bedType: '2 Double Beds',
-    price: 4500,
-    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Mini Fridge', 'Coffee Maker', 'Safe Deposit Box', 'Separate Seating Area', 'Luxury Toiletries'],
-    status: 'Available',
-    description: 'Spacious family suite equipped with two double beds, dedicated lounge seating, and standard amenities for group comfort.',
+
+  // 3rd Floor - 9 rooms (301-309)
+  // Deluxe Rooms (₹1,800): 301-307
+  ...['301', '302', '303', '304', '305', '306', '307'].map((num) => ({
+    id: `room-${num}`,
+    number: num,
+    type: 'Deluxe' as const,
+    floor: '3rd Floor',
+    capacity: 2,
+    bedType: 'King Bed',
+    price: 1800,
+    amenities: ['Free Wi-Fi', 'AC', 'TV', 'Intercom', 'Hot Water', 'Wardrobe'],
+    status: 'Available' as const,
+    description: 'An elegant air-conditioned deluxe room on the sunlit 3rd floor featuring a spacious king bed, modern interiors, and LED TV.',
     images: ['/images/property/room-302-suite.jpg', '/images/property/room-deluxe-1.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
+  })),
+  // Standard Room (₹1,500): 308
+  {
+    id: 'room-308',
+    number: '308',
+    type: 'Standard',
+    floor: '3rd Floor',
+    capacity: 2,
+    bedType: 'Queen Bed',
+    price: 1500,
+    amenities: ['Free Wi-Fi', 'TV', 'Intercom', 'Attached Bathroom'],
+    status: 'Available',
+    description: 'A comfortable standard room on the 3rd floor ideal for transit stays and yatris, featuring clean linens and attached bathroom.',
+    images: ['/images/property/room-comfort-2.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg', '/images/property/reception-desk.jpg']
+  },
+  // Luxury Suite Room (₹2,500): 309
+  {
+    id: 'room-309',
+    number: '309',
+    type: 'Luxury Suite',
+    floor: '3rd Floor',
+    capacity: 3,
+    bedType: 'King + Lounge Bed',
+    price: 2500,
+    amenities: ['Split AC', 'Free Wi-Fi', 'Smart LED TV', 'Mini Fridge', 'Dressing Vanity', 'Wardrobe', 'Scenic Corridor View', 'Hot Water'],
+    status: 'Available',
+    description: 'Our signature Luxury Suite offering expansive king bedding, dark-wood wardrobe and vanity, split air conditioning, and scenic hillside corridor access.',
+    images: ['/images/property/room-deluxe-1.jpg', '/images/property/room-302-suite.jpg', '/images/property/scenic-corridor.jpg', '/images/property/elevator-lobby.jpg']
   },
 
   // Mahal Guest Rooms (6 rooms: M101-M106)

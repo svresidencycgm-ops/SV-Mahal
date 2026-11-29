@@ -358,7 +358,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                   </p>
 
                   <h4 style={{ fontSize: '0.82rem', color: '#0F172A', fontWeight: 800, textTransform: 'uppercase', marginBottom: '10px', borderBottom: '1px solid #F1F5F9', paddingBottom: '4px', letterSpacing: '0.04em' }}>
-                    Residency Rooms (Floors 1 & 2 • 20 Keys)
+                    Residency Rooms (Floors 2 & 3 • {residencyRooms.length} Keys)
                   </h4>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: '8px', marginBottom: '20px' }}>
                     {residencyRooms.map(room => {
@@ -398,7 +398,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                   </div>
 
                   <h4 style={{ fontSize: '0.82rem', color: '#0F172A', fontWeight: 800, textTransform: 'uppercase', marginBottom: '10px', borderBottom: '1px solid #F1F5F9', paddingBottom: '4px', letterSpacing: '0.04em' }}>
-                    Mahal Guest Suites (Floor 3 • 6 Keys)
+                    Mahal Guest Suites (Mahal Wing • {mahalRooms.length} Keys)
                   </h4>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: '8px', marginBottom: '20px' }}>
                     {mahalRooms.map(room => {

@@ -171,6 +171,7 @@ export const bookingService = {
     const statusMap: Record<string, { total: number; booked: number; maintenance: number }> = {
       Standard: { total: 0, booked: 0, maintenance: 0 },
       Deluxe: { total: 0, booked: 0, maintenance: 0 },
+      'Luxury Suite': { total: 0, booked: 0, maintenance: 0 },
       Premium: { total: 0, booked: 0, maintenance: 0 },
       'Family Room': { total: 0, booked: 0, maintenance: 0 },
       'Mahal Room': { total: 0, booked: 0, maintenance: 0 }

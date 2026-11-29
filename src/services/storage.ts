@@ -12,10 +12,13 @@ const KEYS = {
   NOTIFICATIONS: 'sv_notifications'
 };
 
+const ROOMS_CATALOG_VERSION = 'v2_2026_11_29';
+
 export const storageService = {
   initialize() {
-    if (!localStorage.getItem(KEYS.ROOMS)) {
+    if (!localStorage.getItem(KEYS.ROOMS) || localStorage.getItem('sv_rooms_version') !== ROOMS_CATALOG_VERSION) {
       localStorage.setItem(KEYS.ROOMS, JSON.stringify(SEED_ROOMS));
+      localStorage.setItem('sv_rooms_version', ROOMS_CATALOG_VERSION);
     }
     if (!localStorage.getItem(KEYS.MAHAL)) {
       localStorage.setItem(KEYS.MAHAL, JSON.stringify(SEED_MAHAL));

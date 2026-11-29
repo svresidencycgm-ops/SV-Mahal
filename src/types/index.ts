@@ -3,7 +3,7 @@ export type UserRole = 'admin' | 'manager' | 'public';
 export interface Room {
   id: string;
   number: string;
-  type: 'Standard' | 'Deluxe' | 'Premium' | 'Family' | 'Family Room' | 'Mahal Room';
+  type: 'Standard' | 'Deluxe' | 'Luxury Suite' | 'Premium' | 'Family' | 'Family Room' | 'Mahal Room';
   floor: string;
   capacity: number;
   bedType: string;

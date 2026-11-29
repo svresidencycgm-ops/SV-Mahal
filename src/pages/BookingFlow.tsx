@@ -34,7 +34,7 @@ export const BookingFlow: React.FC = () => {
   const [eventDate, setEventDate] = useState(''); // mahal only
 
   // STEP 3: Room/Mahal Setup details
-  const [roomType, setRoomType] = useState<'Standard' | 'Deluxe' | 'Premium' | 'Family'>('Standard');
+  const [roomType, setRoomType] = useState<'Standard' | 'Deluxe' | 'Luxury Suite'>('Standard');
   const [roomCount, setRoomCount] = useState(1);
   const [guestCount, setGuestCount] = useState(2);
   const [extraBeds, setExtraBeds] = useState(0);
@@ -460,9 +460,8 @@ export const BookingFlow: React.FC = () => {
                       <label className="modern-label">SUITE TYPE</label>
                       <select value={roomType} onChange={(e) => setRoomType(e.target.value as any)} className="modern-input">
                         <option value="Standard">Standard Room (₹1,500)</option>
-                        <option value="Deluxe">Deluxe Room (₹2,500)</option>
-                        <option value="Premium">Premium Room (₹3,500)</option>
-                        <option value="Family Room">Family Room (₹4,500)</option>
+                        <option value="Deluxe">Deluxe Room (₹1,800)</option>
+                        <option value="Luxury Suite">Luxury Suite (₹2,500)</option>
                       </select>
                     </div>
                     <div className="modern-input-group">
@@ -477,26 +476,20 @@ export const BookingFlow: React.FC = () => {
                       Standard: {
                         src: '/images/property/room-comfort-2.jpg',
                         id: 'room-comfort-2',
-                        label: 'Standard Comfort Room',
+                        label: 'Standard Comfort Room (₹1,500)',
                         features: ['Queen Bed', 'Attached Washroom', 'Free Wi-Fi', '24/7 Hot Water']
                       },
                       Deluxe: {
                         src: '/images/property/room-302-suite.jpg',
                         id: 'room-302-suite',
-                        label: 'Deluxe Suite',
+                        label: 'Deluxe Room (₹1,800)',
                         features: ['King Bed', 'Split AC', 'Smart TV Console', 'Dressing Vanity', 'Wardrobe']
                       },
-                      Premium: {
+                      'Luxury Suite': {
                         src: '/images/property/room-deluxe-1.jpg',
                         id: 'room-deluxe-1',
-                        label: 'Executive Premium Suite',
-                        features: ['King + Single Bed', 'Split AC', 'Mountain View Corridor', 'Luxury Toiletries']
-                      },
-                      'Family Room': {
-                        src: '/images/property/room-302-suite.jpg',
-                        id: 'room-302-suite',
-                        label: 'Spacious Family Suite',
-                        features: ['2 Double Beds', 'Split AC', 'Elevator Access', 'Seating Lounge']
+                        label: 'Luxury Suite (₹2,500)',
+                        features: ['King + Lounge Bed', 'Split AC', 'Mountain View Corridor', 'Luxury Toiletries']
                       }
                     };
                     const activePreview = previewMap[roomType] || previewMap.Deluxe;

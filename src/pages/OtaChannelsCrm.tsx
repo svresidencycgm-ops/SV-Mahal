@@ -1059,9 +1059,8 @@ export const OtaChannelsCrm: React.FC = () => {
                   style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.85rem' }}
                 >
                   <option value="Standard Room">Standard Room (₹1,500)</option>
-                  <option value="Deluxe Room">Deluxe AC Room (₹2,400)</option>
-                  <option value="Premium Room">Premium Room (₹3,200)</option>
-                  <option value="Family Room">Family Room (₹3,800)</option>
+                  <option value="Deluxe Room">Deluxe AC Room (₹1,800)</option>
+                  <option value="Luxury Suite">Luxury Suite (₹2,500)</option>
                 </select>
               </div>
 

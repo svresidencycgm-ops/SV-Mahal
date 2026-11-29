@@ -308,8 +308,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           storageService.saveExpenses(mongoData.expenses);
         }
         if (Array.isArray(mongoData.rooms) && mongoData.rooms.length > 0) {
-          setRooms(mongoData.rooms);
-          storageService.saveRooms(mongoData.rooms);
+          const isLegacyCatalog = mongoData.rooms.some((r: Room) => r.number === '101' || r.type === 'Premium' || r.type === 'Family Room');
+          if (!isLegacyCatalog) {
+            setRooms(mongoData.rooms);
+            storageService.saveRooms(mongoData.rooms);
+          }
         }
         if (mongoData.mahal && Object.keys(mongoData.mahal).length > 0) {
           setMahalConfig(mongoData.mahal);

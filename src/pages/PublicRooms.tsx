@@ -25,8 +25,7 @@ export const PublicRooms: React.FC = () => {
   const [roomPhotoIndices, setRoomPhotoIndices] = useState<Record<string, number>>({
     Standard: 0,
     Deluxe: 0,
-    Premium: 0,
-    'Family Room': 0
+    'Luxury Suite': 0
   });
 
   const [bannerActiveImg, setBannerActiveImg] = useState({
@@ -62,8 +61,8 @@ export const PublicRooms: React.FC = () => {
       price: 1500,
       capacity: 2,
       beds: 'Queen Bed',
-      ac: 'Non-AC',
-      desc: 'Comfortable standard room ideal for budget travelers and spiritual yatris, featuring clean bed linens, intercom, and attached bathroom.',
+      ac: 'Non-AC / Comfort',
+      desc: 'Comfortable standard rooms (Rooms 209 & 308) ideal for budget travelers and spiritual yatris, featuring clean bed linens, intercom, and attached bathroom.',
       amenities: ['Free Wi-Fi', 'TV', 'Intercom', 'Attached Bathroom', 'Housekeeping'],
       images: [
         { src: '/images/property/room-comfort-2.jpg', label: 'Comfort Queen Bedroom', id: 'room-comfort-2' },
@@ -74,12 +73,12 @@ export const PublicRooms: React.FC = () => {
     },
     {
       type: 'Deluxe' as const,
-      price: 2500,
+      price: 1800,
       capacity: 2,
       beds: 'King Bed',
       ac: 'Air-conditioned',
-      desc: 'Elegant air-conditioned deluxe room featuring a spacious king bed, wardrobe, dressing mirror vanity, and floating smart TV console.',
-      amenities: ['Split AC', 'Free Wi-Fi', 'Flat TV', 'Mini Fridge', 'Intercom', 'Hot Water', 'Dressing Vanity'],
+      desc: 'Elegant air-conditioned deluxe rooms (Rooms 201–208 & 301–307) featuring a spacious king bed, wardrobe, dressing mirror vanity, and floating smart TV console.',
+      amenities: ['Split AC', 'Free Wi-Fi', 'Flat TV', 'Intercom', 'Hot Water', 'Dressing Vanity'],
       images: [
         { src: '/images/property/room-302-suite.jpg', label: 'Deluxe Suite', id: 'room-302-suite' },
         { src: '/images/property/room-deluxe-1.jpg', label: 'Executive King Bed Setup', id: 'room-deluxe-1' },
@@ -88,33 +87,18 @@ export const PublicRooms: React.FC = () => {
       ]
     },
     {
-      type: 'Premium' as const,
-      price: 3500,
+      type: 'Luxury Suite' as const,
+      price: 2500,
       capacity: 3,
-      beds: 'King + Single Bed',
+      beds: 'King + Lounge Bed',
       ac: 'Air-conditioned',
-      desc: 'Luxurious premium suite offering expansive king bedding, scenic mountain corridor views, split air conditioning, and luxury toiletries.',
-      amenities: ['Split AC', 'Free Wi-Fi', 'Flat TV', 'Mini Fridge', 'Coffee Maker', 'Safe Box', 'Scenic Corridor', 'Luxury Toiletries'],
+      desc: 'Our flagship Luxury Suite (Room 309) offering expansive king bedding, scenic 3rd-floor mountain corridor views, split air conditioning, and premium toiletries.',
+      amenities: ['Split AC', 'Free Wi-Fi', 'Flat TV', 'Mini Fridge', 'Dressing Vanity', 'Scenic Corridor', 'Luxury Toiletries'],
       images: [
-        { src: '/images/property/room-deluxe-1.jpg', label: 'Premium King Bedroom', id: 'room-deluxe-1' },
+        { src: '/images/property/room-deluxe-1.jpg', label: 'Luxury Suite King Bedroom', id: 'room-deluxe-1' },
         { src: '/images/property/room-302-suite.jpg', label: 'Spacious Suite Layout', id: 'room-302-suite' },
-        { src: '/images/property/room-comfort-2.jpg', label: 'Triple Bed Configuration', id: 'room-comfort-2' },
-        { src: '/images/property/scenic-corridor.jpg', label: 'Marble Guest Corridor', id: 'scenic-corridor' }
-      ]
-    },
-    {
-      type: 'Family Room' as const,
-      price: 4500,
-      capacity: 4,
-      beds: '2 Double Beds',
-      ac: 'Air-conditioned',
-      desc: 'Spacious family suite equipped with two double beds, dedicated lounge seating, extra storage wardrobe, and senior citizen lift access.',
-      amenities: ['Split AC', 'Free Wi-Fi', 'Flat TV', 'Mini Fridge', 'Coffee Maker', 'Safe Box', 'Elevator Access', 'Luxury Toiletries'],
-      images: [
-        { src: '/images/property/room-302-suite.jpg', label: 'Family Suite Layout', id: 'room-302-suite' },
-        { src: '/images/property/room-deluxe-1.jpg', label: 'Double Bedding & TV Console', id: 'room-deluxe-1' },
-        { src: '/images/property/elevator-lobby.jpg', label: 'Automatic Passenger Lift', id: 'elevator-lobby' },
-        { src: '/images/property/courtyard-parking.jpg', label: 'Secure Family Parking', id: 'courtyard-parking' }
+        { src: '/images/property/scenic-corridor.jpg', label: 'Marble Guest Corridor', id: 'scenic-corridor' },
+        { src: '/images/property/elevator-lobby.jpg', label: 'Granite Lift Lobby', id: 'elevator-lobby' }
       ]
     }
   ];
@@ -805,8 +789,7 @@ export const PublicRooms: React.FC = () => {
               >
                 <option value="Standard">Standard Room</option>
                 <option value="Deluxe">Deluxe Room</option>
-                <option value="Premium">Premium Room</option>
-                <option value="Family Room">Family Room</option>
+                <option value="Luxury Suite">Luxury Suite</option>
               </select>
             </div>
           </div>

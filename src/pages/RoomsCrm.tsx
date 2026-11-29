@@ -314,10 +314,10 @@ export const RoomsCrm: React.FC = () => {
                     onChange={(e) => setType(e.target.value as any)}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1px solid #CBD5E1', fontSize: '0.85rem', backgroundColor: '#FFFFFF' }}
                   >
-                    <option value="Standard">Standard</option>
-                    <option value="Deluxe">Deluxe</option>
-                    <option value="Premium">Premium</option>
-                    <option value="Family Room">Family Room</option>
+                    <option value="Standard">Standard (₹1,500)</option>
+                    <option value="Deluxe">Deluxe (₹1,800)</option>
+                    <option value="Luxury Suite">Luxury Suite (₹2,500)</option>
+                    <option value="Mahal Room">Mahal Room (₹2,000)</option>
                   </select>
                 </div>
                 <div>
