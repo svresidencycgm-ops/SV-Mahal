@@ -55,7 +55,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom')) {
+            if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) {
               return 'react-vendor';
             }
             if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('dompurify') || id.includes('canvg')) {

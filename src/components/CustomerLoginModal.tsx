@@ -12,6 +12,9 @@ interface CustomerLoginModalProps {
 export const CustomerLoginModal: React.FC<CustomerLoginModalProps> = ({ isOpen, onClose, onSuccess }) => {
   const { loginCustomer, addToast } = useApp();
 
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [hiddenOtp, setHiddenOtp] = useState('');
 
