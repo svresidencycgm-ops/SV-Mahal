@@ -308,7 +308,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           storageService.saveExpenses(mongoData.expenses);
         }
         if (Array.isArray(mongoData.rooms) && mongoData.rooms.length > 0) {
-          const isLegacyCatalog = mongoData.rooms.some((r: Room) => r.number === '101' || r.type === 'Premium' || r.type === 'Family Room');
+          const isLegacyCatalog = mongoData.rooms.some((r: Room) => r.number === '101' || r.type === 'Premium' || r.type === 'Family Room' || r.type === 'Mahal Room');
           if (!isLegacyCatalog) {
             setRooms(mongoData.rooms);
             storageService.saveRooms(mongoData.rooms);

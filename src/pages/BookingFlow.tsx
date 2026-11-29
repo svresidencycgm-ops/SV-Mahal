@@ -459,9 +459,9 @@ export const BookingFlow: React.FC = () => {
                     <div className="modern-input-group">
                       <label className="modern-label">SUITE TYPE</label>
                       <select value={roomType} onChange={(e) => setRoomType(e.target.value as any)} className="modern-input">
-                        <option value="Standard">Standard Room (₹1,500)</option>
-                        <option value="Deluxe">Deluxe Room (₹1,800)</option>
-                        <option value="Luxury Suite">Luxury Suite (₹2,500)</option>
+                        <option value="Standard">Standard Room (₹{(rooms.find(r => r.type === 'Standard')?.price ?? 1500).toLocaleString('en-IN')})</option>
+                        <option value="Deluxe">Deluxe Room (₹{(rooms.find(r => r.type === 'Deluxe')?.price ?? 1800).toLocaleString('en-IN')})</option>
+                        <option value="Luxury Suite">Luxury Suite (₹{(rooms.find(r => r.type === 'Luxury Suite')?.price ?? 2500).toLocaleString('en-IN')})</option>
                       </select>
                     </div>
                     <div className="modern-input-group">

@@ -12,7 +12,7 @@ const KEYS = {
   NOTIFICATIONS: 'sv_notifications'
 };
 
-const ROOMS_CATALOG_VERSION = 'v2_2026_11_29';
+const ROOMS_CATALOG_VERSION = 'v3_2026_11_29_exact18';
 
 export const storageService = {
   initialize() {

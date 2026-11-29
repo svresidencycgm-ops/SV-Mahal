@@ -397,45 +397,49 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                     })}
                   </div>
 
-                  <h4 style={{ fontSize: '0.82rem', color: '#0F172A', fontWeight: 800, textTransform: 'uppercase', marginBottom: '10px', borderBottom: '1px solid #F1F5F9', paddingBottom: '4px', letterSpacing: '0.04em' }}>
-                    Mahal Guest Suites (Mahal Wing • {mahalRooms.length} Keys)
-                  </h4>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: '8px', marginBottom: '20px' }}>
-                    {mahalRooms.map(room => {
-                      const isSel = selectedRoom?.id === room.id;
-                      const isOccupied = room.status === 'Occupied' || room.status === 'Blocked' || room.status === 'Maintenance';
-                      return (
-                        <button
-                          key={room.id}
-                          type="button"
-                          onClick={() => { if (!isOccupied) setSelectedRoom(room); }}
-                          style={{
-                            padding: '10px 6px',
-                            borderRadius: '10px',
-                            border: isSel ? '2px solid #2563EB' : (isOccupied ? '1.5px solid #FECACA' : '1.5px solid #E2E8F0'),
-                            backgroundColor: isSel ? '#EFF6FF' : (isOccupied ? '#FEF2F2' : '#FFFFFF'),
-                            color: isSel ? '#2563EB' : (isOccupied ? '#DC2626' : '#0F172A'),
-                            cursor: isOccupied ? 'not-allowed' : 'pointer',
-                            fontWeight: 800,
-                            textAlign: 'center',
-                            transition: 'all 0.15s ease',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            gap: '4px'
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            {isOccupied ? <DoorClosed size={15} color="#DC2626" /> : <DoorOpen size={15} color="#2563EB" />}
-                            <span style={{ fontSize: '0.92rem', fontWeight: 850 }}>{room.number}</span>
-                          </div>
-                          <span style={{ fontSize: '0.62rem', fontWeight: 600, color: isOccupied ? '#DC2626' : '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
-                            {isOccupied ? 'Occupied' : room.type}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {mahalRooms.length > 0 && (
+                    <>
+                      <h4 style={{ fontSize: '0.82rem', color: '#0F172A', fontWeight: 800, textTransform: 'uppercase', marginBottom: '10px', borderBottom: '1px solid #F1F5F9', paddingBottom: '4px', letterSpacing: '0.04em' }}>
+                        Mahal Guest Suites (Mahal Wing • {mahalRooms.length} Keys)
+                      </h4>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: '8px', marginBottom: '20px' }}>
+                        {mahalRooms.map(room => {
+                          const isSel = selectedRoom?.id === room.id;
+                          const isOccupied = room.status === 'Occupied' || room.status === 'Blocked' || room.status === 'Maintenance';
+                          return (
+                            <button
+                              key={room.id}
+                              type="button"
+                              onClick={() => { if (!isOccupied) setSelectedRoom(room); }}
+                              style={{
+                                padding: '10px 6px',
+                                borderRadius: '10px',
+                                border: isSel ? '2px solid #2563EB' : (isOccupied ? '1.5px solid #FECACA' : '1.5px solid #E2E8F0'),
+                                backgroundColor: isSel ? '#EFF6FF' : (isOccupied ? '#FEF2F2' : '#FFFFFF'),
+                                color: isSel ? '#2563EB' : (isOccupied ? '#DC2626' : '#0F172A'),
+                                cursor: isOccupied ? 'not-allowed' : 'pointer',
+                                fontWeight: 800,
+                                textAlign: 'center',
+                                transition: 'all 0.15s ease',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                gap: '4px'
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                {isOccupied ? <DoorClosed size={15} color="#DC2626" /> : <DoorOpen size={15} color="#2563EB" />}
+                                <span style={{ fontSize: '0.92rem', fontWeight: 850 }}>{room.number}</span>
+                              </div>
+                              <span style={{ fontSize: '0.62rem', fontWeight: 600, color: isOccupied ? '#DC2626' : '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
+                                {isOccupied ? 'Occupied' : room.type}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
 
                   {selectedRoom && (
                     <div style={{ backgroundColor: '#F8FAFC', border: '1.5px solid #DBEAFE', padding: '16px', borderRadius: '12px', marginTop: '16px' }}>

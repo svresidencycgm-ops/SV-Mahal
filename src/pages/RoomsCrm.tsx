@@ -317,7 +317,6 @@ export const RoomsCrm: React.FC = () => {
                     <option value="Standard">Standard (₹1,500)</option>
                     <option value="Deluxe">Deluxe (₹1,800)</option>
                     <option value="Luxury Suite">Luxury Suite (₹2,500)</option>
-                    <option value="Mahal Room">Mahal Room (₹2,000)</option>
                   </select>
                 </div>
                 <div>

@@ -602,14 +602,19 @@ export const PublicRooms: React.FC = () => {
                       {room.type} Room
                     </h3>
                     <div style={{ textAlign: 'right' }}>
-                       <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0284C7' }}>₹{room.price}</span>
+                      <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0284C7' }}>
+                        ₹{(rooms.find(r => r.type === room.type)?.price ?? room.price).toLocaleString('en-IN')}
+                      </span>
                       <span style={{ fontSize: '0.75rem', color: '#64748B', display: 'block' }}>/ Night</span>
                     </div>
                   </div>
 
-                  <p style={{ fontSize: '0.85rem', color: '#64748B', lineHeight: 1.5, marginBottom: '16px', flexGrow: 1 }}>
+                  <p style={{ fontSize: '0.85rem', color: '#64748B', lineHeight: 1.5, marginBottom: '10px', flexGrow: 1 }}>
                     {room.desc}
                   </p>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#0F2942', backgroundColor: '#EFF6FF', border: '1px solid #DBEAFE', padding: '5px 10px', borderRadius: '6px', marginBottom: '12px' }}>
+                    Rooms: {rooms.filter(r => r.type === room.type).map(r => r.number).join(', ') || 'Available'}
+                  </div>
 
                   {/* Info Badges */}
                   <div style={{ display: 'flex', gap: '12px', fontSize: '0.75rem', color: '#475569', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px', marginBottom: '12px' }}>
