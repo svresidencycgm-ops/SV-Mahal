@@ -34,7 +34,7 @@ export const PublicMahal: React.FC = () => {
   const [eventType, setEventType] = useState('Wedding');
   const [packageName, setPackageName] = useState('Standard');
   const [estimatedGuests, setEstimatedGuests] = useState(500);
-  const [hasDecor, setHasDecor] = useState(true);
+  const [hasDecor, setHasDecor] = useState(false);
   const [hasCatering, setHasCatering] = useState(false);
 
   // Local Guest Details

@@ -49,7 +49,7 @@ export const BookingFlow: React.FC = () => {
   const [mahalPackage, setMahalPackage] = useState('Standard');
   const [mahalEventType, setMahalEventType] = useState('Wedding');
   const [customMahalEventType, setCustomMahalEventType] = useState('');
-  const [mahalDecor, setMahalDecor] = useState(true);
+  const [mahalDecor, setMahalDecor] = useState(false);
   const [mahalCatering, setMahalCatering] = useState(false);
 
   // STEP 4: Customer Profile details
