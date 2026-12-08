@@ -9,7 +9,7 @@ export interface Room {
   bedType: string;
   price: number;
   amenities: string[];
-  status: 'Available' | 'Occupied' | 'Reserved' | 'Maintenance' | 'Blocked';
+  status: 'Available' | 'Occupied' | 'Reserved' | 'Cleaning' | 'Maintenance' | 'Blocked';
   description: string;
   images: string[];
 }
@@ -105,6 +105,23 @@ export interface Booking {
   };
   identityPic?: string;
   identityPics?: string[]; // Multiple Aadhar pics support
+  idReceivedPhysical?: boolean; // Hard copy received toggle
+  brideIdType?: string;
+  brideIdNumber?: string;
+  brideIdPic?: string;
+  brideIdReceivedPhysical?: boolean;
+  groomIdType?: string;
+  groomIdNumber?: string;
+  groomIdPic?: string;
+  groomIdReceivedPhysical?: boolean;
+  extraBeds?: number;
+  extraBedPrice?: number;
+  additionalCharges?: { label: string; amount: number }[];
+  isEstimation?: boolean;
+  estimationSentAt?: string;
+  estimationNotes?: string;
+  stayExtendedNotes?: string;
+  stayExtendedAt?: string;
   companyName?: string;
   companyGst?: string;
   companyContact?: string; // Company contact details

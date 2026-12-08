@@ -4,9 +4,10 @@ import {
   Building, Check, Search, Upload, Info, FileText, Camera, ShieldAlert,
   X, DoorOpen, DoorClosed
 } from 'lucide-react';
-import type { Room } from '../types';
+import type { Room, AdditionalChargeItem } from '../types';
 import { invoiceService } from '../services/invoiceService';
 import { uploadToCloudinary } from '../services/cloudinary';
+import { CameraCaptureModal } from '../components/CameraCaptureModal';
 
 interface OnsiteBookingCrmProps {
   initialServiceType?: 'room' | 'mahal';
@@ -14,7 +15,7 @@ interface OnsiteBookingCrmProps {
 }
 
 export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServiceType, onClose }) => {
-  const { rooms, customers, addBooking, addToast, setView } = useApp();
+  const { rooms, customers, datePriceOverrides, addBooking, addToast, setView } = useApp();
 
   // Unified Desk Type
   const [serviceType, setServiceType] = useState<'room' | 'mahal'>(initialServiceType || 'room');
@@ -48,6 +49,13 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
   // Step 4: Documents Upload
   const [aadhaarPics, setAadhaarPics] = useState<string[]>([]);
   const [membersPic, setMembersPic] = useState<string>('');
+  const [idReceivedPhysical, setIdReceivedPhysical] = useState(false);
+  const [cameraTarget, setCameraTarget] = useState<null | { kind: 'aadhaar'; idx: number } | { kind: 'members' }>(null);
+
+  // Additional Check-in Requirements
+  const [additionalCharges, setAdditionalCharges] = useState<AdditionalChargeItem[]>([]);
+  const [newReqLabel, setNewReqLabel] = useState('');
+  const [newReqPrice, setNewReqPrice] = useState('');
 
   // Step 5: Company Info
   const [isCompanyBooking, setIsCompanyBooking] = useState(false);
@@ -107,22 +115,37 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
     }
   };
 
+  // Helper: add 24 hours to YYYY-MM-DDTHH:mm
+  const add24HoursLocal = (dtStr: string) => {
+    if (!dtStr) return '';
+    const d = new Date(dtStr);
+    if (isNaN(d.getTime())) return '';
+    d.setTime(d.getTime() + 24 * 60 * 60 * 1000);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
   // Calculations
   const getCalculatedTotals = () => {
-    const roomRate = selectedRoom 
-      ? (rateType === 'custom' ? (Number(customPrice) || selectedRoom.price) : selectedRoom.price)
+    const checkInDateStr = checkInDateTime ? checkInDateTime.split('T')[0] : new Date().toISOString().split('T')[0];
+    const overrideRate = selectedRoom ? datePriceOverrides?.[checkInDateStr]?.[selectedRoom.id] : undefined;
+    const baseRoomPrice = selectedRoom ? (overrideRate ?? selectedRoom.price) : 1500;
+    const roomRate = selectedRoom
+      ? (rateType === 'custom' ? (Number(customPrice) || baseRoomPrice) : baseRoomPrice)
       : 1500;
+    const extraReqSum = additionalCharges.reduce((s, item) => s + (Number(item.price) || 0), 0);
+    const effectiveOutDt = checkOutDateTime || add24HoursLocal(checkInDateTime);
 
     if (serviceType === 'room') {
       return invoiceService.calculateRoomFinancials(
-        checkInDateTime ? checkInDateTime.split('T')[0] : new Date().toISOString().split('T')[0],
-        checkOutDateTime ? checkOutDateTime.split('T')[0] : new Date(Date.now() + 86400000).toISOString().split('T')[0],
+        checkInDateStr,
+        effectiveOutDt ? effectiveOutDt.split('T')[0] : new Date(Date.now() + 86400000).toISOString().split('T')[0],
         roomRate,
         1, // Room Qty
         discount,
         advancePaid,
         billingType,
-        extraBeds * extraBedPrice
+        (extraBeds * extraBedPrice) + extraReqSum
       );
     } else {
       // Mahal package total defaults to 150000 if basic standard
@@ -149,9 +172,10 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
       return true;
     }
     if (currentStep === 2) {
-      if (!checkInDateTime || !checkOutDateTime) return false;
+      if (!checkInDateTime) return false;
+      const effectiveOut = checkOutDateTime || add24HoursLocal(checkInDateTime);
       const s = new Date(checkInDateTime).getTime();
-      const e = new Date(checkOutDateTime).getTime();
+      const e = new Date(effectiveOut).getTime();
       if (e <= s) return false;
       return true;
     }
@@ -161,8 +185,8 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
       return true;
     }
     if (currentStep === 4) {
-      // At least one Aadhaar picture must be uploaded
-      const hasAadhaar = aadhaarPics.some(p => !!p);
+      // At least one Aadhaar picture must be uploaded OR physical hard copy toggled ON
+      const hasAadhaar = idReceivedPhysical || aadhaarPics.some(p => !!p);
       const hasMembersPic = !!membersPic;
       return hasAadhaar && hasMembersPic;
     }
@@ -182,8 +206,12 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
       return;
     }
 
-    const roomRate = selectedRoom 
-      ? (rateType === 'custom' ? (Number(customPrice) || selectedRoom.price) : selectedRoom.price)
+    const checkInDateStr = checkInDateTime.split('T')[0];
+    const effectiveOutDt = checkOutDateTime || add24HoursLocal(checkInDateTime);
+    const overrideRate = selectedRoom ? datePriceOverrides?.[checkInDateStr]?.[selectedRoom.id] : undefined;
+    const baseRoomPrice = selectedRoom ? (overrideRate ?? selectedRoom.price) : 1500;
+    const roomRate = selectedRoom
+      ? (rateType === 'custom' ? (Number(customPrice) || baseRoomPrice) : baseRoomPrice)
       : 1500;
 
     const bData = {
@@ -194,21 +222,25 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
       serviceType: serviceType,
       serviceId: serviceType === 'room' ? selectedRoom!.id : 'mahal-sv',
       roomIds: serviceType === 'room' ? [selectedRoom!.id] : undefined,
-      checkInDate: checkInDateTime.split('T')[0],
-      checkOutDate: serviceType === 'room' ? checkOutDateTime.split('T')[0] : checkInDateTime.split('T')[0],
+      checkInDate: checkInDateStr,
+      checkOutDate: serviceType === 'room' ? effectiveOutDt.split('T')[0] : checkInDateStr,
       actualCheckInTime: formatDateTimeDisplay(checkInDateTime),
-      actualCheckOutTime: serviceType === 'room' ? formatDateTimeDisplay(checkOutDateTime) : undefined,
+      actualCheckOutTime: serviceType === 'room' ? formatDateTimeDisplay(effectiveOutDt) : undefined,
       guestCount: Number(guestCount),
       roomCount: serviceType === 'room' ? 1 : undefined,
+      extraBeds: serviceType === 'room' ? extraBeds : undefined,
+      extraBedPrice: serviceType === 'room' ? extraBedPrice : undefined,
+      additionalCharges: additionalCharges.length > 0 ? additionalCharges : undefined,
       idType: 'Aadhaar Card',
-      idNumber: 'Aadhaar Attached',
-      identityPic: aadhaarPics[0] || '',
-      identityPics: aadhaarPics.filter(Boolean),
+      idNumber: idReceivedPhysical ? 'Physical Hard Copy Received' : 'Aadhaar Attached',
+      identityPic: idReceivedPhysical ? '' : (aadhaarPics[0] || ''),
+      identityPics: idReceivedPhysical ? [] : aadhaarPics.filter(Boolean),
+      idReceivedPhysical,
       membersPic: membersPic,
       companyName: isCompanyBooking ? companyName.toUpperCase() : undefined,
       companyGst: isCompanyBooking ? companyGst.toUpperCase() : undefined,
       companyContact: isCompanyBooking ? companyContact.toUpperCase() : undefined,
-      specialRequirements: `[ONSITE FRONT DESK] STANDARD/CUSTOM ROOM RATE APPLIED: ₹${roomRate}/NIGHT. PAID VIA ${payMethod.toUpperCase()}. REF NUM: ${refNum.toUpperCase() || 'N/A'}` + (extraBeds > 0 && serviceType === 'room' ? `\n[Extra Beds: ${extraBeds}, Manual Price Per Bed: ₹${extraBedPrice}]` : ''),
+      specialRequirements: `[ONSITE FRONT DESK] STANDARD/CUSTOM ROOM RATE APPLIED: ₹${roomRate}/NIGHT. PAID VIA ${payMethod.toUpperCase()}. REF NUM: ${refNum.toUpperCase() || 'N/A'}` + (extraBeds > 0 && serviceType === 'room' ? `\n[Extra Beds: ${extraBeds}, Manual Price Per Bed: ₹${extraBedPrice}]` : '') + (additionalCharges.length > 0 ? `\n[Additional Requirements: ${additionalCharges.map(a => `${a.label} (₹${a.price})`).join(', ')}]` : ''),
       billingType: billingType,
       financials: {
         subtotal: financials.subtotal,
@@ -534,17 +566,22 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                     type="datetime-local"
                     required
                     value={checkInDateTime}
-                    onChange={(e) => setCheckInDateTime(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCheckInDateTime(val);
+                      if (val && (!checkOutDateTime || checkOutDateTime <= val)) {
+                        setCheckOutDateTime(add24HoursLocal(val));
+                      }
+                    }}
                     style={{ width: '100%', padding: '10px', border: '1px solid #CBD5E1', borderRadius: '6px', outline: 'none', backgroundColor: '#FFFFFF' }}
                   />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', color: '#64748B', fontWeight: 700, marginBottom: '6px' }}>
-                    CHECK-OUT DATE & TIME *
+                    CHECK-OUT DATE & TIME <span style={{ color: '#2563EB' }}>(Optional — Auto +24h)</span>
                   </label>
                   <input
                     type="datetime-local"
-                    required
                     value={checkOutDateTime}
                     onChange={(e) => setCheckOutDateTime(e.target.value)}
                     style={{ width: '100%', padding: '10px', border: '1px solid #CBD5E1', borderRadius: '6px', outline: 'none', backgroundColor: '#FFFFFF' }}
@@ -595,6 +632,57 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                   />
                 </div>
               )}
+
+              {/* Additional Check-in Requirements */}
+              <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '14px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', color: '#0F2942', fontWeight: 800, marginBottom: '8px' }}>
+                  ADDITIONAL CHECK-IN REQUIREMENTS (OPTIONAL — ADDS TO BILL)
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: additionalCharges.length > 0 ? '10px' : 0 }}>
+                  <input
+                    type="text"
+                    placeholder="e.g. Early Check-in, Room Heater, Water Bottles"
+                    value={newReqLabel}
+                    onChange={(e) => setNewReqLabel(e.target.value)}
+                    style={{ flex: 2, minWidth: '180px', padding: '8px 10px', border: '1px solid #CBD5E1', borderRadius: '6px', fontSize: '0.82rem' }}
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Price (₹)"
+                    value={newReqPrice}
+                    onChange={(e) => setNewReqPrice(e.target.value)}
+                    style={{ flex: 1, minWidth: '100px', padding: '8px 10px', border: '1px solid #CBD5E1', borderRadius: '6px', fontSize: '0.82rem' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!newReqLabel.trim()) return;
+                      setAdditionalCharges(prev => [...prev, { id: `REQ-${Date.now()}`, label: newReqLabel.trim(), price: Math.max(0, Number(newReqPrice) || 0) }]);
+                      setNewReqLabel('');
+                      setNewReqPrice('');
+                    }}
+                    style={{ padding: '8px 14px', borderRadius: '6px', border: 'none', backgroundColor: '#2563EB', color: '#FFFFFF', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}
+                  >
+                    + Add Item
+                  </button>
+                </div>
+                {additionalCharges.map(item => (
+                  <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 10px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '6px', marginTop: '6px', fontSize: '0.8rem' }}>
+                    <span style={{ fontWeight: 600, color: '#0F172A' }}>{item.label}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <strong style={{ color: '#0284C7' }}>+ ₹{item.price.toLocaleString('en-IN')}</strong>
+                      <button
+                        type="button"
+                        onClick={() => setAdditionalCharges(prev => prev.filter(x => x.id !== item.id))}
+                        style={{ border: 'none', background: 'none', color: '#DC2626', fontWeight: 700, cursor: 'pointer', fontSize: '0.75rem' }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -700,70 +788,107 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
 
               {/* Aadhaar Cards */}
               <div style={{ border: '1px solid #E2E8F0', padding: '16px', borderRadius: '8px' }}>
-                <h4 style={{ margin: '0 0 12px 0', fontSize: '0.9rem', color: '#0F2942', fontWeight: 800 }}>Aadhaar Card Uploads (At least one required)</h4>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {Array.from({ length: Math.min(6, guestCount) }).map((_, idx) => (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#F8FAFC', padding: '10px', borderRadius: '6px', border: '1px solid #CBD5E1' }}>
-                      <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Occupant #{idx + 1} Aadhaar Card</span>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        {aadhaarPics[idx] ? (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <img src={aadhaarPics[idx]} alt="Aadhaar Preview" style={{ height: '40px', width: '60px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #94A3B8' }} />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const copy = [...aadhaarPics];
-                                copy[idx] = '';
-                                setAadhaarPics(copy);
-                              }}
-                              style={{ border: 'none', backgroundColor: '#EF4444', color: '#FFFFFF', padding: '4px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer' }}
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        ) : (
-                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#0284C7', color: '#FFFFFF', padding: '6px 12px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
-                            <Upload size={12} /> Upload Photo
-                            <input
-                              type="file"
-                              accept="image/*"
-                              capture="environment"
-                              style={{ display: 'none' }}
-                              onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  const r = new FileReader();
-                                  r.onloadend = async () => {
-                                    const base64 = r.result as string;
-                                    const copy = [...aadhaarPics];
-                                    copy[idx] = base64;
-                                    setAadhaarPics(copy);
-                                    try {
-                                      const cloudRes = await uploadToCloudinary(base64, 'sv_residency_guest_ids');
-                                      if (cloudRes.isCloudinary && cloudRes.url) {
-                                        const c2 = [...copy];
-                                        c2[idx] = cloudRes.url;
-                                        setAadhaarPics(c2);
-                                      }
-                                    } catch (err) {
-                                      console.warn('Cloudinary upload deferred:', err);
-                                    }
-                                  };
-                                  r.readAsDataURL(file);
-                                }
-                              }}
-                            />
-                          </label>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+                  <h4 style={{ margin: 0, fontSize: '0.9rem', color: '#0F2942', fontWeight: 800 }}>
+                    Aadhaar Card Uploads {!idReceivedPhysical ? '(At least one required)' : '(Physical Hard Copy)'}
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setIdReceivedPhysical(prev => !prev)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '20px',
+                      border: `1.5px solid ${idReceivedPhysical ? '#16A34A' : '#CBD5E1'}`,
+                      backgroundColor: idReceivedPhysical ? '#DCFCE7' : '#FFFFFF',
+                      color: idReceivedPhysical ? '#15803D' : '#475569',
+                      fontWeight: 700,
+                      fontSize: '0.76rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {idReceivedPhysical ? '✓ Received Physical Hard Copy' : '📄 Toggle: Received Physical'}
+                  </button>
                 </div>
-                {!aadhaarPics.some(p => !!p) && (
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: '#DC2626', fontWeight: 700, marginTop: '8px' }}>
-                    <ShieldAlert size={14} /> At least one guest Aadhaar card picture is required to proceed.
-                  </span>
+
+                {idReceivedPhysical ? (
+                  <div style={{ padding: '12px', backgroundColor: '#F0FDF4', borderRadius: '6px', border: '1px solid #BBF7D0', color: '#15803D', fontSize: '0.82rem', fontWeight: 600 }}>
+                    ✓ Physical Aadhaar hard copy received at front desk — photo upload skipped.
+                  </div>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      {Array.from({ length: Math.min(6, guestCount) }).map((_, idx) => (
+                        <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', backgroundColor: '#F8FAFC', padding: '10px', borderRadius: '6px', border: '1px solid #CBD5E1' }}>
+                          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>Occupant #{idx + 1} Aadhaar Card</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            {aadhaarPics[idx] ? (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <img src={aadhaarPics[idx]} alt="Aadhaar Preview" style={{ height: '40px', width: '60px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #94A3B8' }} />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const copy = [...aadhaarPics];
+                                    copy[idx] = '';
+                                    setAadhaarPics(copy);
+                                  }}
+                                  style={{ border: 'none', backgroundColor: '#EF4444', color: '#FFFFFF', padding: '4px 8px', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 700, cursor: 'pointer' }}
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            ) : (
+                              <>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#0284C7', color: '#FFFFFF', padding: '6px 12px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
+                                  <Upload size={12} /> Upload Photo
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    capture="environment"
+                                    style={{ display: 'none' }}
+                                    onChange={async (e) => {
+                                      const file = e.target.files?.[0];
+                                      if (file) {
+                                        const r = new FileReader();
+                                        r.onloadend = async () => {
+                                          const base64 = r.result as string;
+                                          const copy = [...aadhaarPics];
+                                          copy[idx] = base64;
+                                          setAadhaarPics(copy);
+                                          try {
+                                            const cloudRes = await uploadToCloudinary(base64, 'sv_residency_guest_ids');
+                                            if (cloudRes.isCloudinary && cloudRes.url) {
+                                              const c2 = [...copy];
+                                              c2[idx] = cloudRes.url;
+                                              setAadhaarPics(c2);
+                                            }
+                                          } catch (err) {
+                                            console.warn('Cloudinary upload deferred:', err);
+                                          }
+                                        };
+                                        r.readAsDataURL(file);
+                                      }
+                                    }}
+                                  />
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => setCameraTarget({ kind: 'aadhaar', idx })}
+                                  style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', padding: '6px 10px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
+                                >
+                                  <Camera size={12} /> Camera
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {!aadhaarPics.some(p => !!p) && (
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: '#DC2626', fontWeight: 700, marginTop: '8px' }}>
+                        <ShieldAlert size={14} /> At least one guest Aadhaar card picture is required (or toggle Received Physical).
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -785,35 +910,44 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                     </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#0F2942', color: '#FFFFFF', padding: '8px 16px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
-                        <Camera size={14} /> Upload Stay Members Picture
-                        <input
-                          type="file"
-                          accept="image/*"
-                          capture="user"
-                          style={{ display: 'none' }}
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                              const r = new FileReader();
-                              r.onloadend = async () => {
-                                const base64 = r.result as string;
-                                setMembersPic(base64);
-                                try {
-                                  const cloudRes = await uploadToCloudinary(base64, 'sv_residency_guests');
-                                  if (cloudRes.isCloudinary && cloudRes.url) {
-                                    setMembersPic(cloudRes.url);
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#0F2942', color: '#FFFFFF', padding: '8px 16px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
+                          <Upload size={14} /> Upload Stay Members Picture
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="user"
+                            style={{ display: 'none' }}
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const r = new FileReader();
+                                r.onloadend = async () => {
+                                  const base64 = r.result as string;
+                                  setMembersPic(base64);
+                                  try {
+                                    const cloudRes = await uploadToCloudinary(base64, 'sv_residency_guests');
+                                    if (cloudRes.isCloudinary && cloudRes.url) {
+                                      setMembersPic(cloudRes.url);
+                                    }
+                                  } catch (err) {
+                                    console.warn('Cloudinary upload deferred:', err);
                                   }
-                                } catch (err) {
-                                  console.warn('Cloudinary upload deferred:', err);
-                                }
-                              };
-                              r.readAsDataURL(file);
-                            }
-                          }}
-                        />
-                      </label>
-                      <span style={{ fontSize: '0.7rem', color: '#64748B' }}>Click to capture or choose a photo of the guests checking in.</span>
+                                };
+                                r.readAsDataURL(file);
+                              }
+                            }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setCameraTarget({ kind: 'members' })}
+                          style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', padding: '8px 14px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          <Camera size={14} /> Take Photo with Camera
+                        </button>
+                      </div>
+                      <span style={{ fontSize: '0.7rem', color: '#64748B' }}>Click to capture live via camera or choose a photo of the guests checking in.</span>
                     </div>
                   )}
                 </div>
@@ -1151,6 +1285,31 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
         </div>
 
       </div>
+
+      <CameraCaptureModal
+        isOpen={cameraTarget !== null}
+        title={cameraTarget?.kind === 'members' ? 'Capture Guest Group Photo' : `Capture Occupant #${(cameraTarget?.kind === 'aadhaar' ? cameraTarget.idx : 0) + 1} Aadhaar`}
+        onClose={() => setCameraTarget(null)}
+        onCapture={async (base64) => {
+          if (!cameraTarget) return;
+          if (cameraTarget.kind === 'members') {
+            setMembersPic(base64);
+            try {
+              const cloudRes = await uploadToCloudinary(base64, 'sv_residency_guests');
+              if (cloudRes.isCloudinary && cloudRes.url) setMembersPic(cloudRes.url);
+            } catch (err) { console.warn('Camera upload deferred:', err); }
+          } else {
+            const idx = cameraTarget.idx;
+            setAadhaarPics(prev => { const c = [...prev]; c[idx] = base64; return c; });
+            try {
+              const cloudRes = await uploadToCloudinary(base64, 'sv_residency_guest_ids');
+              if (cloudRes.isCloudinary && cloudRes.url) {
+                setAadhaarPics(prev => { const c = [...prev]; c[idx] = cloudRes.url!; return c; });
+              }
+            } catch (err) { console.warn('Camera upload deferred:', err); }
+          }
+        }}
+      />
 
     </div>
   );

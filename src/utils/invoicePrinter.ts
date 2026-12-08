@@ -513,6 +513,15 @@ function renderIdentityPageHtml(booking: Booking, copyLabel: string): string {
 }
 
 export function printInvoice(booking: Booking, copyType: 'customer' | 'admin' | 'both' = 'both'): void {
+  // For Room Stay invoices, print ONLY the first page (Invoice page)
+  if (booking.serviceType === 'room') {
+    const label = copyType === 'admin' ? 'ADMINISTRATION COPY' : 'CUSTOMER COPY';
+    const pagesHtml = renderSinglePageHtml(booking, label);
+    const fullHtml = buildPrintHtml(pagesHtml);
+    triggerPrintFrame(fullHtml);
+    return;
+  }
+
   const customerPages = `${renderSinglePageHtml(booking, 'CUSTOMER COPY')}${renderIdentityPageHtml(booking, 'CUSTOMER COPY')}`;
   const adminPages = `${renderSinglePageHtml(booking, 'ADMINISTRATION COPY')}${renderIdentityPageHtml(booking, 'ADMINISTRATION COPY')}`;
   
@@ -520,7 +529,12 @@ export function printInvoice(booking: Booking, copyType: 'customer' | 'admin' | 
     ? `${customerPages}${adminPages}`
     : (copyType === 'customer' ? customerPages : adminPages);
 
-  const fullHtml = `
+  const fullHtml = buildPrintHtml(pagesHtml);
+  triggerPrintFrame(fullHtml);
+}
+
+function buildPrintHtml(pagesHtml: string): string {
+  return `
     <!DOCTYPE html>
     <html lang="en">
     <head>
@@ -1157,7 +1171,9 @@ export function printInvoice(booking: Booking, copyType: 'customer' | 'admin' | 
     </body>
     </html>
   `;
+}
 
+function triggerPrintFrame(fullHtml: string): void {
   // Hidden print iframe
   let printFrame = document.getElementById('sv-invoice-print-frame') as HTMLIFrameElement;
   if (!printFrame) {

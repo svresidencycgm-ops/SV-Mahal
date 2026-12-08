@@ -131,6 +131,9 @@ export const RoomsCrm: React.FC = () => {
           if (room.status === 'Occupied') {
             statusColor = '#2563EB';
             statusBg = '#DBEAFE';
+          } else if (room.status === 'Cleaning') {
+            statusColor = '#B45309';
+            statusBg = '#FEF3C7';
           } else if (room.status === 'Reserved') {
             statusColor = '#D97706';
             statusBg = '#FEF3C7';
@@ -202,13 +205,38 @@ export const RoomsCrm: React.FC = () => {
                     cursor: 'pointer'
                   }}
                 >
-                  <option value="Available">Available</option>
-                  <option value="Occupied">Occupied</option>
-                  <option value="Reserved">Reserved</option>
-                  <option value="Maintenance">Maintenance</option>
-                  <option value="Blocked">Blocked</option>
+                  <option value="Available">🟢 Available</option>
+                  <option value="Cleaning">🧹 Cleaning</option>
+                  <option value="Occupied">🔴 Occupied</option>
+                  <option value="Reserved">🟡 Reserved</option>
+                  <option value="Maintenance">🛠️ Maintenance</option>
+                  <option value="Blocked">⛔ Blocked</option>
                 </select>
               </div>
+
+              {room.status === 'Cleaning' && (
+                <button
+                  type="button"
+                  onClick={() => handleStatusChange(room, 'Available')}
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid #FDE68A',
+                    backgroundColor: '#FEF3C7',
+                    color: '#92400E',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  🧹 Cleaning in Progress — Click to Mark Ready 🟢
+                </button>
+              )}
 
               {/* Description */}
               <p style={{ fontSize: '0.8rem', color: '#64748B', lineHeight: 1.4, margin: '4px 0', flexGrow: 1 }}>

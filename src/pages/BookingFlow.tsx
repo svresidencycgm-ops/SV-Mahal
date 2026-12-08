@@ -13,6 +13,7 @@ import type { Booking, Payment } from '../types';
 import { CustomerLoginModal } from '../components/CustomerLoginModal';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { PropertyGalleryModal } from '../components/PropertyGalleryModal';
+import { CameraCaptureModal } from '../components/CameraCaptureModal';
 import { saveBookingDraft, getBookingDraftById, removeBookingDraft } from '../services/draftBooking';
 
 export const BookingFlow: React.FC = () => {
@@ -47,6 +48,7 @@ export const BookingFlow: React.FC = () => {
   
   const [mahalPackage, setMahalPackage] = useState('Standard');
   const [mahalEventType, setMahalEventType] = useState('Wedding');
+  const [customMahalEventType, setCustomMahalEventType] = useState('');
   const [mahalDecor, setMahalDecor] = useState(true);
   const [mahalCatering, setMahalCatering] = useState(false);
 
@@ -59,6 +61,8 @@ export const BookingFlow: React.FC = () => {
   const [custDocNum, setCustDocNum] = useState('');
   const [custSpecial, setCustSpecial] = useState('');
   const [identityPic, setIdentityPic] = useState('');
+  const [idReceivedPhysical, setIdReceivedPhysical] = useState(false);
+  const [showCameraModal, setShowCameraModal] = useState(false);
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
   const [companyName, setCompanyName] = useState('');
   const [companyGst, setCompanyGst] = useState('');
@@ -220,14 +224,24 @@ export const BookingFlow: React.FC = () => {
     custSpecial, companyName, companyGst, discount, advancePaid, customerUser
   ]);
 
+  // Helper: add 24 hours (1 day) to YYYY-MM-DD
+  const addOneDay = (dateStr: string) => {
+    if (!dateStr) return '';
+    const d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split('T')[0];
+  };
+
   // Compute Invoice Financials dynamically
   const getInvoiceData = () => {
     if (serviceType === 'room') {
       const selectedRoom = rooms.find(r => r.type === roomType) || rooms[0];
       const rate = selectedRoom ? selectedRoom.price : 1500;
+      const effectiveCheckIn = checkIn || new Date().toISOString().split('T')[0];
+      const effectiveCheckOut = checkOut || addOneDay(effectiveCheckIn);
       return invoiceService.calculateRoomFinancials(
-        checkIn || new Date().toISOString().split('T')[0],
-        checkOut || new Date().toISOString().split('T')[0],
+        effectiveCheckIn,
+        effectiveCheckOut,
         rate,
         roomCount,
         discount,
@@ -257,11 +271,14 @@ export const BookingFlow: React.FC = () => {
     } else if (step === 2) {
       // Validate dates
       if (serviceType === 'room') {
-        if (!checkIn || !checkOut) {
-          alert('Please select check-in and check-out dates.');
+        if (!checkIn) {
+          alert('Please select check-in date.');
           return;
         }
-        if (checkOut <= checkIn) {
+        const effectiveOut = checkOut || addOneDay(checkIn);
+        if (!checkOut) {
+          setCheckOut(effectiveOut);
+        } else if (effectiveOut <= checkIn) {
           alert('Check-out date must be after check-in date.');
           return;
         }
@@ -275,9 +292,10 @@ export const BookingFlow: React.FC = () => {
     } else if (step === 3) {
       // Validate setup, check booking conflicts before proceeding
       if (serviceType === 'room') {
+        const effectiveOut = checkOut || addOneDay(checkIn);
         const check = bookingService.checkRoomAvailability(
           checkIn,
-          checkOut,
+          effectiveOut,
           roomType,
           roomCount,
           rooms,
@@ -301,8 +319,8 @@ export const BookingFlow: React.FC = () => {
         alert('Please fill out all required customer profile fields.');
         return;
       }
-      if (!identityPic) {
-        alert('Mandatory Requirement: Please upload Aadhaar Card or Identity proof picture.');
+      if (!identityPic && !idReceivedPhysical) {
+        alert('Mandatory Requirement: Please upload or capture Identity proof picture, or toggle "Received Physical" if submitting hard copy.');
         return;
       }
       // Simple phone/email check
@@ -316,7 +334,12 @@ export const BookingFlow: React.FC = () => {
       }
       setStep(5);
     } else if (step === 5) {
-      // Financials step
+      // For Mahal online, submit directly as an Estimation Request (no online booking/payment)
+      if (serviceType === 'mahal') {
+        submitBooking('ESTIMATION');
+        return;
+      }
+      // Financials step -> Payment
       setStep(6);
     }
   };
@@ -349,6 +372,12 @@ export const BookingFlow: React.FC = () => {
       ? (rooms.find(r => r.type === roomType)?.id || 'room-101')
       : 'mahal-sv';
 
+    const isMahalEst = serviceType === 'mahal';
+    const effectiveCheckOut = serviceType === 'room' ? (checkOut || addOneDay(checkIn)) : eventDate;
+    const resolvedEventType = mahalEventType === 'Other Functions'
+      ? (customMahalEventType.trim() || 'Other Functions')
+      : mahalEventType;
+
     const bData: any = {
       customerName: custName,
       customerPhone: custPhone,
@@ -357,26 +386,28 @@ export const BookingFlow: React.FC = () => {
       serviceType: serviceType,
       serviceId: selectedServiceId,
       checkInDate: serviceType === 'room' ? checkIn : eventDate,
-      checkOutDate: serviceType === 'room' ? checkOut : eventDate,
+      checkOutDate: effectiveCheckOut,
       guestCount: Number(guestCount),
       roomCount: serviceType === 'room' ? Number(roomCount) : undefined,
       idType: custDocType,
       idNumber: custDocNum,
-      identityPic: identityPic,
+      identityPic: idReceivedPhysical ? '' : identityPic,
+      idReceivedPhysical: idReceivedPhysical,
       companyName: companyName,
       companyGst: companyGst,
-      specialRequirements: custSpecial + (extraBeds > 0 && serviceType === 'room' ? `\n[Extra Beds: ${extraBeds}, Manual Price Per Bed: ₹${extraBedPrice}]` : '') + (refNum ? `\n[Payment Ref: ${refNum}]` : ''),
-      packageName: serviceType === 'mahal' ? mahalPackage : undefined,
-      eventDetails: serviceType === 'mahal' ? {
-        eventType: mahalEventType,
+      specialRequirements: custSpecial + (extraBeds > 0 && serviceType === 'room' ? `\n[Extra Beds: ${extraBeds}, Manual Price Per Bed: ₹${extraBedPrice}]` : '') + (refNum && refNum !== 'ESTIMATION' ? `\n[Payment Ref: ${refNum}]` : ''),
+      packageName: isMahalEst ? mahalPackage : undefined,
+      eventDetails: isMahalEst ? {
+        eventType: resolvedEventType,
         decorator: mahalDecor,
         catering: mahalCatering
       } : undefined,
+      isEstimation: isMahalEst,
       financials: {
         ...invoice,
-        advancePaid: advancePaid // Updates dynamically
+        advancePaid: isMahalEst ? 0 : advancePaid
       },
-      status: currentUserRole === 'public' ? 'Pending' : (serviceType === 'room' ? 'Confirmed' : 'Pending')
+      status: isMahalEst ? 'Inquiry' : (currentUserRole === 'public' ? 'Pending' : 'Confirmed')
     };
 
     const res = addBooking(bData);
@@ -515,8 +546,8 @@ export const BookingFlow: React.FC = () => {
                 >
                   <Building size={42} color={serviceType === 'mahal' ? '#C9A227' : '#94A3B8'} />
                   <div>
-                    <h4 style={{ fontWeight: 700, fontSize: '1.2rem', margin: '0 0 4px 0', color: '#0F172A' }}>SV Mahal Banquet Hall</h4>
-                    <p style={{ fontSize: '0.85rem', color: '#64748B', margin: 0 }}>Large celebration hall with customized setups</p>
+                    <h4 style={{ fontWeight: 700, fontSize: '1.2rem', margin: '0 0 4px 0', color: '#0F172A' }}>SV Mahal Estimation Request</h4>
+                    <p style={{ fontSize: '0.85rem', color: '#64748B', margin: 0 }}>Request an official quotation (Admin drafts & sends via Page/WhatsApp)</p>
                   </div>
                 </div>
               </div>
@@ -532,12 +563,25 @@ export const BookingFlow: React.FC = () => {
               {serviceType === 'room' ? (
                 <div className="modern-grid">
                   <div className="modern-input-group">
-                    <label className="modern-label">CHECK-IN DATE</label>
-                    <input type="date" required min={new Date().toISOString().split('T')[0]} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="modern-input" />
+                    <label className="modern-label">CHECK-IN DATE *</label>
+                    <input
+                      type="date"
+                      required
+                      min={new Date().toISOString().split('T')[0]}
+                      value={checkIn}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCheckIn(val);
+                        if (val && (!checkOut || checkOut <= val)) {
+                          setCheckOut(addOneDay(val));
+                        }
+                      }}
+                      className="modern-input"
+                    />
                   </div>
                   <div className="modern-input-group">
-                    <label className="modern-label">CHECK-OUT DATE</label>
-                    <input type="date" required min={checkIn || new Date().toISOString().split('T')[0]} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="modern-input" />
+                    <label className="modern-label">CHECK-OUT DATE <span style={{ fontSize: '0.72rem', color: '#0284C7', fontWeight: 700 }}>(Optional — Auto +24 hrs)</span></label>
+                    <input type="date" min={checkIn || new Date().toISOString().split('T')[0]} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="modern-input" />
                   </div>
                 </div>
               ) : (
@@ -709,6 +753,16 @@ export const BookingFlow: React.FC = () => {
                         <option value="Conference">Conference</option>
                         <option value="Other Functions">Other Functions</option>
                       </select>
+                      {mahalEventType === 'Other Functions' && (
+                        <input
+                          type="text"
+                          value={customMahalEventType}
+                          onChange={(e) => setCustomMahalEventType(e.target.value)}
+                          placeholder="Specify custom event type..."
+                          className="modern-input"
+                          style={{ marginTop: '8px' }}
+                        />
+                      )}
                     </div>
                     <div className="modern-input-group">
                       <label className="modern-label">PACKAGE BASE</label>
@@ -859,38 +913,85 @@ export const BookingFlow: React.FC = () => {
               </div>
 
               <div style={{ padding: '20px', backgroundColor: '#F8FAFC', border: '1px dashed #CBD5E1', borderRadius: '8px' }}>
-                <label className="modern-label" style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>UPLOAD IDENTITY CARD PIC (MANDATORY) *</span>
-                  <span style={{ fontSize: '0.72rem', color: '#16A34A', fontWeight: 700 }}>Secure Cloud Storage</span>
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  required={!identityPic}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      setIsUploadingDoc(true);
-                      const reader = new FileReader();
-                      reader.onloadend = async () => {
-                        const base64 = reader.result as string;
-                        setIdentityPic(base64);
-                        try {
-                          const res = await uploadToCloudinary(base64, 'sv_residency_customer_documents');
-                          if (res.isCloudinary && res.url) {
-                            setIdentityPic(res.url);
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+                  <label className="modern-label" style={{ margin: 0 }}>
+                    IDENTITY DOCUMENT PIC {!idReceivedPhysical ? '(MANDATORY) *' : '(PHYSICAL HARD COPY)'}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIdReceivedPhysical(prev => !prev)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '20px',
+                      border: `1.5px solid ${idReceivedPhysical ? '#16A34A' : '#CBD5E1'}`,
+                      backgroundColor: idReceivedPhysical ? '#DCFCE7' : '#FFFFFF',
+                      color: idReceivedPhysical ? '#15803D' : '#475569',
+                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {idReceivedPhysical ? '✓ Received Physical Hard Copy' : '📄 Toggle: Received Physical'}
+                  </button>
+                </div>
+
+                {idReceivedPhysical ? (
+                  <div style={{ padding: '12px 14px', backgroundColor: '#F0FDF4', borderRadius: '8px', border: '1px solid #BBF7D0', color: '#15803D', fontSize: '0.82rem', fontWeight: 600 }}>
+                    ✓ Hard copy / physical ID proof selected — digital upload skipped. Please present physical ID at check-in desk.
+                  </div>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        required={!identityPic && !idReceivedPhysical}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            setIsUploadingDoc(true);
+                            const reader = new FileReader();
+                            reader.onloadend = async () => {
+                              const base64 = reader.result as string;
+                              setIdentityPic(base64);
+                              try {
+                                const res = await uploadToCloudinary(base64, 'sv_residency_customer_documents');
+                                if (res.isCloudinary && res.url) {
+                                  setIdentityPic(res.url);
+                                }
+                              } catch (err) {
+                                console.warn('Customer document Cloudinary upload deferred:', err);
+                              } finally {
+                                setIsUploadingDoc(false);
+                              }
+                            };
+                            reader.readAsDataURL(file);
                           }
-                        } catch (err) {
-                          console.warn('Customer document Cloudinary upload deferred:', err);
-                        } finally {
-                          setIsUploadingDoc(false);
-                        }
-                      };
-                      reader.readAsDataURL(file);
-                    }
-                  }}
-                  style={{ width: '100%' }}
-                />
+                        }}
+                        style={{ flex: 1, minWidth: '180px' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCameraModal(true)}
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '8px',
+                          border: '1px solid #2563EB',
+                          backgroundColor: '#EFF6FF',
+                          color: '#1D4ED8',
+                          fontWeight: 700,
+                          fontSize: '0.82rem',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px'
+                        }}
+                      >
+                        <Camera size={15} /> Capture with Camera
+                      </button>
+                    </div>
+                  </>
+                )}
                 {isUploadingDoc && (
                   <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '8px', color: '#6320EE', fontSize: '0.8rem', fontWeight: 600 }}>
                     <span style={{ width: '12px', height: '12px', border: '2px solid #E9D5FF', borderTopColor: '#6320EE', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.8s linear infinite' }} />
@@ -1098,11 +1199,15 @@ export const BookingFlow: React.FC = () => {
                 <CheckCircle size={40} color="#16A34A" />
               </div>
               
-              <h3 style={{ fontSize: '1.8rem', color: '#0F172A', marginBottom: '8px' }}>Booking Confirmed!</h3>
+              <h3 style={{ fontSize: '1.8rem', color: '#0F172A', marginBottom: '8px' }}>
+                {finalBookingObj.isEstimation ? 'Mahal Estimation Request Sent!' : 'Booking Confirmed!'}
+              </h3>
               <span style={{ fontSize: '1rem', color: '#C9A227', fontWeight: 800, letterSpacing: '0.05em' }}>ID: {confirmedBookingId}</span>
               
               <p style={{ fontSize: '0.95rem', color: '#475569', maxWidth: '480px', margin: '16px auto 30px auto', lineHeight: 1.6 }}>
-                Thank you, <strong>{custName}</strong>! Your reservation has been successfully registered. A confirmation copy and invoice have been logged.
+                {finalBookingObj.isEstimation
+                  ? `Thank you, ${custName}! Your Mahal Estimation Request has been submitted. Our Admin/Manager team will draft your customized quote and send it to your "My Bookings" page & WhatsApp.`
+                  : `Thank you, ${custName}! Your reservation has been successfully registered. A confirmation copy and invoice have been logged.`}
               </p>
 
               {/* Summary Details */}
@@ -1205,7 +1310,7 @@ export const BookingFlow: React.FC = () => {
 
             {step < 6 ? (
               <button onClick={handleNext} className="btn-primary">
-                Next <ChevronRight size={18} />
+                {step === 5 && serviceType === 'mahal' ? 'Submit Estimation Request' : 'Next'} <ChevronRight size={18} />
               </button>
             ) : (
               <div />
@@ -1225,6 +1330,26 @@ export const BookingFlow: React.FC = () => {
           onPaymentSuccess={handlePaymentSuccess}
         />
       )}
+
+      <CameraCaptureModal
+        isOpen={showCameraModal}
+        title="Capture Identity Proof Photo"
+        onClose={() => setShowCameraModal(false)}
+        onCapture={async (base64) => {
+          setIdentityPic(base64);
+          setIsUploadingDoc(true);
+          try {
+            const res = await uploadToCloudinary(base64, 'sv_residency_customer_documents');
+            if (res.isCloudinary && res.url) {
+              setIdentityPic(res.url);
+            }
+          } catch (err) {
+            console.warn('Camera capture upload deferred:', err);
+          } finally {
+            setIsUploadingDoc(false);
+          }
+        }}
+      />
 
       {/* Hidden print-only wrapper to print standard browser invoice */}
       {step === 7 && finalBookingObj && (

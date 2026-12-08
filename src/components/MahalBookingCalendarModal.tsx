@@ -15,6 +15,7 @@ export const MahalBookingCalendarModal: React.FC<{
   
   // Form State
   const [eventType, setEventType] = useState('Wedding');
+  const [customEventType, setCustomEventType] = useState('');
   const [guestCount, setGuestCount] = useState(mahalConfig.capacity || 1000);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -133,7 +134,7 @@ export const MahalBookingCalendarModal: React.FC<{
       specialRequirements: '',
       packageName: packageId,
       eventDetails: {
-        eventType,
+        eventType: eventType === 'Other' ? (customEventType.trim() || 'Other') : eventType,
         stageRequired: true,
         catering: false,
         decorator: false,
@@ -249,6 +250,15 @@ export const MahalBookingCalendarModal: React.FC<{
                     <option value="Corporate Event">Corporate Event</option>
                     <option value="Other">Other</option>
                   </select>
+                  {eventType === 'Other' && (
+                    <input
+                      type="text"
+                      value={customEventType}
+                      onChange={e => setCustomEventType(e.target.value)}
+                      placeholder="Specify custom event type..."
+                      style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #2563EB', outline: 'none', marginTop: '8px' }}
+                    />
+                  )}
                 </div>
                 
                 <div>

@@ -58,6 +58,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
 
   const [isOfflineModalOpen, setIsOfflineModalOpen] = useState(false);
   const [offlineServiceType, setOfflineServiceType] = useState<'room' | 'mahal'>('room');
+  const [collapsedBuckets, setCollapsedBuckets] = useState<Record<string, boolean>>({});
 
   // Intercept view navigation for onsite booking
   useEffect(() => {
@@ -413,34 +414,48 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
         <nav style={{ flexGrow: 1, padding: '16px 10px', display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
           {navBuckets.map((bucket) => {
             const hasActiveItem = bucket.items.some(item => currentView === item.view);
+            const isCollapsed = !!collapsedBuckets[bucket.id] && !hasActiveItem;
 
             return (
               <div
                 key={bucket.id}
                 style={{
-                  backgroundColor: hasActiveItem ? 'rgba(37, 99, 235, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                  border: hasActiveItem ? '1px solid rgba(37, 99, 235, 0.35)' : '1px solid rgba(255, 255, 255, 0.06)',
+                  backgroundColor: hasActiveItem ? 'rgba(37, 99, 235, 0.14)' : 'rgba(255, 255, 255, 0.03)',
+                  border: hasActiveItem ? '1px solid rgba(37, 99, 235, 0.4)' : '1px solid rgba(255, 255, 255, 0.06)',
                   borderRadius: '12px',
                   padding: '8px 6px',
                   transition: 'all 0.2s ease'
                 }}
               >
-                {/* Bucket Header */}
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '4px 8px 8px 8px',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                  marginBottom: '4px'
-                }}>
+                {/* Interactive Collapsible Bucket Header */}
+                <button
+                  type="button"
+                  onClick={() => setCollapsedBuckets(prev => ({ ...prev, [bucket.id]: !prev[bucket.id] }))}
+                  style={{
+                    width: '100%',
+                    background: 'none',
+                    border: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '4px 8px 8px 8px',
+                    borderBottom: isCollapsed ? 'none' : '1px solid rgba(255, 255, 255, 0.05)',
+                    marginBottom: isCollapsed ? '0' : '4px',
+                    cursor: 'pointer',
+                    textAlign: 'left'
+                  }}
+                >
                   <span style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
                     fontSize: '0.64rem',
                     fontWeight: 800,
                     textTransform: 'uppercase',
                     letterSpacing: '0.08em',
-                    color: hasActiveItem ? '#93C5FD' : 'rgba(255, 255, 255, 0.6)'
+                    color: hasActiveItem ? '#93C5FD' : 'rgba(255, 255, 255, 0.68)'
                   }}>
+                    {isCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
                     {bucket.title}
                   </span>
                   {bucket.badge && (
@@ -455,10 +470,11 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                       {bucket.badge}
                     </span>
                   )}
-                </div>
+                </button>
 
                 {/* Bucket Nav Items */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                {!isCollapsed && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                   {bucket.items.map((item) => {
                     const Icon = item.icon;
                     const isActive = currentView === item.view;
@@ -493,12 +509,14 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                           if (!isActive) {
                             e.currentTarget.style.backgroundColor = 'rgba(37, 99, 235, 0.16)';
                             e.currentTarget.style.color = '#FFFFFF';
+                            e.currentTarget.style.transform = 'translateX(3px)';
                           }
                         }}
                         onMouseLeave={(e) => {
                           if (!isActive) {
                             e.currentTarget.style.backgroundColor = 'transparent';
                             e.currentTarget.style.color = '#FFFFFF';
+                            e.currentTarget.style.transform = 'translateX(0)';
                           }
                         }}
                       >
@@ -507,7 +525,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                       </button>
                     );
                   })}
-                </div>
+                  </div>
+                )}
               </div>
             );
           })}

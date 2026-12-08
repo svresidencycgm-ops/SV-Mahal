@@ -8,7 +8,7 @@ import {
   Download, Ban, Phone, Mail, MapPin, Edit, Save, Camera,
   Send, Share2, UploadCloud, PenTool, CheckCircle 
 } from 'lucide-react';
-import type { Booking } from '../types';
+import type { Booking, AdditionalChargeItem } from '../types';
 
 import { addTimestampWatermark } from '../utils/watermark';
 import { uploadToCloudinary } from '../services/cloudinary';
@@ -45,6 +45,21 @@ export const BookingDetailsModal: React.FC<BookingDetailsModalProps> = ({ isOpen
   const [checkInInTime, setCheckInInTime] = useState('');
   const [chkInEbPic, setChkInEbPic] = useState('');
   const [chkInEbTime, setChkInEbTime] = useState('');
+
+  // Room Check-in Extra Beds & Additional Requirements Modal
+  const [isRoomCheckInOpen, setIsRoomCheckInOpen] = useState(false);
+  const [roomCheckInTime, setRoomCheckInTime] = useState('');
+  const [ciExtraBeds, setCiExtraBeds] = useState(0);
+  const [ciExtraBedPrice, setCiExtraBedPrice] = useState(500);
+  const [ciAdditionalCharges, setCiAdditionalCharges] = useState<AdditionalChargeItem[]>([]);
+  const [ciNewLabel, setCiNewLabel] = useState('');
+  const [ciNewPrice, setCiNewPrice] = useState('');
+
+  // Stay Extension Popup + WhatsApp Notification
+  const [isExtendStayOpen, setIsExtendStayOpen] = useState(false);
+  const [extendOutDate, setExtendOutDate] = useState('');
+  const [extendNotes, setExtendNotes] = useState('');
+  const [extendSavedBooking, setExtendSavedBooking] = useState<Booking | null>(null);
 
   // Checkout custom pics
   const [chkOutEbPic, setChkOutEbPic] = useState('');
@@ -1055,20 +1070,11 @@ Front Desk: 95008 21550 | 90437 80215`;
                       const now = new Date();
                       const nowStr = now.toISOString().replace('T', ' ').substring(0, 16);
                       if (selectedBooking.serviceType === 'room') {
-                        if (window.confirm(`Check in guest now? Actual check-in time will be captured: ${nowStr}`)) {
-                          const updated = {
-                            ...selectedBooking,
-                            status: 'Checked-in' as const,
-                            actualCheckInTime: nowStr
-                          };
-                          const res = updateBooking(updated);
-                          if (res.success) {
-                            setSelectedBooking(updated);
-                            addToast('Guest Checked-in', `Check-in time captured: ${nowStr}`, 'success');
-                          } else {
-                            alert(res.error || 'Check-in failed.');
-                          }
-                        }
+                        setRoomCheckInTime(nowStr);
+                        setCiExtraBeds(selectedBooking.extraBeds || 0);
+                        setCiExtraBedPrice(selectedBooking.extraBedPrice || 500);
+                        setCiAdditionalCharges(selectedBooking.additionalCharges || []);
+                        setIsRoomCheckInOpen(true);
                       } else {
                         setCheckInInTime(nowStr);
                         setChkInEbTime(nowStr);
@@ -1092,7 +1098,34 @@ Front Desk: 95008 21550 | 90437 80215`;
                       boxShadow: '0 4px 6px rgba(16, 185, 129, 0.2)'
                     }}
                   >
-                    🚀 Check-in Guest (Auto Capture)
+                    🚀 Check-in Guest & Extras
+                  </button>
+                )}
+
+                {selectedBooking.serviceType === 'room' && (selectedBooking.status === 'Confirmed' || selectedBooking.status === 'Checked-in') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExtendOutDate(selectedBooking.checkOutDate);
+                      setExtendNotes(selectedBooking.stayExtendedNotes || '');
+                      setExtendSavedBooking(null);
+                      setIsExtendStayOpen(true);
+                    }}
+                    style={{
+                      padding: '12px 14px',
+                      backgroundColor: '#FFFBEB',
+                      color: '#B45309',
+                      border: '1.5px solid #FDE68A',
+                      borderRadius: '8px',
+                      fontWeight: 800,
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    ⏱️ Extend Stay
                   </button>
                 )}
 
@@ -2677,6 +2710,301 @@ Front Desk: 95008 21550 | 90437 80215`;
                 <Printer size={18} color="#DFB943" />
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Room Check-in & Extra Beds / Additional Requirements Modal */}
+      {isRoomCheckInOpen && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.72)',
+          backdropFilter: 'blur(4px)',
+          zIndex: 1250,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px'
+        }}>
+          <div className="animate-scale-in" style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '16px',
+            padding: '24px',
+            width: '100%',
+            maxWidth: '520px',
+            maxHeight: '88vh',
+            overflowY: 'auto',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+            color: '#0F172A'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Room Check-in & Extras</h3>
+                <p style={{ margin: '2px 0 0 0', fontSize: '0.78rem', color: '#64748B' }}>
+                  Add extra beds or additional requirements to update the bill automatically.
+                </p>
+              </div>
+              <button type="button" onClick={() => setIsRoomCheckInOpen(false)} style={{ border: 'none', background: '#F1F5F9', borderRadius: '8px', padding: '6px 10px', cursor: 'pointer', fontWeight: 800 }}>✕</button>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>ACTUAL CHECK-IN TIME</label>
+              <input type="text" value={roomCheckInTime} onChange={e => setRoomCheckInTime(e.target.value)} style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.85rem' }} />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>EXTRA BEDS</label>
+                <input type="number" min={0} value={ciExtraBeds} onChange={e => setCiExtraBeds(Math.max(0, Number(e.target.value)))} style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.85rem' }} />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>PRICE PER BED (₹)</label>
+                <input type="number" min={0} value={ciExtraBedPrice} onChange={e => setCiExtraBedPrice(Math.max(0, Number(e.target.value)))} style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.85rem' }} />
+              </div>
+            </div>
+
+            <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '12px' }}>
+              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#0F2942', marginBottom: '8px' }}>
+                ADDITIONAL REQUIREMENTS (ADDS TO BILL)
+              </label>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                <input type="text" placeholder="Item (e.g. Heater, Early Check-in)" value={ciNewLabel} onChange={e => setCiNewLabel(e.target.value)} style={{ flex: 2, minWidth: '140px', padding: '7px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }} />
+                <input type="number" min={0} placeholder="₹ Price" value={ciNewPrice} onChange={e => setCiNewPrice(e.target.value)} style={{ flex: 1, minWidth: '80px', padding: '7px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.8rem' }} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!ciNewLabel.trim()) return;
+                    setCiAdditionalCharges(prev => [...prev, { id: `CI-${Date.now()}`, label: ciNewLabel.trim(), price: Math.max(0, Number(ciNewPrice) || 0) }]);
+                    setCiNewLabel('');
+                    setCiNewPrice('');
+                  }}
+                  style={{ padding: '7px 12px', borderRadius: '6px', border: 'none', backgroundColor: '#2563EB', color: '#FFFFFF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+                >
+                  + Add
+                </button>
+              </div>
+              {ciAdditionalCharges.map(item => (
+                <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', padding: '6px 8px', backgroundColor: '#FFFFFF', borderRadius: '6px', border: '1px solid #E2E8F0', fontSize: '0.8rem' }}>
+                  <span>{item.label}</span>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <strong style={{ color: '#0284C7' }}>+ ₹{item.price.toLocaleString('en-IN')}</strong>
+                    <button type="button" onClick={() => setCiAdditionalCharges(prev => prev.filter(x => x.id !== item.id))} style={{ border: 'none', background: 'none', color: '#DC2626', fontWeight: 700, cursor: 'pointer', fontSize: '0.72rem' }}>Remove</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {(() => {
+              const nights = Math.max(1, Math.ceil((new Date(selectedBooking.checkOutDate).getTime() - new Date(selectedBooking.checkInDate).getTime()) / (1000 * 60 * 60 * 24)));
+              const prevExtras = (selectedBooking.extraBeds || 0) * (selectedBooking.extraBedPrice || 500) + (selectedBooking.additionalCharges || []).reduce((s, a) => s + a.price, 0);
+              const baseRoomSubtotal = Math.max(0, selectedBooking.financials.subtotal - prevExtras);
+              const rate = baseRoomSubtotal / ((selectedBooking.roomCount || 1) * nights) || 1500;
+              const newExtras = (ciExtraBeds * ciExtraBedPrice) + ciAdditionalCharges.reduce((s, a) => s + a.price, 0);
+              const updatedFin = invoiceService.calculateRoomFinancials(
+                selectedBooking.checkInDate,
+                selectedBooking.checkOutDate,
+                rate,
+                selectedBooking.roomCount || 1,
+                selectedBooking.financials.discount,
+                selectedBooking.financials.advancePaid,
+                selectedBooking.billingType || 'GST',
+                newExtras
+              );
+              return (
+                <>
+                  <div style={{ padding: '12px', borderRadius: '10px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', fontSize: '0.84rem', display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                    <span>Updated Bill Total: ₹{updatedFin.total.toLocaleString('en-IN')}</span>
+                    <span style={{ color: '#DC2626' }}>Balance Due: ₹{updatedFin.balanceDue.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated: Booking = {
+                          ...selectedBooking,
+                          status: 'Checked-in',
+                          actualCheckInTime: roomCheckInTime,
+                          extraBeds: ciExtraBeds,
+                          extraBedPrice: ciExtraBedPrice,
+                          additionalCharges: ciAdditionalCharges,
+                          financials: updatedFin
+                        };
+                        const res = updateBooking(updated);
+                        if (res.success) {
+                          setSelectedBooking(updated);
+                          setIsRoomCheckInOpen(false);
+                          addToast('Guest Checked-in', `Check-in & extras saved. Total: ₹${updatedFin.total.toLocaleString('en-IN')}`, 'success');
+                        } else {
+                          alert(res.error || 'Check-in failed.');
+                        }
+                      }}
+                      style={{ flex: 1, padding: '12px', backgroundColor: '#10B981', color: '#FFFFFF', border: 'none', borderRadius: '8px', fontWeight: 800, cursor: 'pointer' }}
+                    >
+                      ✓ Confirm Check-in & Update Bill
+                    </button>
+                    <button type="button" onClick={() => setIsRoomCheckInOpen(false)} style={{ padding: '12px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* Stay Extension & Interactive WhatsApp Notification Popup */}
+      {isExtendStayOpen && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.72)',
+          backdropFilter: 'blur(4px)',
+          zIndex: 1260,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px'
+        }}>
+          <div className="animate-scale-in" style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '16px',
+            padding: '24px',
+            width: '100%',
+            maxWidth: '480px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.22)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+            color: '#0F172A'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>⏱️ Extend Guest Stay</h3>
+                <p style={{ margin: '2px 0 0 0', fontSize: '0.78rem', color: '#64748B' }}>
+                  {selectedBooking.customerName} • Current Checkout: {selectedBooking.checkOutDate}
+                </p>
+              </div>
+              <button type="button" onClick={() => setIsExtendStayOpen(false)} style={{ border: 'none', background: '#F1F5F9', borderRadius: '8px', padding: '6px 10px', cursor: 'pointer', fontWeight: 800 }}>✕</button>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>NEW CHECK-OUT DATE *</label>
+              <input
+                type="date"
+                min={selectedBooking.checkInDate}
+                value={extendOutDate}
+                onChange={e => setExtendOutDate(e.target.value)}
+                style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.88rem', fontWeight: 700 }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>EXTENSION NOTES (SHOWN ON WHATSAPP)</label>
+              <textarea
+                rows={2}
+                value={extendNotes}
+                onChange={e => setExtendNotes(e.target.value)}
+                placeholder="e.g. Extended by 1 night on guest request. Late checkout approved."
+                style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.84rem', resize: 'vertical' }}
+              />
+            </div>
+
+            {!extendSavedBooking ? (
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!extendOutDate || extendOutDate <= selectedBooking.checkInDate) {
+                      alert('Please pick a new check-out date after check-in.');
+                      return;
+                    }
+                    const oldNights = Math.max(1, Math.ceil((new Date(selectedBooking.checkOutDate).getTime() - new Date(selectedBooking.checkInDate).getTime()) / (1000 * 60 * 60 * 24)));
+                    const extras = (selectedBooking.extraBeds || 0) * (selectedBooking.extraBedPrice || 500) + (selectedBooking.additionalCharges || []).reduce((s, a) => s + a.price, 0);
+                    const baseRate = Math.max(1, (selectedBooking.financials.subtotal - extras) / ((selectedBooking.roomCount || 1) * oldNights)) || 1500;
+                    const newFin = invoiceService.calculateRoomFinancials(
+                      selectedBooking.checkInDate,
+                      extendOutDate,
+                      baseRate,
+                      selectedBooking.roomCount || 1,
+                      selectedBooking.financials.discount,
+                      selectedBooking.financials.advancePaid,
+                      selectedBooking.billingType || 'GST',
+                      extras
+                    );
+                    const updated: Booking = {
+                      ...selectedBooking,
+                      checkOutDate: extendOutDate,
+                      stayExtendedNotes: extendNotes,
+                      stayExtendedAt: new Date().toISOString(),
+                      financials: newFin
+                    };
+                    const res = updateBooking(updated);
+                    if (res.success) {
+                      setSelectedBooking(updated);
+                      setExtendSavedBooking(updated);
+                      addToast('Stay Extended', `Updated checkout to ${extendOutDate}. Ready to notify guest on WhatsApp.`, 'success');
+                    } else {
+                      alert(res.error || 'Could not extend stay due to room conflict on extended dates.');
+                    }
+                  }}
+                  style={{ flex: 1, padding: '12px', backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', borderRadius: '8px', fontWeight: 800, cursor: 'pointer' }}
+                >
+                  Save Stay Extension
+                </button>
+                <button type="button" onClick={() => setIsExtendStayOpen(false)} style={{ padding: '12px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
+              </div>
+            ) : (
+              <div style={{ backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '10px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ fontWeight: 800, color: '#15803D', fontSize: '0.9rem' }}>
+                  ✓ Stay Extended to {extendSavedBooking.checkOutDate}!
+                </div>
+                <div style={{ fontSize: '0.8rem', color: '#334155' }}>
+                  Updated Total: <strong>₹{extendSavedBooking.financials.total.toLocaleString('en-IN')}</strong> • Balance Due: <strong>₹{extendSavedBooking.financials.balanceDue.toLocaleString('en-IN')}</strong>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <a
+                    href={(() => {
+                      const phone = extendSavedBooking.customerPhone.replace(/[^0-9]/g, '');
+                      const msg = encodeURIComponent(
+                        `Hello ${extendSavedBooking.customerName},\n\n` +
+                        `Your stay at SV Residency (${extendSavedBooking.id}) has been extended!\n` +
+                        `New Check-Out Date: ${extendSavedBooking.checkOutDate}\n` +
+                        `Updated Total: ₹${extendSavedBooking.financials.total.toLocaleString('en-IN')}\n` +
+                        `Balance Due: ₹${extendSavedBooking.financials.balanceDue.toLocaleString('en-IN')}\n` +
+                        (extendNotes ? `Notes: ${extendNotes}\n\n` : '\n') +
+                        `Thank you,\nSV Residency`
+                      );
+                      return `https://api.whatsapp.com/send?phone=${phone.startsWith('91') ? phone : '91' + phone}&text=${msg}`;
+                    })()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      flex: 1,
+                      padding: '11px',
+                      backgroundColor: '#16A34A',
+                      color: '#FFFFFF',
+                      borderRadius: '8px',
+                      fontWeight: 800,
+                      fontSize: '0.85rem',
+                      textDecoration: 'none',
+                      textAlign: 'center',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    📲 Send WhatsApp Notification
+                  </a>
+                  <button type="button" onClick={() => setIsExtendStayOpen(false)} style={{ padding: '11px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontWeight: 700, cursor: 'pointer' }}>
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

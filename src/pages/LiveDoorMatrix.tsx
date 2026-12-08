@@ -9,7 +9,7 @@ import type { Room } from '../types';
 export const LiveDoorMatrix: React.FC = () => {
   const { 
     bookings, rooms, setView, 
-    setSelectedBooking, addToast 
+    setSelectedBooking, addToast, updateRoom 
   } = useApp();
 
   const todayStr = new Date().toISOString().split('T')[0];
@@ -26,8 +26,9 @@ export const LiveDoorMatrix: React.FC = () => {
 
     const isOccupiedByBooking = !!activeBooking;
     const isOccupied = isOccupiedByBooking || room.status === 'Occupied';
-    const isBlocked = room.status === 'Maintenance' || room.status === 'Blocked' || room.status === 'Cleaning';
-    const isFree = !isOccupied && !isBlocked;
+    const isCleaning = !isOccupied && room.status === 'Cleaning';
+    const isBlocked = !isOccupied && !isCleaning && (room.status === 'Maintenance' || room.status === 'Blocked');
+    const isFree = !isOccupied && !isCleaning && !isBlocked;
 
     let guestName = '';
     let checkoutTime = 'Ready for Check-In';
@@ -49,12 +50,15 @@ export const LiveDoorMatrix: React.FC = () => {
     } else if (isOccupied) {
       guestName = (room as any).currentGuest || 'Registered Guest';
       checkoutTime = 'Today, 11:00 AM';
+    } else if (isCleaning) {
+      checkoutTime = 'Housekeeping Cleaning';
     } else if (isBlocked) {
       checkoutTime = 'In Service';
     }
 
     return {
       isOccupied,
+      isCleaning,
       isBlocked,
       isFree,
       guestName,
@@ -417,6 +421,7 @@ export const LiveDoorMatrix: React.FC = () => {
             const roomNum = room.number || (room as any).roomNumber || '101';
             const isFree = door.isFree;
             const isOccupied = door.isOccupied;
+            const isCleaning = door.isCleaning;
             const isBlocked = door.isBlocked;
 
             return (
@@ -428,14 +433,17 @@ export const LiveDoorMatrix: React.FC = () => {
                     setView(door.activeBooking.serviceType === 'mahal' ? 'crm/bookings?service=mahal' : 'crm/bookings?service=room');
                   } else if (isFree) {
                     setView('crm/onsite-booking');
+                  } else if (isCleaning) {
+                    updateRoom({ ...room, status: 'Available' });
+                    addToast('Room Clean & Ready', `Room ${roomNum} marked Available 🟢`, 'success');
                   } else {
                     setView('crm/rooms');
                   }
                 }}
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: isOccupied ? '1.5px solid #FECACA' : (isBlocked ? '1.5px dashed #CBD5E1' : '1.5px solid #BFDBFE'),
-                  borderLeft: isOccupied ? '5px solid #DC2626' : (isBlocked ? '5px solid #64748B' : '5px solid #2563EB'),
+                  backgroundColor: isCleaning ? '#FFFBEB' : '#FFFFFF',
+                  border: isOccupied ? '1.5px solid #FECACA' : isCleaning ? '1.5px solid #FDE68A' : (isBlocked ? '1.5px dashed #CBD5E1' : '1.5px solid #BFDBFE'),
+                  borderLeft: isOccupied ? '5px solid #DC2626' : isCleaning ? '5px solid #F59E0B' : (isBlocked ? '5px solid #64748B' : '5px solid #2563EB'),
                   borderRadius: '16px',
                   padding: '16px 14px',
                   cursor: 'pointer',
@@ -504,6 +512,23 @@ export const LiveDoorMatrix: React.FC = () => {
                         border: '1px solid #FEE2E2'
                       }}>
                         <Lock size={12} strokeWidth={2.5} /> LOCKED
+                      </span>
+                    )}
+
+                    {isCleaning && (
+                      <span style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        fontSize: '0.66rem',
+                        fontWeight: 800,
+                        backgroundColor: '#FEF3C7',
+                        color: '#B45309',
+                        padding: '3px 8px',
+                        borderRadius: '6px',
+                        border: '1px solid #FDE68A'
+                      }}>
+                        🧹 CLEANING
                       </span>
                     )}
 

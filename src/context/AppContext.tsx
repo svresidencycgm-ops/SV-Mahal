@@ -76,6 +76,8 @@ interface AppContextType {
   addRoom: (room: Omit<Room, 'id'>) => void;
   updateRoom: (room: Room) => void;
   deleteRoom: (id: string) => void;
+  datePriceOverrides: Record<string, Record<string, number>>;
+  setRoomDatePrice: (dateStr: string, roomId: string, price: number) => void;
 
   // Mahal Management
   updateMahal: (config: MahalConfig) => void;
@@ -226,6 +228,32 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   // Localization states
   const [currentLanguage, setCurrentLanguage] = useState<'en' | 'ta'>('en');
+
+  // Per-day room price overrides (date -> roomId -> customPrice)
+  const [datePriceOverrides, setDatePriceOverrides] = useState<Record<string, Record<string, number>>>(() => {
+    try {
+      const raw = localStorage.getItem('sv_date_price_overrides');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const setRoomDatePrice = (dateStr: string, roomId: string, price: number) => {
+    setDatePriceOverrides(prev => {
+      const next = {
+        ...prev,
+        [dateStr]: {
+          ...(prev[dateStr] || {}),
+          [roomId]: price
+        }
+      };
+      localStorage.setItem('sv_date_price_overrides', JSON.stringify(next));
+      return next;
+    });
+    addLog(`Updated price for ${roomId} on ${dateStr} to ₹${price}`, 'Room', roomId);
+    addToast('Day Price Updated', `Tariff on ${dateStr} set to ₹${price.toLocaleString('en-IN')}.`, 'success');
+  };
 
   const translate = (key: string): string => {
     const langDict = (translations as any)[currentLanguage];
@@ -589,7 +617,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           }
           return r;
         });
-      } else if (['Completed', 'Checked-out', 'Cancelled'].includes(updatedBooking.status)) {
+      } else if (['Completed', 'Checked-out'].includes(updatedBooking.status)) {
+        // After checkout, automatically mark room as Cleaning so staff can update it interactively
+        updatedRooms = rooms.map(r => {
+          if (updatedBooking.roomIds?.includes(r.id) && r.status === 'Occupied') {
+            return { ...r, status: 'Cleaning' as const };
+          }
+          return r;
+        });
+      } else if (updatedBooking.status === 'Cancelled') {
         updatedRooms = rooms.map(r => {
           if (updatedBooking.roomIds?.includes(r.id) && r.status === 'Occupied') {
             return { ...r, status: 'Available' as const };
@@ -1081,6 +1117,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         addRoom,
         updateRoom,
         deleteRoom,
+        datePriceOverrides,
+        setRoomDatePrice,
         updateMahal,
         markNotificationRead,
         clearNotifications,

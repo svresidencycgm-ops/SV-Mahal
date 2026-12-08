@@ -511,18 +511,29 @@ export const PublicProfile: React.FC = () => {
                   {/* Booking Card Header */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', borderBottom: '1px solid #F1F5F9', paddingBottom: '16px' }}>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#6320EE', backgroundColor: '#F3E8FF', padding: '3px 8px', borderRadius: '6px' }}>
                           {b.id}
                         </span>
                         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: b.status === 'Confirmed' ? '#15803D' : (b.status === 'Checked-in' ? '#0369A1' : '#64748B'), backgroundColor: b.status === 'Confirmed' ? '#DCFCE7' : (b.status === 'Checked-in' ? '#E0F2FE' : '#F1F5F9'), padding: '3px 8px', borderRadius: '6px' }}>
                           ● {b.status}
                         </span>
+                        {b.isEstimation && (
+                          <span style={{ fontSize: '0.72rem', fontWeight: 800, color: b.estimationSentAt ? '#1D4ED8' : '#B45309', backgroundColor: b.estimationSentAt ? '#DBEAFE' : '#FEF3C7', padding: '3px 8px', borderRadius: '6px' }}>
+                            📄 {b.estimationSentAt ? 'Estimation Drafted' : 'Estimation Requested'}
+                          </span>
+                        )}
                       </div>
                       <h4 style={{ margin: '4px 0 0 0', fontSize: '1.25rem', color: '#0F2942', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
                         {isRoom ? <Bed size={20} color="#6320EE" /> : <Building size={20} color="#C9A227" />}
                         {isRoom ? `SV Residency (${b.packageName || 'Lodging Stay'})` : 'SV Thirumana Mahal Banquet Hall'}
                       </h4>
+                      {b.isEstimation && b.estimationSentAt && (
+                        <div style={{ marginTop: '8px', padding: '10px 12px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '8px', fontSize: '0.78rem', color: '#1E3A8A' }}>
+                          <strong>Official Mahal Estimation Received:</strong> ₹{(b.financials?.total || 0).toLocaleString('en-IN')}
+                          {b.estimationNotes && <div style={{ marginTop: '3px', color: '#334155' }}>Note: {b.estimationNotes}</div>}
+                        </div>
+                      )}
                     </div>
 
                     {/* Financial summary & Action buttons */}

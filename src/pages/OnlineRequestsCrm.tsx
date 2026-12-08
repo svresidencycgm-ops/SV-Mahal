@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { X, ShieldAlert, CreditCard } from 'lucide-react';
+import { X, ShieldAlert, CreditCard, FileText } from 'lucide-react';
 
 const WhatsAppIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style={{ marginRight: '6px', display: 'inline-block', verticalAlign: 'middle' }}>
@@ -19,6 +19,80 @@ export const OnlineRequestsCrm: React.FC = () => {
   const [receivedAdvance, setReceivedAdvance] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<'Cash' | 'UPI' | 'Card'>('UPI');
   const [txnRef, setTxnRef] = useState('');
+
+  // Mahal Estimation Draft Modal
+  const [showEstModal, setShowEstModal] = useState(false);
+  const [estReq, setEstReq] = useState<any>(null);
+  const [estPackage, setEstPackage] = useState('Standard');
+  const [estBaseAmount, setEstBaseAmount] = useState(150000);
+  const [estDecorAmount, setEstDecorAmount] = useState(25000);
+  const [estCateringAmount, setEstCateringAmount] = useState(0);
+  const [estDiscount, setEstDiscount] = useState(0);
+  const [estNotes, setEstNotes] = useState('');
+
+  const openEstimationModal = (req: any) => {
+    setEstReq(req);
+    setEstPackage(req.packageName || 'Standard');
+    setEstBaseAmount(req.financials?.baseAmount || req.financials?.subtotal || 150000);
+    setEstDecorAmount(req.eventDetails?.decorator ? 25000 : 0);
+    setEstCateringAmount(req.eventDetails?.catering ? (req.guestCount || 300) * 350 : 0);
+    setEstDiscount(req.financials?.discount || 0);
+    setEstNotes(req.estimationNotes || '');
+    setShowEstModal(true);
+  };
+
+  const handleSaveAndSendEstimation = (viaWhatsApp: boolean) => {
+    if (!estReq) return;
+    const subtotal = Math.max(0, Number(estBaseAmount) + Number(estDecorAmount) + Number(estCateringAmount));
+    const taxable = Math.max(0, subtotal - Number(estDiscount));
+    const tax = Math.round(taxable * 0.18);
+    const total = taxable + tax;
+    const advPaid = estReq.financials?.advancePaid || 0;
+
+    const updated: any = {
+      ...estReq,
+      isEstimation: true,
+      packageName: estPackage,
+      estimationSentAt: new Date().toISOString(),
+      estimationNotes: estNotes,
+      financials: {
+        ...estReq.financials,
+        baseAmount: Number(estBaseAmount),
+        subtotal,
+        discount: Number(estDiscount),
+        tax,
+        cgst: Math.round(tax / 2),
+        sgst: Math.round(tax / 2),
+        total,
+        balanceDue: Math.max(0, total - advPaid)
+      }
+    };
+
+    updateBooking(updated);
+    addToast('Mahal Estimation Sent', `Drafted estimation (₹${total.toLocaleString('en-IN')}) sent to ${estReq.customerName}'s Bookings page.`, 'success');
+
+    if (viaWhatsApp) {
+      const cleanPhone = (estReq.customerPhone || '').replace(/\D/g, '').slice(-10);
+      const msg = encodeURIComponent(
+        `Namaste ${estReq.customerName},\n\n` +
+        `Here is your official *SV Thirumana Mahal Estimation* for *${estReq.checkInDate}*:\n` +
+        `• Reference: *${estReq.id}*\n` +
+        `• Package: ${estPackage}\n` +
+        `• Hall & Package Base: ₹${Number(estBaseAmount).toLocaleString('en-IN')}\n` +
+        (Number(estDecorAmount) > 0 ? `• Stage Decoration: ₹${Number(estDecorAmount).toLocaleString('en-IN')}\n` : '') +
+        (Number(estCateringAmount) > 0 ? `• Catering: ₹${Number(estCateringAmount).toLocaleString('en-IN')}\n` : '') +
+        (Number(estDiscount) > 0 ? `• Discount: -₹${Number(estDiscount).toLocaleString('en-IN')}\n` : '') +
+        `• GST (18%): ₹${tax.toLocaleString('en-IN')}\n` +
+        `• *Estimated Grand Total: ₹${total.toLocaleString('en-IN')}*\n` +
+        (estNotes ? `\nNote: ${estNotes}\n` : '') +
+        `\nYou can also view this estimation in your SV Residency account under My Bookings.`
+      );
+      window.open(`https://wa.me/91${cleanPhone}?text=${msg}`, '_blank');
+    }
+
+    setShowEstModal(false);
+    setEstReq(null);
+  };
 
   // Filter pending online inquiries and reservations
   const pendingRequests = bookings.filter(
@@ -177,6 +251,15 @@ Phone / WhatsApp: 95008 21550 / 90437 80215`;
                   </td>
                   <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                     <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                      {req.serviceType === 'mahal' && (
+                        <button
+                          onClick={() => openEstimationModal(req)}
+                          title="Draft & Send Mahal Estimation"
+                          style={{ padding: '6px 10px', backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', borderRadius: '4px', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <FileText size={13} /> {req.estimationSentAt ? 'Edit Est.' : 'Draft Est.'}
+                        </button>
+                      )}
                       <button
                         onClick={() => setSelectedBooking(req)}
                         title="Initiate / Manage Payment Request & Details"
@@ -314,6 +397,112 @@ Phone / WhatsApp: 95008 21550 / 90437 80215`;
               </button>
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* Mahal Estimation Draft & Send Modal */}
+      {showEstModal && estReq && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 1150,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px'
+          }}
+          className="animate-fade-in"
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '14px',
+              border: '1.5px solid #BFDBFE',
+              padding: '24px',
+              maxWidth: '500px',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxShadow: '0 24px 48px rgba(15, 23, 42, 0.25)',
+              position: 'relative'
+            }}
+            className="animate-scale-bounce"
+          >
+            <button
+              onClick={() => setShowEstModal(false)}
+              style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', color: '#64748B', cursor: 'pointer' }}
+            >
+              <X size={20} />
+            </button>
+            <h3 style={{ margin: '0 0 4px 0', fontSize: '1.2rem', color: '#0F172A', fontWeight: 850 }}>
+              📄 Draft SV Mahal Estimation
+            </h3>
+            <p style={{ fontSize: '0.8rem', color: '#64748B', margin: '0 0 16px 0' }}>
+              For <strong>{estReq.customerName}</strong> ({estReq.customerPhone}) • Event: <strong>{estReq.checkInDate}</strong>
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '18px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>PACKAGE</label>
+                <select value={estPackage} onChange={e => setEstPackage(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }}>
+                  <option value="Basic">Basic Package</option>
+                  <option value="Standard">Standard Package</option>
+                  <option value="Premium">Premium Package</option>
+                </select>
+              </div>
+              <div className="crm-grid-2">
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>HALL BASE (₹)</label>
+                  <input type="number" value={estBaseAmount} onChange={e => setEstBaseAmount(Number(e.target.value))} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>STAGE DECOR (₹)</label>
+                  <input type="number" value={estDecorAmount} onChange={e => setEstDecorAmount(Number(e.target.value))} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} />
+                </div>
+              </div>
+              <div className="crm-grid-2">
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>CATERING (₹)</label>
+                  <input type="number" value={estCateringAmount} onChange={e => setEstCateringAmount(Number(e.target.value))} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>DISCOUNT (₹)</label>
+                  <input type="number" value={estDiscount} onChange={e => setEstDiscount(Number(e.target.value))} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1' }} />
+                </div>
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>ESTIMATION NOTES FOR GUEST</label>
+                <textarea rows={2} value={estNotes} onChange={e => setEstNotes(e.target.value)} placeholder="Include hall timings, green rooms, or custom inclusions..." style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1', resize: 'vertical' }} />
+              </div>
+
+              <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '8px', padding: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1E3A8A' }}>Estimated Total (incl. 18% GST):</span>
+                <strong style={{ fontSize: '1.15rem', color: '#2563EB' }}>
+                  ₹{(Math.round(Math.max(0, Number(estBaseAmount) + Number(estDecorAmount) + Number(estCateringAmount) - Number(estDiscount)) * 1.18)).toLocaleString('en-IN')}
+                </strong>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => handleSaveAndSendEstimation(false)}
+                style={{ flex: 1, padding: '10px', backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', borderRadius: '8px', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+              >
+                Send to User Page
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSaveAndSendEstimation(true)}
+                style={{ flex: 1, padding: '10px', backgroundColor: '#25D366', color: '#FFFFFF', border: 'none', borderRadius: '8px', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <WhatsAppIcon /> Send via WhatsApp
+              </button>
+            </div>
           </div>
         </div>
       )}

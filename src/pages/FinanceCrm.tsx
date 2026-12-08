@@ -10,6 +10,7 @@ export const FinanceCrm: React.FC = () => {
 
   // Expense form state
   const [expCategory, setExpCategory] = useState<Expense['category']>('Maintenance');
+  const [customExpCategory, setCustomExpCategory] = useState('');
   const [expAmount, setExpAmount] = useState('');
   const [expDate, setExpDate] = useState(new Date().toISOString().split('T')[0]);
   const [expDesc, setExpDesc] = useState('');
@@ -32,13 +33,14 @@ export const FinanceCrm: React.FC = () => {
       category: expCategory,
       amount: amountNum,
       date: expDate,
-      description: expDesc,
+      description: expCategory === 'Other' && customExpCategory.trim() ? `[${customExpCategory.trim()}] ${expDesc}` : expDesc,
       paymentMethod: expMethod
     });
 
     // Reset
     setExpAmount('');
     setExpDesc('');
+    setCustomExpCategory('');
   };
 
   const handleDeletePayment = (id: string) => {
@@ -224,6 +226,15 @@ export const FinanceCrm: React.FC = () => {
                   <option value="Supplies">Supplies</option>
                   <option value="Other">Other</option>
                 </select>
+                {expCategory === 'Other' && (
+                  <input
+                    type="text"
+                    value={customExpCategory}
+                    onChange={(e) => setCustomExpCategory(e.target.value)}
+                    placeholder="Specify custom category..."
+                    style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #2563EB', fontSize: '0.85rem', marginTop: '6px' }}
+                  />
+                )}
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '0.75rem', color: '#64748B', fontWeight: 700, marginBottom: '4px' }}>AMOUNT (₹)</label>

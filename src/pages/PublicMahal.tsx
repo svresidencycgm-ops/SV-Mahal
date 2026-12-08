@@ -410,7 +410,8 @@ export const PublicMahal: React.FC = () => {
       guestCount: Number(estimatedGuests),
       idType: 'Aadhaar Card',
       idNumber: guestIdNumber || 'Awaiting Presentation',
-      specialRequirements: `Online Reservation Request via SV Mahal Calendar for ${bookingDate}.\nPackage: ${packageName}. Decor: ${hasDecor ? 'Yes' : 'No'}. Catering: ${hasCatering ? 'Yes' : 'No'}.`,
+      isEstimation: true,
+      specialRequirements: `Mahal Estimation Request via SV Mahal Calendar for ${bookingDate}.\nPackage: ${packageName}. Decor: ${hasDecor ? 'Yes' : 'No'}. Catering: ${hasCatering ? 'Yes' : 'No'}.`,
       packageName: packageName,
       eventDetails: {
         eventType: eventType,
@@ -431,28 +432,14 @@ export const PublicMahal: React.FC = () => {
 
     if (res.success) {
       setIsBookedSuccess(true);
-      addToast('🎉 Inquiry Registered', `Your reservation request for SV Mahal on ${bookingDate} has been sent to Front Desk!`, 'success');
+      addToast('📄 Estimation Request Raised', `Your Mahal estimation request for ${bookingDate} has been sent to Admin/Manager!`, 'success');
       setTimeout(() => {
         setShowBookingPopup(false);
         setIsBookedSuccess(false);
       }, 2500);
     } else {
-      addToast('Inquiry Failed', res.error || 'Failed to submit inquiry.', 'danger');
+      addToast('Estimation Failed', res.error || 'Failed to submit estimation request.', 'danger');
     }
-  };
-
-  const handleProceedToCheckout = () => {
-    const query = new URLSearchParams({
-      service: 'mahal',
-      date: bookingDate,
-      package: packageName,
-      guests: estimatedGuests.toString(),
-      type: eventType,
-      decor: hasDecor ? 'true' : 'false',
-      catering: hasCatering ? 'true' : 'false'
-    }).toString();
-    setShowBookingPopup(false);
-    setView(`public/book?${query}`);
   };
 
   // Render Mini Month View (Year view grids)
@@ -1501,7 +1488,7 @@ export const PublicMahal: React.FC = () => {
                     boxShadow: '0 4px 6px -1px rgba(2, 132, 199, 0.25)'
                   }}
                 >
-                  <Star size={16} fill="#FFFFFF" /> Reserve SV Mahal Now
+                  <Star size={16} fill="#FFFFFF" /> Request Mahal Estimation
                 </button>
                 <button
                   type="button"
@@ -1903,7 +1890,7 @@ export const PublicMahal: React.FC = () => {
                   {getDayInfo(bookingDate)?.name || 'Available Auspicious Date'}
                 </div>
                 <h3 style={{ fontSize: '1.35rem', color: '#0F2942', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  Reserve SV Mahal Grand Banquet
+                  Request SV Mahal Estimation
                 </h3>
                 <p style={{ fontSize: '0.85rem', color: '#64748B', margin: '4px 0 0 0' }}>
                   Selected Date: <strong style={{ color: '#0284C7' }}>{bookingDate}</strong>
@@ -1936,9 +1923,9 @@ export const PublicMahal: React.FC = () => {
                 <div style={{ width: '70px', height: '70px', borderRadius: '50%', backgroundColor: '#DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px auto' }}>
                   <Check size={38} color="#16A34A" />
                 </div>
-                <h4 style={{ fontSize: '1.4rem', color: '#16A34A', fontWeight: 800, marginBottom: '8px' }}>Inquiry Submitted!</h4>
+                <h4 style={{ fontSize: '1.4rem', color: '#16A34A', fontWeight: 800, marginBottom: '8px' }}>Estimation Request Raised!</h4>
                 <p style={{ color: '#475569', fontSize: '0.9rem', maxWidth: '340px', margin: '0 auto 16px auto', lineHeight: 1.5 }}>
-                  Your event reservation inquiry for <strong>{bookingDate}</strong> has been received. Our Front Desk Manager will contact you and send the advance payment request.
+                  Your Mahal estimation request for <strong>{bookingDate}</strong> has been received. Our Admin/Manager will draft your custom estimation and send it to your Bookings page and WhatsApp.
                 </p>
               </div>
             ) : (
@@ -2088,11 +2075,11 @@ export const PublicMahal: React.FC = () => {
                   )}
                 </div>
 
-                {/* 6. Action Buttons */}
+                {/* 6. Action Button: Raise Mahal Estimation */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
                   <button
                     type="button"
-                    onClick={handleProceedToCheckout}
+                    onClick={handleConfirmInquiry}
                     style={{
                       width: '100%',
                       padding: '13px',
@@ -2110,30 +2097,11 @@ export const PublicMahal: React.FC = () => {
                       boxShadow: '0 4px 6px -1px rgba(2, 132, 199, 0.25)'
                     }}
                   >
-                    Proceed to Step-by-Step Checkout & Pay Advance <ArrowRight size={18} />
+                    Raise Mahal Estimation Request <ArrowRight size={18} />
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={handleConfirmInquiry}
-                    style={{
-                      width: '100%',
-                      padding: '11px',
-                      backgroundColor: '#FFFFFF',
-                      color: '#0F2942',
-                      border: '1.5px solid #0F2942',
-                      borderRadius: '8px',
-                      fontWeight: 700,
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    Submit Quick Online Inquiry (Admin/Manager Will Call & Send Payment Request)
-                  </button>
+                  <p style={{ fontSize: '0.75rem', color: '#64748B', textAlign: 'center', margin: 0 }}>
+                    Online direct booking is disabled for SV Mahal. Our team will draft your personalized estimation and send it to your profile & WhatsApp.
+                  </p>
                 </div>
               </div>
             )}

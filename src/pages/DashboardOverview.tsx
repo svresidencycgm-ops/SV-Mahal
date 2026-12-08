@@ -10,8 +10,12 @@ import type { Booking, Room } from '../types';
 export const DashboardOverview: React.FC = () => {
   const { 
     bookings, rooms, setView, 
-    currentUserRole, addToast, setSelectedBooking 
+    currentUserRole, addToast, setSelectedBooking,
+    datePriceOverrides, setRoomDatePrice
   } = useApp();
+
+  const [residencyCalModalDate, setResidencyCalModalDate] = useState<string | null>(null);
+  const [dateRoomPriceDraft, setDateRoomPriceDraft] = useState<Record<string, string>>({});
 
   const todayStr = new Date().toISOString().split('T')[0];
 
@@ -119,6 +123,32 @@ export const DashboardOverview: React.FC = () => {
 
   const daysInMonth = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 0).getDate();
   const firstDayOfWeek = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), 1).getDay();
+
+  // Compute Residency room occupancy (Free vs Occupied) for any YYYY-MM-DD date
+  const residencyOnlyRooms = rooms.filter(r => r.floor !== 'Mahal');
+  const getOccupancyForDate = (dateStr: string) => {
+    const activeOnDate = bookings.filter(b => {
+      if (b.serviceType !== 'room') return false;
+      if (b.status === 'Cancelled' || b.status === 'Checked-out' || b.status === 'Completed') return false;
+      const inD = b.checkInDate;
+      const outD = b.checkOutDate || b.checkInDate;
+      return dateStr >= inD && dateStr < outD;
+    });
+
+    const occupiedRoomIds = new Set<string>();
+    const bookingByRoomId: Record<string, Booking> = {};
+    activeOnDate.forEach(b => {
+      const ids = b.roomIds && b.roomIds.length > 0 ? b.roomIds : (b.serviceId ? [b.serviceId] : []);
+      ids.forEach(rid => {
+        occupiedRoomIds.add(rid);
+        bookingByRoomId[rid] = b;
+      });
+    });
+
+    const occupiedRooms = residencyOnlyRooms.filter(r => occupiedRoomIds.has(r.id));
+    const freeRooms = residencyOnlyRooms.filter(r => !occupiedRoomIds.has(r.id));
+    return { freeRooms, occupiedRooms, bookingByRoomId };
+  };
 
   // Guest reviews from localStorage
   const [reviews, setReviews] = useState<Array<{
@@ -922,29 +952,47 @@ export const DashboardOverview: React.FC = () => {
             {Array.from({ length: daysInMonth }).map((_, i) => {
               const dayNum = i + 1;
               const isSelected = dayNum === selectedDay;
+              const dateStr = `${currentYear}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+              const { freeRooms, occupiedRooms } = getOccupancyForDate(dateStr);
 
               return (
                 <button
                   key={dayNum}
-                  onClick={() => setSelectedDay(dayNum)}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDay(dayNum);
+                    setResidencyCalModalDate(dateStr);
+                    const initialDraft: Record<string, string> = {};
+                    freeRooms.forEach(fr => {
+                      const ov = datePriceOverrides?.[dateStr]?.[fr.id];
+                      initialDraft[fr.id] = String(ov ?? fr.price);
+                    });
+                    setDateRoomPriceDraft(initialDraft);
+                  }}
+                  title={`${dateStr}: ${freeRooms.length} Free, ${occupiedRooms.length} Occupied — Click to manage free room prices`}
                   style={{
-                    height: '30px',
-                    width: '30px',
-                    margin: 'auto',
-                    border: 'none',
-                    borderRadius: isSelected ? '8px' : '50%',
-                    backgroundColor: isSelected ? '#2563EB' : 'transparent',
-                    color: isSelected ? '#FFFFFF' : '#0F172A',
-                    fontWeight: isSelected ? 850 : 600,
-                    fontSize: '0.78rem',
+                    minHeight: '42px',
+                    width: '100%',
+                    padding: '3px 2px',
+                    border: isSelected ? '1.5px solid #2563EB' : '1px solid #E2E8F0',
+                    borderRadius: '8px',
+                    backgroundColor: isSelected ? '#EFF6FF' : (occupiedRooms.length > 0 ? '#FEF2F2' : '#FFFFFF'),
+                    color: '#0F172A',
+                    fontWeight: isSelected ? 850 : 700,
+                    fontSize: '0.75rem',
                     cursor: 'pointer',
                     display: 'flex',
+                    flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    gap: '1px',
                     transition: 'all 0.15s ease'
                   }}
                 >
-                  {dayNum}
+                  <span>{dayNum}</span>
+                  <span style={{ fontSize: '0.58rem', fontWeight: 800, color: '#16A34A', lineHeight: 1 }}>
+                    {freeRooms.length}F·<span style={{ color: occupiedRooms.length > 0 ? '#DC2626' : '#64748B' }}>{occupiedRooms.length}O</span>
+                  </span>
                 </button>
               );
             })}
@@ -1228,6 +1276,143 @@ export const DashboardOverview: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Residency Calendar Free Rooms & Per-Day Price Override Modal */}
+      {residencyCalModalDate && (() => {
+        const { freeRooms, occupiedRooms, bookingByRoomId } = getOccupancyForDate(residencyCalModalDate);
+        return (
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.72)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 3500,
+            padding: '16px'
+          }}>
+            <div className="animate-fade-in" style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '640px',
+              maxHeight: '88vh',
+              overflowY: 'auto',
+              boxShadow: '0 24px 48px rgba(15, 23, 42, 0.28)',
+              border: '1px solid #E2E8F0'
+            }}>
+              <div style={{
+                padding: '18px 22px',
+                backgroundColor: '#0A2540',
+                color: '#FFFFFF',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderBottom: '3px solid #2563EB'
+              }}>
+                <div>
+                  <div style={{ fontSize: '0.72rem', color: '#93C5FD', fontWeight: 800, textTransform: 'uppercase' }}>
+                    Residency Daily Occupancy & Pricing
+                  </div>
+                  <h3 style={{ margin: '2px 0 0 0', fontSize: '1.1rem', fontWeight: 850 }}>
+                    📅 {residencyCalModalDate} — {freeRooms.length} Free / {occupiedRooms.length} Occupied
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setResidencyCalModalDate(null)}
+                  style={{ border: 'none', background: 'rgba(255,255,255,0.14)', color: '#FFFFFF', width: '32px', height: '32px', borderRadius: '8px', fontWeight: 800, cursor: 'pointer' }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                {/* Free Rooms with Per-Day Price Override */}
+                <div>
+                  <h4 style={{ margin: '0 0 10px 0', fontSize: '0.9rem', fontWeight: 800, color: '#15803D' }}>
+                    🟢 Free Rooms ({freeRooms.length}) — Update Price for {residencyCalModalDate} Only
+                  </h4>
+                  {freeRooms.length === 0 ? (
+                    <div style={{ padding: '12px', backgroundColor: '#F8FAFC', borderRadius: '8px', fontSize: '0.82rem', color: '#64748B' }}>
+                      No free rooms on this date.
+                    </div>
+                  ) : (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '10px' }}>
+                      {freeRooms.map(room => {
+                        const val = dateRoomPriceDraft[room.id] ?? String(datePriceOverrides?.[residencyCalModalDate]?.[room.id] ?? room.price);
+                        const isOverridden = datePriceOverrides?.[residencyCalModalDate]?.[room.id] !== undefined;
+                        return (
+                          <div key={room.id} style={{
+                            padding: '10px 12px',
+                            borderRadius: '10px',
+                            border: isOverridden ? '1.5px solid #2563EB' : '1px solid #E2E8F0',
+                            backgroundColor: isOverridden ? '#EFF6FF' : '#F8FAFC',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px'
+                          }}>
+                            <div>
+                              <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0F172A' }}>Room {room.number}</div>
+                              <div style={{ fontSize: '0.7rem', color: '#64748B' }}>{room.type} (Std ₹{room.price})</div>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <input
+                                type="number"
+                                min={0}
+                                value={val}
+                                onChange={(e) => setDateRoomPriceDraft(prev => ({ ...prev, [room.id]: e.target.value }))}
+                                style={{ width: '76px', padding: '5px 8px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.8rem', fontWeight: 700 }}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const num = Math.max(0, Number(val) || room.price);
+                                  setRoomDatePrice(residencyCalModalDate, room.id, num);
+                                  addToast('Daily Price Updated', `Room ${room.number} rate set to ₹${num} for ${residencyCalModalDate}.`, 'success');
+                                }}
+                                style={{ padding: '5px 9px', borderRadius: '6px', border: 'none', backgroundColor: '#2563EB', color: '#FFFFFF', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Occupied Rooms */}
+                <div>
+                  <h4 style={{ margin: '0 0 10px 0', fontSize: '0.9rem', fontWeight: 800, color: '#DC2626' }}>
+                    🔴 Occupied Rooms ({occupiedRooms.length})
+                  </h4>
+                  {occupiedRooms.length === 0 ? (
+                    <div style={{ padding: '12px', backgroundColor: '#F8FAFC', borderRadius: '8px', fontSize: '0.82rem', color: '#64748B' }}>
+                      No rooms occupied on this date.
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {occupiedRooms.map(room => {
+                        const bk = bookingByRoomId[room.id];
+                        return (
+                          <div key={room.id} style={{ padding: '10px 12px', borderRadius: '8px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
+                            <span><strong>Room {room.number}</strong> ({room.type})</span>
+                            <span style={{ color: '#991B1B', fontWeight: 700 }}>{bk ? `${bk.customerName} (${bk.id})` : 'Occupied'}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
     </div>
   );

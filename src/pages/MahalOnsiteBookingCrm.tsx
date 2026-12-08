@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Check, FileText, CheckCircle, AlertCircle } from 'lucide-react';
+import { Check, FileText, CheckCircle, AlertCircle, Camera } from 'lucide-react';
 import { invoiceService } from '../services/invoiceService';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { addTimestampWatermark } from '../utils/watermark';
+import { CameraCaptureModal } from '../components/CameraCaptureModal';
 
 interface MahalOnsiteBookingCrmProps {
   onClose?: () => void;
@@ -18,6 +19,7 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
   
   // Step 2: Event Details
   const [eventType, setEventType] = useState('Wedding');
+  const [customEventType, setCustomEventType] = useState('');
   const [guestCount, setGuestCount] = useState(mahalConfig.capacity || 1000);
   const [packageId, setPackageId] = useState(mahalConfig.packages?.[0]?.name || 'Standard');
   
@@ -30,9 +32,16 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
   const [companyName, setCompanyName] = useState('');
   const [companyGst, setCompanyGst] = useState('');
   
-  // Step 4: Uploads
+  // Step 4: Uploads (EB + Both Couple's Aadhaar)
   const [ebInitialPic, setEbInitialPic] = useState('');
   const [ebInitialUnits, setEbInitialUnits] = useState('');
+  const [brideIdNumber, setBrideIdNumber] = useState('');
+  const [brideIdPic, setBrideIdPic] = useState('');
+  const [brideIdReceivedPhysical, setBrideIdReceivedPhysical] = useState(false);
+  const [groomIdNumber, setGroomIdNumber] = useState('');
+  const [groomIdPic, setGroomIdPic] = useState('');
+  const [groomIdReceivedPhysical, setGroomIdReceivedPhysical] = useState(false);
+  const [cameraTarget, setCameraTarget] = useState<'eb' | 'bride' | 'groom' | null>(null);
   
   // Step 5: Billing
   const [billingType, setBillingType] = useState<'GST' | 'Normal'>('GST');
@@ -197,6 +206,16 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
       alert("Initial EB Meter Reading and Picture are mandatory.");
       return;
     }
+    if (!brideIdNumber.trim() || (!brideIdPic && !brideIdReceivedPhysical)) {
+      alert("Bride's Aadhaar number and photo (or Received Physical toggle) are mandatory for Mahal booking.");
+      return;
+    }
+    if (!groomIdNumber.trim() || (!groomIdPic && !groomIdReceivedPhysical)) {
+      alert("Groom's Aadhaar number and photo (or Received Physical toggle) are mandatory for Mahal booking.");
+      return;
+    }
+
+    const finalEventType = eventType === 'Other' && customEventType.trim() ? customEventType.trim() : eventType;
 
     const newBooking = {
       id: `MHL-${Date.now().toString().slice(-6)}`,
@@ -222,14 +241,23 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
       companyName,
       companyGst,
       eventDetails: {
-        eventType,
+        eventType: finalEventType,
         decorator: true,
         catering: false
       },
       ebInitialPic,
       ebInitialUnits: Number(ebInitialUnits),
       idType,
-      idNumber,
+      idNumber: idNumber || `Bride: ${brideIdNumber} | Groom: ${groomIdNumber}`,
+      brideIdType: 'Aadhaar',
+      brideIdNumber,
+      brideIdPic,
+      brideIdReceivedPhysical,
+      groomIdType: 'Aadhaar',
+      groomIdNumber,
+      groomIdPic,
+      groomIdReceivedPhysical,
+      identityPics: [brideIdPic, groomIdPic].filter(Boolean),
       specialRequirements: `Mahal Onsite Booking. Guests: ${guestCount}. Package: ${packageId}`
     };
 
@@ -350,6 +378,15 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
                     <option value="Corporate Event">Corporate Event</option>
                     <option value="Other">Other</option>
                   </select>
+                  {eventType === 'Other' && (
+                    <input
+                      type="text"
+                      value={customEventType}
+                      onChange={e => setCustomEventType(e.target.value)}
+                      placeholder="Type custom event type..."
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '4px', border: '1.5px solid #2563EB', outline: 'none', marginTop: '6px', fontSize: '0.85rem' }}
+                    />
+                  )}
                 </div>
                 
                 <div>
@@ -419,32 +456,41 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>Meter Picture Upload *</label>
-                    <input 
-                      type="file" 
-                      accept="image/*" 
-                      capture="environment" 
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          const reader = new FileReader();
-                          reader.onload = async (ev) => {
-                            const base64 = ev.target?.result as string;
-                            const watermarked = await addTimestampWatermark(base64);
-                            setEbInitialPic(watermarked);
-                            try {
-                              const res = await uploadToCloudinary(watermarked, 'sv_residency_eb_bills');
-                              if (res.isCloudinary && res.url) {
-                                setEbInitialPic(res.url);
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        onClick={() => setCameraTarget('eb')}
+                        style={{ padding: '7px 12px', backgroundColor: '#0F172A', color: '#FFFFFF', border: 'none', borderRadius: '6px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                      >
+                        <Camera size={14} /> Use Camera
+                      </button>
+                      <input 
+                        type="file" 
+                        accept="image/*" 
+                        capture="environment" 
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onload = async (ev) => {
+                              const base64 = ev.target?.result as string;
+                              const watermarked = await addTimestampWatermark(base64);
+                              setEbInitialPic(watermarked);
+                              try {
+                                const res = await uploadToCloudinary(watermarked, 'sv_residency_eb_bills');
+                                if (res.isCloudinary && res.url) {
+                                  setEbInitialPic(res.url);
+                                }
+                              } catch (err) {
+                                console.warn('Cloudinary upload deferred:', err);
                               }
-                            } catch (err) {
-                              console.warn('Cloudinary upload deferred:', err);
-                            }
-                          };
-                          reader.readAsDataURL(file);
-                        }
-                      }} 
-                      style={{ width: '100%', fontSize: '0.8rem' }} 
-                    />
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }} 
+                        style={{ fontSize: '0.78rem', flex: 1 }} 
+                      />
+                    </div>
                     {ebInitialPic && (
                       <img src={ebInitialPic} alt="EB Preview" style={{ marginTop: '8px', maxHeight: '90px', borderRadius: '4px', border: '1px solid #CBD5E1', display: 'block' }} />
                     )}
@@ -452,8 +498,96 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
                 </div>
               </div>
 
-              <div style={{ border: '1px solid #E2E8F0', padding: '20px', borderRadius: '8px' }}>
-                <h4 style={{ margin: '0 0 12px 0', color: '#0F2942', fontWeight: 800 }}>ID Proof Upload</h4>
+              {/* Both Couple's Aadhaar Upload (Mandatory for Mahal) */}
+              <div style={{ border: '1.5px solid #BFDBFE', backgroundColor: '#F8FAFC', padding: '20px', borderRadius: '10px' }}>
+                <h4 style={{ margin: '0 0 12px 0', color: '#0F2942', fontWeight: 800 }}>
+                  💍 Couple&apos;s Aadhaar Verification (Both Bride &amp; Groom Mandatory)
+                </h4>
+                <div className="crm-grid-2" style={{ gap: '16px' }}>
+                  {/* Bride Aadhaar */}
+                  <div style={{ backgroundColor: '#FFFFFF', padding: '14px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <strong style={{ fontSize: '0.85rem', color: '#0F172A' }}>👰 Bride&apos;s Aadhaar *</strong>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', fontWeight: 700, color: brideIdReceivedPhysical ? '#16A34A' : '#475569', cursor: 'pointer' }}>
+                        <input type="checkbox" checked={brideIdReceivedPhysical} onChange={e => setBrideIdReceivedPhysical(e.target.checked)} />
+                        Received Physical
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      value={brideIdNumber}
+                      onChange={e => setBrideIdNumber(e.target.value.toUpperCase())}
+                      placeholder="Bride 12-digit Aadhaar No."
+                      style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.82rem', marginBottom: '10px' }}
+                    />
+                    {!brideIdReceivedPhysical ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          <button type="button" onClick={() => setCameraTarget('bride')} style={{ padding: '6px 10px', backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <Camera size={13} /> Camera
+                          </button>
+                          <input type="file" accept="image/*" capture="environment" style={{ fontSize: '0.74rem', flex: 1 }} onChange={e => {
+                            const f = e.target.files?.[0];
+                            if (f) {
+                              const r = new FileReader();
+                              r.onload = () => setBrideIdPic(r.result as string);
+                              r.readAsDataURL(f);
+                            }
+                          }} />
+                        </div>
+                        {brideIdPic && <img src={brideIdPic} alt="Bride Aadhaar" style={{ maxHeight: '70px', borderRadius: '4px', border: '1px solid #CBD5E1', objectFit: 'cover' }} />}
+                      </div>
+                    ) : (
+                      <div style={{ padding: '8px', backgroundColor: '#DCFCE7', color: '#166534', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 700 }}>
+                        ✓ Physical hard copy received (upload skipped)
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Groom Aadhaar */}
+                  <div style={{ backgroundColor: '#FFFFFF', padding: '14px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <strong style={{ fontSize: '0.85rem', color: '#0F172A' }}>🤵 Groom&apos;s Aadhaar *</strong>
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', fontWeight: 700, color: groomIdReceivedPhysical ? '#16A34A' : '#475569', cursor: 'pointer' }}>
+                        <input type="checkbox" checked={groomIdReceivedPhysical} onChange={e => setGroomIdReceivedPhysical(e.target.checked)} />
+                        Received Physical
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      value={groomIdNumber}
+                      onChange={e => setGroomIdNumber(e.target.value.toUpperCase())}
+                      placeholder="Groom 12-digit Aadhaar No."
+                      style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.82rem', marginBottom: '10px' }}
+                    />
+                    {!groomIdReceivedPhysical ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          <button type="button" onClick={() => setCameraTarget('groom')} style={{ padding: '6px 10px', backgroundColor: '#2563EB', color: '#FFFFFF', border: 'none', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <Camera size={13} /> Camera
+                          </button>
+                          <input type="file" accept="image/*" capture="environment" style={{ fontSize: '0.74rem', flex: 1 }} onChange={e => {
+                            const f = e.target.files?.[0];
+                            if (f) {
+                              const r = new FileReader();
+                              r.onload = () => setGroomIdPic(r.result as string);
+                              r.readAsDataURL(f);
+                            }
+                          }} />
+                        </div>
+                        {groomIdPic && <img src={groomIdPic} alt="Groom Aadhaar" style={{ maxHeight: '70px', borderRadius: '4px', border: '1px solid #CBD5E1', objectFit: 'cover' }} />}
+                      </div>
+                    ) : (
+                      <div style={{ padding: '8px', backgroundColor: '#DCFCE7', color: '#166534', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 700 }}>
+                        ✓ Physical hard copy received (upload skipped)
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ border: '1px solid #E2E8F0', padding: '16px', borderRadius: '8px' }}>
+                <h4 style={{ margin: '0 0 10px 0', color: '#0F2942', fontWeight: 800, fontSize: '0.9rem' }}>Primary Contact ID (Optional)</h4>
                 <div className="crm-grid-2" style={{ gap: '16px', alignItems: 'end' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>ID Type</label>
@@ -464,15 +598,27 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
                     </select>
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>ID Number *</label>
-                    <input type="text" value={idNumber} onChange={e => setIdNumber(e.target.value.toUpperCase())} required style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #CBD5E1', outline: 'none' }} />
-                  </div>
-                  <div style={{ gridColumn: '1 / -1' }}>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>ID Picture Upload</label>
-                    <input type="file" accept="image/*" capture="environment" style={{ width: '100%', fontSize: '0.8rem' }} />
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: '6px' }}>ID Number</label>
+                    <input type="text" value={idNumber} onChange={e => setIdNumber(e.target.value.toUpperCase())} style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #CBD5E1', outline: 'none' }} />
                   </div>
                 </div>
               </div>
+
+              <CameraCaptureModal
+                isOpen={cameraTarget !== null}
+                onClose={() => setCameraTarget(null)}
+                title={cameraTarget === 'eb' ? 'Capture EB Meter Reading' : cameraTarget === 'bride' ? "Capture Bride's Aadhaar" : "Capture Groom's Aadhaar"}
+                onCapture={async (base64) => {
+                  if (cameraTarget === 'eb') {
+                    const watermarked = await addTimestampWatermark(base64);
+                    setEbInitialPic(watermarked);
+                  } else if (cameraTarget === 'bride') {
+                    setBrideIdPic(base64);
+                  } else if (cameraTarget === 'groom') {
+                    setGroomIdPic(base64);
+                  }
+                }}
+              />
             </div>
           )}
 
