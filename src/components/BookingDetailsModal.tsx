@@ -14,6 +14,7 @@ import type { Booking, AdditionalChargeItem } from '../types';
 import { addTimestampWatermark } from '../utils/watermark';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { broadcastOperationalEvent } from '../utils/operationalEvents';
+import { AcknowledgeReceiptModal } from './AcknowledgeReceiptModal';
 
 interface BookingDetailsModalProps {
   isOpen: boolean;
@@ -61,6 +62,9 @@ export const BookingDetailsModal: React.FC<BookingDetailsModalProps> = ({ isOpen
   const [extendOutDate, setExtendOutDate] = useState('');
   const [extendNotes, setExtendNotes] = useState('');
   const [extendSavedBooking, setExtendSavedBooking] = useState<Booking | null>(null);
+
+  // Acknowledge Receipt Modal
+  const [isAckReceiptOpen, setIsAckReceiptOpen] = useState(false);
 
   // Checkout custom pics
   const [chkOutEbPic, setChkOutEbPic] = useState('');
@@ -424,6 +428,9 @@ Front Desk: 95008 21550 | 90437 80215`;
       setSelectedBooking(updatedBooking);
       setIsCheckInPromptOpen(false);
       addToast('Check-in Successful', `Guest check-in finalized. Check-in time: ${checkInInTime}`, 'success');
+      if (window.confirm('Guest Checked-In! Do you want to send the Acknowledge Receipt now?')) {
+        setIsAckReceiptOpen(true);
+      }
     } else {
       alert(res.error || 'Failed to check in guest.');
     }
@@ -1129,6 +1136,26 @@ Front Desk: 95008 21550 | 90437 80215`;
                     ⏱️ Extend Stay
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsAckReceiptOpen(true)}
+                  style={{
+                    padding: '12px 14px',
+                    backgroundColor: '#FFE8E2',
+                    color: '#991B1B',
+                    border: '1.5px solid #FCA5A5',
+                    borderRadius: '8px',
+                    fontWeight: 800,
+                    fontSize: '0.82rem',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  🧾 Acknowledge Receipt
+                </button>
 
                 {selectedBooking.status === 'Checked-in' && (
                   <button
@@ -2839,6 +2866,9 @@ Front Desk: 95008 21550 | 90437 80215`;
                           setSelectedBooking(updated);
                           setIsRoomCheckInOpen(false);
                           addToast('Guest Checked-in', `Check-in & extras saved. Total: ₹${updatedFin.total.toLocaleString('en-IN')}`, 'success');
+                          if (window.confirm('Guest Checked-In! Do you want to send the Acknowledge Receipt now?')) {
+                            setIsAckReceiptOpen(true);
+                          }
                         } else {
                           alert(res.error || 'Check-in failed.');
                         }
@@ -3009,6 +3039,12 @@ Front Desk: 95008 21550 | 90437 80215`;
           </div>
         </div>
       )}
+
+      <AcknowledgeReceiptModal
+        isOpen={isAckReceiptOpen}
+        onClose={() => setIsAckReceiptOpen(false)}
+        booking={selectedBooking}
+      />
 
     </div>,
     document.body

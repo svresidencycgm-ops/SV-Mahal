@@ -4,10 +4,11 @@ import {
   Building, Check, Search, Upload, Info, FileText, Camera, ShieldAlert,
   X, DoorOpen, DoorClosed
 } from 'lucide-react';
-import type { Room, AdditionalChargeItem } from '../types';
+import type { Room, AdditionalChargeItem, Booking } from '../types';
 import { invoiceService } from '../services/invoiceService';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { CameraCaptureModal } from '../components/CameraCaptureModal';
+import { AcknowledgeReceiptModal } from '../components/AcknowledgeReceiptModal';
 
 interface OnsiteBookingCrmProps {
   initialServiceType?: 'room' | 'mahal';
@@ -56,6 +57,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
   const [additionalCharges, setAdditionalCharges] = useState<AdditionalChargeItem[]>([]);
   const [newReqLabel, setNewReqLabel] = useState('');
   const [newReqPrice, setNewReqPrice] = useState('');
+  const [ackBooking, setAckBooking] = useState<Booking | null>(null);
 
   // Step 5: Company Info
   const [isCompanyBooking, setIsCompanyBooking] = useState(false);
@@ -263,6 +265,16 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
     const res = addBooking(bData);
     if (res.success) {
       addToast('Onsite Booking Created', 'The front-desk walk-in stay registration was completed.', 'success');
+      if (window.confirm('Walk-In Check-In Complete! Do you want to send the Acknowledge Receipt now?')) {
+        setAckBooking({
+          ...bData,
+          id: res.id || `RES-${Date.now()}`,
+          paymentStatus: financials.balanceDue <= 0 ? 'Paid' : (financials.advancePaid > 0 ? 'Partially Paid' : 'Unpaid'),
+          createdBy: 'Front Desk',
+          createdAt: new Date().toISOString()
+        } as Booking);
+        return;
+      }
       if (onClose) {
         onClose();
       } else {
@@ -1348,6 +1360,16 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
             } catch (err) { console.warn('Camera upload deferred:', err); }
           }
         }}
+      />
+
+      <AcknowledgeReceiptModal
+        isOpen={ackBooking !== null}
+        onClose={() => {
+          setAckBooking(null);
+          if (onClose) onClose();
+          else setView('crm/bookings');
+        }}
+        booking={ackBooking}
       />
 
       </div>
