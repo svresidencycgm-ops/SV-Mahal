@@ -6,6 +6,7 @@ import { invoiceService } from '../services/invoiceService';
 import { apiService } from '../services/api';
 import { playBellSound } from '../utils/soundEffects';
 import { broadcastOperationalEvent } from '../utils/operationalEvents';
+import { syncDomLanguage } from '../utils/tamilTranslator';
 import type {
   Booking,
   Room,
@@ -228,6 +229,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   // Localization states
   const [currentLanguage, setCurrentLanguage] = useState<'en' | 'ta'>('en');
+
+  useEffect(() => {
+    syncDomLanguage(currentLanguage);
+  }, [currentLanguage, currentView]);
 
   // Per-day room price overrides (date -> roomId -> customPrice)
   const [datePriceOverrides, setDatePriceOverrides] = useState<Record<string, Record<string, number>>>(() => {

@@ -694,51 +694,40 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
               {!isMobile && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.04em' }}>
-                  <span style={{ textTransform: 'uppercase', color: '#64748B' }}>
-                    {getPageBreadcrumb(currentView).category}
-                  </span>
-                  <ChevronRight size={12} color="#94A3B8" />
-                  <span style={{ color: '#2563EB' }}>
-                    {getPageBreadcrumb(currentView).title}
-                  </span>
-                </div>
-              )}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                <h1 style={{
-                  fontSize: isMobile ? '1.05rem' : '1.32rem',
-                  fontWeight: 850,
-                  color: '#0F172A',
-                  margin: 0,
-                  letterSpacing: '-0.025em',
-                  lineHeight: 1.15,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis'
-                }}>
-                  {getPageBreadcrumb(currentView).title}
-                </h1>
-                {!isMobile && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748B' }}>
+                  <span>{getPageBreadcrumb(currentView).category}</span>
                   <span
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '6px',
-                      padding: '2px 8px',
+                      gap: '5px',
+                      padding: '1px 7px',
                       borderRadius: '9999px',
                       backgroundColor: '#FEF2F2',
                       border: '1px solid #FEE2E2',
-                      fontSize: '0.64rem',
+                      fontSize: '0.6rem',
                       fontWeight: 800,
-                      color: '#DC2626',
-                      flexShrink: 0
+                      color: '#DC2626'
                     }}
                   >
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#DC2626' }} />
+                    <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#DC2626' }} />
                     DESK LIVE
                   </span>
-                )}
-              </div>
+                </div>
+              )}
+              <h1 style={{
+                fontSize: isMobile ? '1.05rem' : '1.3rem',
+                fontWeight: 850,
+                color: '#0F172A',
+                margin: 0,
+                letterSpacing: '-0.025em',
+                lineHeight: 1.15,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}>
+                {getPageBreadcrumb(currentView).title}
+              </h1>
             </div>
           </div>
 
