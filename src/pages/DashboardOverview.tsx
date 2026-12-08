@@ -207,23 +207,23 @@ export const DashboardOverview: React.FC = () => {
   });
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '22px', fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" }}>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" }}>
       
       {/* 1. EXECUTIVE OPERATIONAL HEADER (Pure White, Deep Blue & Red Live Alert) */}
       <div style={{
         backgroundColor: '#FFFFFF',
         borderRadius: '16px',
-        padding: '22px 26px',
+        padding: '24px 28px',
         border: '1px solid #E2E8F0',
         boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '18px'
+        gap: '20px'
       }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
             <span style={{
               display: 'inline-flex',
               alignItems: 'center',

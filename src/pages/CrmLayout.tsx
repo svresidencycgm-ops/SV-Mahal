@@ -620,42 +620,44 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
         </nav>
 
         {/* Command Box at bottom - Blue, Red, White */}
-        <div style={{ padding: '16px', margin: '14px', borderRadius: '14px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F243E 100%)', border: '1px solid rgba(37, 99, 235, 0.3)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-            <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#DC2626' }} />
-            <h3 style={{ fontSize: '0.78rem', color: '#FFFFFF', fontWeight: 800, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>ADMIN FAST TRACK</h3>
+        {(!isSlimSidebar || isTabletOrMobile) && (
+          <div style={{ padding: '16px', margin: '12px 12px 16px 12px', borderRadius: '14px', background: 'linear-gradient(135deg, #1E3A8A 0%, #0F243E 100%)', border: '1px solid rgba(37, 99, 235, 0.3)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#DC2626' }} />
+              <h3 style={{ fontSize: '0.78rem', color: '#FFFFFF', fontWeight: 800, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>ADMIN FAST TRACK</h3>
+            </div>
+            <p style={{ fontSize: '0.68rem', color: '#93C5FD', lineHeight: 1.45, margin: '6px 0 12px 0' }}>
+              Instant room check-ins, guest billing, and muhurtham scheduling active.
+            </p>
+            <button
+              onClick={() => setView('crm/settings')}
+              style={{ width: '100%', padding: '9px', border: 'none', borderRadius: '8px', backgroundColor: '#DC2626', color: '#FFFFFF', fontWeight: 800, fontSize: '0.75rem', cursor: 'pointer', transition: 'background-color 0.2s', boxShadow: '0 4px 10px rgba(220, 38, 38, 0.3)' }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#B91C1C')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#DC2626')}
+            >
+              SYSTEM CONTROLS
+            </button>
           </div>
-          <p style={{ fontSize: '0.66rem', color: '#93C5FD', lineHeight: 1.4, margin: '4px 0 12px 0' }}>
-            Instant room check-ins, guest billing, and muhurtham scheduling active.
-          </p>
-          <button
-            onClick={() => setView('crm/settings')}
-            style={{ width: '100%', padding: '9px', border: 'none', borderRadius: '8px', backgroundColor: '#DC2626', color: '#FFFFFF', fontWeight: 800, fontSize: '0.75rem', cursor: 'pointer', transition: 'background-color 0.2s', boxShadow: '0 4px 10px rgba(220, 38, 38, 0.3)' }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#B91C1C')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#DC2626')}
-          >
-            SYSTEM CONTROLS
-          </button>
-        </div>
+        )}
       </aside>
       {/* 2. MAIN LAYOUT AND HEADER */}
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflowY: 'auto', overflowX: 'hidden', flexGrow: 1, minWidth: 0, width: isTabletOrMobile ? '100%' : (isSidebarOpen ? 'calc(100% - var(--sidebar-width))' : '100%'), transition: 'width 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflowY: 'auto', overflowX: 'hidden', flex: 1, minWidth: 0, transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)' }}>
         
         {/* Header Bar - Modern Executive Blue/Red/White Module Header */}
         <header
           style={{
-            height: isMobile ? '64px' : '76px',
+            minHeight: isMobile ? '66px' : '80px',
             backgroundColor: '#FFFFFF',
             borderBottom: '1.5px solid #E2E8F0',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: isMobile ? '0 12px' : '0 28px',
-            gap: isMobile ? '8px' : '20px',
+            padding: isMobile ? '10px 14px' : '12px 32px',
+            gap: isMobile ? '10px' : '24px',
             position: 'sticky',
             top: 0,
             zIndex: 90,
-            boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)'
+            boxShadow: '0 2px 12px rgba(15, 23, 42, 0.04)'
           }}
         >
           {/* Left: Menu toggle & Hierarchy Breadcrumb */}
@@ -833,7 +835,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           </div>
 
           {/* Right Action Controls: Quick Check-In + Alerts Bell + Language Switch + User Profile */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '12px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '14px', flexShrink: 0 }}>
             
             {/* 1. Quick Room Check-In Action Button */}
             <button
@@ -1387,7 +1389,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
         </header>
 
         {/* Page Content viewport */}
-        <main style={{ padding: isMobile ? '16px' : '26px 28px', flexGrow: 1, backgroundColor: '#F1F5F9', minHeight: 'calc(100vh - 76px)' }}>
+        <main style={{ padding: isMobile ? '16px' : '28px 32px', flexGrow: 1, backgroundColor: '#F1F5F9', minHeight: 'calc(100vh - 80px)', width: '100%', maxWidth: '1600px', margin: '0 auto', boxSizing: 'border-box' }}>
           {children}
         </main>
       </div>
