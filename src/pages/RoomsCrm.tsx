@@ -304,7 +304,7 @@ export const RoomsCrm: React.FC = () => {
       {/* ADD/EDIT ROOM MODAL DIALOG */}
       {isEditOpen && createPortal(
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15,23,42,0.68)', backdropFilter: 'blur(4px)', zIndex: 99995, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px' }}>
-          <div className="sv-glass-modal" style={{ borderRadius: '14px', padding: '24px', maxWidth: '460px', width: '100%', maxHeight: '92dvh', overflowY: 'auto', position: 'relative' }}>
+          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', padding: '24px', maxWidth: '460px', width: '100%', maxHeight: '92dvh', overflowY: 'auto', position: 'relative', boxShadow: '0 24px 48px rgba(15, 23, 42, 0.28)' }}>
             <button onClick={() => { setIsEditOpen(false); setSelectedRoom(null); }} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}>
               <X size={18} />
             </button>

@@ -281,7 +281,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
   const cleaningCount = residencyRooms.filter(r => r.status === 'Cleaning').length;
 
   return (
-    <div style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif", backgroundColor: onClose ? 'transparent' : 'transparent', minHeight: '100%' }}>
+    <div style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif", backgroundColor: '#F8FAFC', minHeight: '100%' }}>
       
       {/* EXECUTIVE HERO MODAL HEADER */}
       <div style={{

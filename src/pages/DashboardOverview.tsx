@@ -1385,12 +1385,15 @@ export const DashboardOverview: React.FC = () => {
             zIndex: 99995,
             padding: '12px'
           }}>
-            <div className="sv-glass-modal" style={{
+            <div style={{
+              backgroundColor: '#FFFFFF',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '640px',
               maxHeight: '92dvh',
-              overflowY: 'auto'
+              overflowY: 'auto',
+              boxShadow: '0 24px 48px rgba(15, 23, 42, 0.28)',
+              border: '1px solid #E2E8F0'
             }}>
               <div style={{
                 padding: '18px 22px',

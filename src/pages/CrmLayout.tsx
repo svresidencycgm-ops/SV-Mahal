@@ -322,12 +322,11 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
     <div 
       className="grid-dashboard no-print admin-crm-page crm-portal" 
       style={{ 
-        background: 'linear-gradient(180deg, #0B101B 0%, #0F172A 100%)',
-        color: '#F8FAFC',
+        backgroundColor: '#F1F5F9', 
         minHeight: '100vh', 
         display: 'flex', 
         transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-        fontFamily: "var(--font-crm-sans, 'Plus Jakarta Sans', 'Inter', sans-serif)"
+        fontFamily: "var(--font-crm-sans, 'Aptos', 'Times New Roman', Times, serif)"
       }}
     >
       
@@ -335,7 +334,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
       {isTabletOrMobile && isSidebarOpen && (
         <div 
           onClick={() => setIsSidebarOpen(false)}
-          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(5, 8, 15, 0.72)', zIndex: 999, backdropFilter: 'blur(6px)' }} 
+          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.55)', zIndex: 999, backdropFilter: 'blur(4px)' }} 
         />
       )}
       <aside
@@ -343,8 +342,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           width: isSidebarOpen ? (isMobile ? '265px' : (isSlimSidebar && !isTabletOrMobile ? '78px' : 'var(--sidebar-width)')) : '0px',
           minWidth: isSidebarOpen ? (isMobile ? '265px' : (isSlimSidebar && !isTabletOrMobile ? '78px' : 'var(--sidebar-width)')) : '0px',
           maxWidth: isTabletOrMobile ? '85vw' : 'none',
-          background: 'linear-gradient(180deg, rgba(13, 18, 30, 0.96) 0%, rgba(10, 14, 24, 0.98) 100%)',
-          borderRight: '1px solid rgba(255, 255, 255, 0.07)',
+          background: 'var(--sidebar-gradient)',
           color: '#FFFFFF',
           transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
           display: 'flex',
@@ -355,7 +353,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           left: isTabletOrMobile ? 0 : 'auto',
           top: isTabletOrMobile ? 0 : 'auto',
           height: '100vh',
-          boxShadow: '6px 0 28px rgba(0,0,0,0.45)'
+          boxShadow: '4px 0 24px rgba(15, 23, 42, 0.28)'
         }}
       >
         {/* Brand Header */}
@@ -578,11 +576,11 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                           justifyContent: isSlimDesktop ? 'center' : 'flex-start',
                           gap: '10px',
                           padding: isSlimDesktop ? '10px 6px' : '9px 12px',
-                          borderRadius: '10px',
-                          border: isActive ? '1px solid rgba(251, 191, 36, 0.35)' : '1px solid transparent',
-                          background: isActive ? 'linear-gradient(90deg, rgba(245, 158, 11, 0.28) 0%, rgba(245, 158, 11, 0.06) 100%)' : 'transparent',
-                          color: isActive ? '#FEF3C7' : '#CBD5E1',
-                          borderLeft: isSlimDesktop ? undefined : (isActive ? '3px solid #FBBF24' : '3px solid transparent'),
+                          borderRadius: '8px',
+                          border: 'none',
+                          backgroundColor: isActive ? '#2563EB' : 'transparent',
+                          color: '#FFFFFF',
+                          borderLeft: isSlimDesktop ? 'none' : (isActive ? '3px solid #FFFFFF' : '3px solid transparent'),
                           fontWeight: isActive ? 800 : 500,
                           textAlign: 'left',
                           cursor: 'pointer',
@@ -590,11 +588,11 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                           transition: 'all 0.15s ease',
                           width: '100%',
                           whiteSpace: 'nowrap',
-                          boxShadow: isActive ? '0 4px 16px rgba(245, 158, 11, 0.2)' : 'none'
+                          boxShadow: isActive ? '0 4px 12px rgba(37, 99, 235, 0.35)' : 'none'
                         }}
                         onMouseEnter={(e) => {
                           if (!isActive) {
-                            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
+                            e.currentTarget.style.backgroundColor = 'rgba(37, 99, 235, 0.16)';
                             e.currentTarget.style.color = '#FFFFFF';
                             e.currentTarget.style.transform = isSlimDesktop ? 'scale(1.06)' : 'translateX(3px)';
                           }
@@ -602,12 +600,12 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                         onMouseLeave={(e) => {
                           if (!isActive) {
                             e.currentTarget.style.backgroundColor = 'transparent';
-                            e.currentTarget.style.color = '#CBD5E1';
+                            e.currentTarget.style.color = '#FFFFFF';
                             e.currentTarget.style.transform = 'none';
                           }
                         }}
                       >
-                        <Icon size={isSlimDesktop ? 18 : 16} style={{ flexShrink: 0, opacity: isActive ? 1 : 0.85, color: isActive ? '#FBBF24' : '#94A3B8' }} />
+                        <Icon size={isSlimDesktop ? 18 : 16} style={{ flexShrink: 0, opacity: isActive ? 1 : 0.85, color: isActive ? '#FFFFFF' : '#93C5FD' }} />
                         {!isSlimDesktop && (
                           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
                         )}
@@ -643,14 +641,12 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
       {/* 2. MAIN LAYOUT AND HEADER */}
       <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflowY: 'auto', overflowX: 'hidden', flexGrow: 1, minWidth: 0, width: isTabletOrMobile ? '100%' : (isSidebarOpen ? 'calc(100% - var(--sidebar-width))' : '100%'), transition: 'width 0.3s cubic-bezier(0.16, 1, 0.3, 1)' }}>
         
-        {/* Header Bar - Dark Obsidian Frosted Glass Header */}
+        {/* Header Bar - Modern Executive Blue/Red/White Module Header */}
         <header
           style={{
-            height: isMobile ? '64px' : '74px',
-            backgroundColor: 'rgba(13, 19, 31, 0.82)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            height: isMobile ? '64px' : '76px',
+            backgroundColor: '#FFFFFF',
+            borderBottom: '1.5px solid #E2E8F0',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -659,7 +655,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
             position: 'sticky',
             top: 0,
             zIndex: 90,
-            boxShadow: '0 6px 24px rgba(0, 0, 0, 0.25)'
+            boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)'
           }}
         >
           {/* Left: Menu toggle & Hierarchy Breadcrumb */}
@@ -672,25 +668,25 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                backgroundColor: '#F8FAFC',
+                border: '1px solid #E2E8F0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                color: '#E2E8F0',
+                color: '#1E293B',
                 transition: 'all 0.15s ease',
                 flexShrink: 0
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.16)';
-                e.currentTarget.style.borderColor = 'rgba(251, 191, 36, 0.45)';
-                e.currentTarget.style.color = '#FBBF24';
+                e.currentTarget.style.backgroundColor = '#EFF6FF';
+                e.currentTarget.style.borderColor = '#BFDBFE';
+                e.currentTarget.style.color = '#2563EB';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-                e.currentTarget.style.color = '#E2E8F0';
+                e.currentTarget.style.backgroundColor = '#F8FAFC';
+                e.currentTarget.style.borderColor = '#E2E8F0';
+                e.currentTarget.style.color = '#1E293B';
               }}
             >
               <Menu size={19} />
@@ -698,7 +694,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
               {!isMobile && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#94A3B8' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748B' }}>
                   <span>{getPageBreadcrumb(currentView).category}</span>
                   <span
                     style={{
@@ -707,14 +703,14 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                       gap: '5px',
                       padding: '1px 7px',
                       borderRadius: '9999px',
-                      backgroundColor: 'rgba(239, 68, 68, 0.16)',
-                      border: '1px solid rgba(248, 113, 113, 0.35)',
+                      backgroundColor: '#FEF2F2',
+                      border: '1px solid #FEE2E2',
                       fontSize: '0.6rem',
                       fontWeight: 800,
-                      color: '#FCA5A5'
+                      color: '#DC2626'
                     }}
                   >
-                    <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#EF4444' }} />
+                    <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#DC2626' }} />
                     DESK LIVE
                   </span>
                 </div>
@@ -722,7 +718,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
               <h1 style={{
                 fontSize: isMobile ? '1.05rem' : '1.3rem',
                 fontWeight: 850,
-                color: '#F8FAFC',
+                color: '#0F172A',
                 margin: 0,
                 letterSpacing: '-0.025em',
                 lineHeight: 1.15,
@@ -743,13 +739,13 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                 alignItems: 'center',
                 borderRadius: '12px',
                 padding: '8px 14px',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                border: searchQuery ? '1.5px solid #FBBF24' : '1px solid rgba(255, 255, 255, 0.12)',
+                backgroundColor: '#F8FAFC',
+                border: searchQuery ? '1.5px solid #2563EB' : '1.5px solid #E2E8F0',
                 transition: 'all 0.2s ease',
-                boxShadow: searchQuery ? '0 0 0 3px rgba(251, 191, 36, 0.15)' : 'none'
+                boxShadow: searchQuery ? '0 0 0 3px rgba(37, 99, 235, 0.1)' : 'none'
               }}
             >
-              <Search size={16} color="#FBBF24" style={{ marginRight: '10px', flexShrink: 0 }} />
+              <Search size={16} color="#2563EB" style={{ marginRight: '10px', flexShrink: 0 }} />
               <input
                 type="text"
                 placeholder="Search bookings, rooms, guests, bills..."
@@ -1058,8 +1054,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                backgroundColor: '#F1F5F9',
+                border: '1px solid #E2E8F0',
                 borderRadius: '10px',
                 padding: '3px'
               }}
@@ -1071,8 +1067,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                   border: 'none',
                   padding: '5px 9px',
                   borderRadius: '7px',
-                  backgroundColor: currentLanguage === 'en' ? '#F59E0B' : 'transparent',
-                  color: currentLanguage === 'en' ? '#0B101B' : '#CBD5E1',
+                  backgroundColor: currentLanguage === 'en' ? '#2563EB' : 'transparent',
+                  color: currentLanguage === 'en' ? '#FFFFFF' : '#475569',
                   fontWeight: currentLanguage === 'en' ? 800 : 700,
                   fontSize: '0.73rem',
                   cursor: 'pointer',
@@ -1088,8 +1084,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                   border: 'none',
                   padding: '5px 9px',
                   borderRadius: '7px',
-                  backgroundColor: currentLanguage === 'ta' ? '#F59E0B' : 'transparent',
-                  color: currentLanguage === 'ta' ? '#0B101B' : '#CBD5E1',
+                  backgroundColor: currentLanguage === 'ta' ? '#2563EB' : 'transparent',
+                  color: currentLanguage === 'ta' ? '#FFFFFF' : '#475569',
                   fontWeight: currentLanguage === 'ta' ? 800 : 700,
                   fontSize: '0.73rem',
                   cursor: 'pointer',
@@ -1111,15 +1107,15 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                   cursor: 'pointer',
                   padding: '4px 10px 4px 6px',
                   borderRadius: '12px',
-                  border: isProfileOpen ? '1.5px solid #FBBF24' : '1px solid rgba(255, 255, 255, 0.12)',
-                  backgroundColor: isProfileOpen ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                  border: isProfileOpen ? '1.5px solid #2563EB' : '1px solid #E2E8F0',
+                  backgroundColor: isProfileOpen ? '#EFF6FF' : '#FFFFFF',
                   transition: 'all 0.2s ease'
                 }}
                 onMouseEnter={(e) => {
-                  if (!isProfileOpen) e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.09)';
+                  if (!isProfileOpen) e.currentTarget.style.backgroundColor = '#F8FAFC';
                 }}
                 onMouseLeave={(e) => {
-                  if (!isProfileOpen) e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                  if (!isProfileOpen) e.currentTarget.style.backgroundColor = '#FFFFFF';
                 }}
               >
                 <div style={{ position: 'relative', width: '38px', height: '38px', flexShrink: 0 }}>
@@ -1150,14 +1146,14 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                 </div>
 
                 <div className="desktop-only" style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#F8FAFC', lineHeight: 1.2 }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0F172A', lineHeight: 1.2 }}>
                     {currentUserRole === 'admin' ? 'Superadmin' : 'Duty Manager'}
                   </span>
-                  <span style={{ fontSize: '0.67rem', color: '#FBBF24', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.67rem', color: '#2563EB', fontWeight: 700 }}>
                     Chengam HQ
                   </span>
                 </div>
-                <ChevronDown size={14} color="#94A3B8" className="desktop-only" />
+                <ChevronDown size={14} color="#64748B" className="desktop-only" />
               </div>
 
               {isProfileOpen && (
@@ -1391,7 +1387,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
         </header>
 
         {/* Page Content viewport */}
-        <main style={{ padding: isMobile ? '16px' : '26px 28px', flexGrow: 1, backgroundColor: 'transparent', minHeight: 'calc(100vh - 76px)' }}>
+        <main style={{ padding: isMobile ? '16px' : '26px 28px', flexGrow: 1, backgroundColor: '#F1F5F9', minHeight: 'calc(100vh - 76px)' }}>
           {children}
         </main>
       </div>
@@ -1415,14 +1411,16 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           }}
         >
           <div
-            className="sv-glass-modal"
             style={{
+              backgroundColor: '#FFFFFF',
               borderRadius: isMobile ? '16px' : '20px',
               width: '100%',
               maxWidth: '1120px',
-              maxHeight: '92dvh',
+              maxHeight: '92vh',
               overflowY: 'auto',
-              position: 'relative'
+              boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.45)',
+              position: 'relative',
+              border: '1.5px solid #E2E8F0'
             }}
           >
             {offlineServiceType === 'mahal' ? (
