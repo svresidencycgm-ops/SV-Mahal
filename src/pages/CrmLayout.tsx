@@ -997,13 +997,13 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                           onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
-                            <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0F172A' }}>{inq.guestName || 'Inquiry Guest'}</span>
+                            <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0F172A' }}>{inq.customerName || 'Inquiry Guest'}</span>
                             <span style={{ fontSize: '0.64rem', padding: '2px 6px', borderRadius: '6px', backgroundColor: '#FEF2F2', color: '#DC2626', fontWeight: 800 }}>
                               {inq.serviceType === 'mahal' ? 'Mahal' : 'Room'}
                             </span>
                           </div>
                           <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
-                            {inq.checkIn} • Needs front desk verification
+                            {inq.checkInDate} • Needs front desk verification
                           </div>
                         </div>
                       ))
