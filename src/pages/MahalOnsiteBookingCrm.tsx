@@ -136,22 +136,25 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
             if (isSelectable) setSelectedDate(dateStr);
           }}
           style={{
-            minHeight: '80px',
-            borderRadius: '6px',
+            minHeight: '62px',
+            minWidth: 0,
+            borderRadius: '8px',
             backgroundColor: cellBg,
-            border: cellBorder,
+            border: isSelected ? '2px solid #0284C7' : cellBorder,
             color: cellColor,
-            padding: '8px',
+            padding: '6px',
             cursor: isSelectable ? 'pointer' : 'not-allowed',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            transition: 'all 0.15s ease'
+            boxShadow: isSelected ? '0 4px 10px rgba(2, 132, 199, 0.25)' : 'none',
+            transition: 'all 0.15s ease',
+            overflow: 'hidden'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <span style={{ fontSize: '1.05rem', fontWeight: 800 }}>{d}</span>
-            <span style={{ fontSize: '0.66rem', color: isSelected ? 'rgba(255,255,255,0.7)' : '#64748B', fontWeight: 600 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '2px' }}>
+            <span style={{ fontSize: '0.92rem', fontWeight: 800 }}>{d}</span>
+            <span style={{ fontSize: '0.58rem', color: isSelected ? 'rgba(255,255,255,0.85)' : '#64748B', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {getTamilDateStr(dateStr)}
             </span>
           </div>
@@ -271,25 +274,25 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
   };
 
   return (
-    <div className="animate-fade-in" style={{ paddingBottom: '40px', fontFamily: 'var(--font-sans)' }}>
+    <div style={{ padding: onClose ? '24px' : '0 0 40px 0', fontFamily: 'var(--font-sans)' }}>
       
       {/* HEADER */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ fontSize: '1.5rem', color: '#0F172A', margin: 0, fontWeight: 800 }}>Mahal Event Booking</h2>
-          <p style={{ fontSize: '0.85rem', color: '#64748B', margin: '4px 0 0 0' }}>
+          <h2 style={{ fontSize: '1.45rem', color: '#0F172A', margin: 0, fontWeight: 850 }}>🏛️ Mahal Event Booking</h2>
+          <p style={{ fontSize: '0.84rem', color: '#64748B', margin: '4px 0 0 0' }}>
             Book the Banquet Hall for events. Custom 5-step flow designed for SV Mahal events.
           </p>
         </div>
         {onClose && (
-          <button onClick={onClose} style={{ padding: '8px', border: '1px solid #E2E8F0', borderRadius: '6px', backgroundColor: '#FFFFFF', cursor: 'pointer', color: '#64748B' }}>
-            Cancel
+          <button type="button" onClick={onClose} style={{ padding: '8px 14px', border: '1px solid #CBD5E1', borderRadius: '8px', backgroundColor: '#F8FAFC', cursor: 'pointer', color: '#334155', fontWeight: 700, fontSize: '0.82rem' }}>
+            ✕ Close
           </button>
         )}
       </div>
 
       {/* STEP TRACKER WIDGET */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '32px', backgroundColor: '#F8FAFC', padding: '16px', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', marginBottom: '22px', backgroundColor: '#F8FAFC', padding: '12px 16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
         {[
           { num: 1, label: 'Choose Date' },
           { num: 2, label: 'Event Details' },
@@ -297,22 +300,35 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
           { num: 4, label: 'Required Uploads' },
           { num: 5, label: 'Billing & Settle' }
         ].map(step => (
-          <div key={step.num} style={{ display: 'flex', alignItems: 'center', gap: '8px', opacity: currentStep === step.num ? 1 : 0.6 }}>
+          <div
+            key={step.num}
+            onClick={() => {
+              if (step.num < currentStep) setCurrentStep(step.num);
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              opacity: currentStep === step.num ? 1 : (currentStep > step.num ? 0.9 : 0.55),
+              cursor: step.num < currentStep ? 'pointer' : 'default'
+            }}
+          >
             <span style={{
-              width: '28px',
-              height: '28px',
+              width: '26px',
+              height: '26px',
               borderRadius: '50%',
-              backgroundColor: currentStep === step.num ? '#0284C7' : (currentStep > step.num ? '#16A34A' : '#94A3B8'),
+              backgroundColor: currentStep === step.num ? '#2563EB' : (currentStep > step.num ? '#16A34A' : '#94A3B8'),
               color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 800,
-              fontSize: '0.85rem'
+              fontSize: '0.8rem',
+              flexShrink: 0
             }}>
               {currentStep > step.num ? <Check size={14} /> : step.num}
             </span>
-            <span style={{ fontSize: '0.85rem', fontWeight: currentStep === step.num ? 800 : 500, color: currentStep === step.num ? '#0F2942' : '#64748B' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: currentStep === step.num ? 800 : 600, color: currentStep === step.num ? '#0F2942' : '#475569', whiteSpace: 'nowrap' }}>
               {step.label}
             </span>
           </div>
@@ -320,10 +336,10 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
       </div>
 
       {/* WIZARD CONTAINER */}
-      <div className="responsive-wizard">
+      <div className="responsive-wizard" style={{ gap: '22px' }}>
         
         {/* Left Form Details */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', padding: '24px', borderRadius: '12px', boxShadow: 'var(--shadow-sm)' }}>
+        <div style={{ minWidth: 0, backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', padding: '20px', borderRadius: '14px', boxShadow: 'var(--shadow-sm)' }}>
           
           {/* STEP 1: CALENDAR */}
           {currentStep === 1 && (
@@ -710,7 +726,7 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
         </div>
 
         {/* Right Summary Pane */}
-        <div style={{ backgroundColor: '#0F172A', color: '#F8FAFC', borderRadius: '12px', padding: '24px', boxShadow: 'var(--shadow-md)', position: 'sticky', top: '24px' }}>
+        <div style={{ minWidth: 0, backgroundColor: '#0F172A', color: '#F8FAFC', borderRadius: '14px', padding: '22px', boxShadow: 'var(--shadow-md)', position: 'sticky', top: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid #1E293B' }}>
             <FileText size={20} color="#38BDF8" />
             <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>Event Summary</h3>

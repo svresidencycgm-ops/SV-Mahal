@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { 
   Menu, Search, LogOut, LayoutDashboard, 
@@ -1316,15 +1317,15 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
         </main>
       </div>
 
-      {/* Offline Booking Modal Popup */}
-      {isOfflineModalOpen && (
+      {/* Offline Booking Modal Popup (Portaled to document.body) */}
+      {isOfflineModalOpen && createPortal(
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.72)',
+            backgroundColor: 'rgba(15, 23, 42, 0.75)',
             backdropFilter: 'blur(6px)',
-            zIndex: 1100,
+            zIndex: 99990,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1337,12 +1338,12 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: isMobile ? '16px' : '22px',
+              borderRadius: isMobile ? '16px' : '20px',
               width: '100%',
-              maxWidth: '1080px',
-              maxHeight: '94vh',
+              maxWidth: '1120px',
+              maxHeight: '92vh',
               overflowY: 'auto',
-              boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.4)',
+              boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.45)',
               position: 'relative',
               border: '1.5px solid #E2E8F0'
             }}
@@ -1356,7 +1357,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
               />
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>

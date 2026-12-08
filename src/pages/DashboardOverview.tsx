@@ -14,6 +14,7 @@ export const DashboardOverview: React.FC = () => {
     datePriceOverrides, setRoomDatePrice
   } = useApp();
 
+  const [calendarMode, setCalendarMode] = useState<'mahal' | 'residency'>('mahal');
   const [residencyCalModalDate, setResidencyCalModalDate] = useState<string | null>(null);
   const [dateRoomPriceDraft, setDateRoomPriceDraft] = useState<Record<string, string>>({});
 
@@ -879,31 +880,70 @@ export const DashboardOverview: React.FC = () => {
           display: 'flex',
           flexDirection: 'column'
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
             <div>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 850, color: '#0F172A', margin: 0, letterSpacing: '-0.01em' }}>
-                🏛️ SV Mahal Grand Auditorium
+                {calendarMode === 'mahal' ? '🏛️ SV Mahal Grand Auditorium' : '🏨 SV Residency Occupancy'}
               </h3>
               <p style={{ fontSize: '0.78rem', color: '#475569', margin: '3px 0 0 0' }}>
-                1,000+ guest wedding auditorium, dining hall & muhurtham operations
+                {calendarMode === 'mahal'
+                  ? '1,000+ guest wedding auditorium, dining hall & muhurtham operations'
+                  : 'Daily Free vs Occupied rooms — click any date to update free room prices'}
               </p>
             </div>
 
-            <button
-              onClick={() => setView('crm/bookings?service=mahal&source=offline')}
-              style={{
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #DBEAFE',
-                color: '#2563EB',
-                padding: '6px 12px',
-                borderRadius: '8px',
-                fontSize: '0.78rem',
-                fontWeight: 800,
-                cursor: 'pointer'
-              }}
-            >
-              Mahal Desk
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', backgroundColor: '#F1F5F9', padding: '3px', borderRadius: '8px', gap: '3px' }}>
+                <button
+                  type="button"
+                  onClick={() => setCalendarMode('mahal')}
+                  style={{
+                    padding: '5px 10px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    backgroundColor: calendarMode === 'mahal' ? '#2563EB' : 'transparent',
+                    color: calendarMode === 'mahal' ? '#FFFFFF' : '#475569',
+                    fontSize: '0.74rem',
+                    fontWeight: 800,
+                    cursor: 'pointer'
+                  }}
+                >
+                  🏛️ Mahal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCalendarMode('residency')}
+                  style={{
+                    padding: '5px 10px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    backgroundColor: calendarMode === 'residency' ? '#2563EB' : 'transparent',
+                    color: calendarMode === 'residency' ? '#FFFFFF' : '#475569',
+                    fontSize: '0.74rem',
+                    fontWeight: 800,
+                    cursor: 'pointer'
+                  }}
+                >
+                  🏨 Residency
+                </button>
+              </div>
+
+              <button
+                onClick={() => setView(calendarMode === 'mahal' ? 'crm/bookings?service=mahal&source=offline' : 'crm/rooms')}
+                style={{
+                  backgroundColor: '#EFF6FF',
+                  border: '1px solid #DBEAFE',
+                  color: '#2563EB',
+                  padding: '6px 10px',
+                  borderRadius: '8px',
+                  fontSize: '0.74rem',
+                  fontWeight: 800,
+                  cursor: 'pointer'
+                }}
+              >
+                {calendarMode === 'mahal' ? 'Mahal Desk' : 'Room Grid'}
+              </button>
+            </div>
           </div>
 
           {/* Calendar Header with Navigation */}
@@ -953,6 +993,57 @@ export const DashboardOverview: React.FC = () => {
               const dayNum = i + 1;
               const isSelected = dayNum === selectedDay;
               const dateStr = `${currentYear}-${String(calendarDate.getMonth() + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+
+              if (calendarMode === 'mahal') {
+                const mahalBooking = bookings.find(b =>
+                  b.serviceType === 'mahal' &&
+                  !['Cancelled', 'No-show'].includes(b.status) &&
+                  b.checkInDate === dateStr
+                );
+                const isBooked = mahalBooking && ['Confirmed', 'Completed', 'Checked-in', 'Checked-out'].includes(mahalBooking.status);
+                const isPending = mahalBooking && ['Inquiry', 'Pending'].includes(mahalBooking.status);
+
+                return (
+                  <button
+                    key={dayNum}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDay(dayNum);
+                      if (mahalBooking) {
+                        setSelectedBooking(mahalBooking);
+                        setView('crm/bookings?service=mahal&source=offline');
+                      } else {
+                        setView('crm/mahal-booking');
+                      }
+                    }}
+                    title={mahalBooking ? `${dateStr}: ${mahalBooking.customerName} (${mahalBooking.status})` : `${dateStr}: Mahal Available — Click to book`}
+                    style={{
+                      minHeight: '42px',
+                      width: '100%',
+                      padding: '3px 2px',
+                      border: isSelected ? '1.5px solid #2563EB' : '1px solid #E2E8F0',
+                      borderRadius: '8px',
+                      backgroundColor: isBooked ? '#FEE2E2' : (isPending ? '#FEF3C7' : (isSelected ? '#EFF6FF' : '#F0FDF4')),
+                      color: isBooked ? '#991B1B' : (isPending ? '#92400E' : '#15803D'),
+                      fontWeight: 800,
+                      fontSize: '0.75rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '1px',
+                      transition: 'all 0.15s ease'
+                    }}
+                  >
+                    <span>{dayNum}</span>
+                    <span style={{ fontSize: '0.56rem', fontWeight: 800, lineHeight: 1 }}>
+                      {isBooked ? 'Booked' : (isPending ? 'Inq' : 'Free')}
+                    </span>
+                  </button>
+                );
+              }
+
               const { freeRooms, occupiedRooms } = getOccupancyForDate(dateStr);
 
               return (
