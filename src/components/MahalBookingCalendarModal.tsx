@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Calendar as CalendarIcon, CheckCircle, AlertCircle, Camera } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { uploadToCloudinary } from '../services/cloudinary';
@@ -167,9 +168,9 @@ export const MahalBookingCalendarModal: React.FC<{
     }
   };
 
-  return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', width: '100%', maxWidth: step === 1 ? '900px' : '700px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', overflow: 'hidden' }}>
+  return createPortal(
+    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.72)', backdropFilter: 'blur(4px)', zIndex: 99995, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px' }}>
+      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', width: '100%', maxWidth: step === 1 ? '900px' : '700px', maxHeight: '92dvh', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.3)', overflow: 'hidden' }}>
         
         {/* Header */}
         <div style={{ padding: '20px 24px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F8FAFC' }}>
@@ -383,6 +384,7 @@ export const MahalBookingCalendarModal: React.FC<{
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

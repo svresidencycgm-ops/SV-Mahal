@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { generateInvoicePdf } from '../utils/pdfGenerator';
 import { printInvoice } from '../utils/invoicePrinter';
@@ -695,14 +696,14 @@ Front Desk: 95008 21550 | 90437 80215`;
   };
 
 
-  return (
+  return createPortal(
     <div
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.6)',
+        backgroundColor: 'rgba(15, 23, 42, 0.65)',
         backdropFilter: 'blur(4px)',
-        zIndex: 1000,
+        zIndex: 99980,
         display: 'flex',
         justifyContent: 'flex-end',
         transition: 'all 0.3s'
@@ -3009,6 +3010,7 @@ Front Desk: 95008 21550 | 90437 80215`;
         </div>
       )}
 
-    </div>
+    </div>,
+    document.body
   );
 };

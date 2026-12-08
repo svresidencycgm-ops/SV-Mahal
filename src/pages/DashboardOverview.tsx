@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { 
   LogIn, LogOut, Clock, Star, CheckCircle, XCircle, 
@@ -1371,7 +1372,7 @@ export const DashboardOverview: React.FC = () => {
       {/* Residency Calendar Free Rooms & Per-Day Price Override Modal */}
       {residencyCalModalDate && (() => {
         const { freeRooms, occupiedRooms, bookingByRoomId } = getOccupancyForDate(residencyCalModalDate);
-        return (
+        return createPortal(
           <div style={{
             position: 'fixed',
             inset: 0,
@@ -1380,15 +1381,15 @@ export const DashboardOverview: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 3500,
-            padding: '16px'
+            zIndex: 99995,
+            padding: '12px'
           }}>
-            <div className="animate-fade-in" style={{
+            <div style={{
               backgroundColor: '#FFFFFF',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '640px',
-              maxHeight: '88vh',
+              maxHeight: '92dvh',
               overflowY: 'auto',
               boxShadow: '0 24px 48px rgba(15, 23, 42, 0.28)',
               border: '1px solid #E2E8F0'
@@ -1501,7 +1502,8 @@ export const DashboardOverview: React.FC = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         );
       })()}
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { QrCode, CheckCircle, X, ShieldCheck } from 'lucide-react';
 
 interface UpiPaymentModalProps {
@@ -60,17 +61,18 @@ export const UpiPaymentModal: React.FC<UpiPaymentModalProps> = ({
     }, 1500);
   };
 
-  return (
+  return createPortal(
     <div
       style={{
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.65)',
         backdropFilter: 'blur(5px)',
-        zIndex: 2000,
+        zIndex: 99995,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
+        padding: '12px'
       }}
     >
       <div
@@ -238,6 +240,7 @@ export const UpiPaymentModal: React.FC<UpiPaymentModalProps> = ({
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

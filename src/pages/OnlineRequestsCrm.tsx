@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { X, ShieldAlert, CreditCard, FileText } from 'lucide-react';
 
@@ -298,20 +299,19 @@ Phone / WhatsApp: 95008 21550 / 90437 80215`;
       )}
 
       {/* Approve Dialog Modal */}
-      {showApprovalDialog && selectedReq && (
+      {showApprovalDialog && selectedReq && createPortal(
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 41, 66, 0.6)',
+            backgroundColor: 'rgba(15, 41, 66, 0.65)',
             backdropFilter: 'blur(4px)',
-            zIndex: 1100,
+            zIndex: 99995,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px'
+            padding: '12px'
           }}
-          className="animate-fade-in"
         >
           <div
             style={{
@@ -398,24 +398,24 @@ Phone / WhatsApp: 95008 21550 / 90437 80215`;
             </div>
 
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Mahal Estimation Draft & Send Modal */}
-      {showEstModal && estReq && (
+      {showEstModal && estReq && createPortal(
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backgroundColor: 'rgba(15, 23, 42, 0.7)',
             backdropFilter: 'blur(4px)',
-            zIndex: 1150,
+            zIndex: 99995,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '16px'
+            padding: '12px'
           }}
-          className="animate-fade-in"
         >
           <div
             style={{
@@ -423,6 +423,8 @@ Phone / WhatsApp: 95008 21550 / 90437 80215`;
               borderRadius: '14px',
               border: '1.5px solid #BFDBFE',
               padding: '24px',
+              maxHeight: '92dvh',
+              overflowY: 'auto',
               maxWidth: '500px',
               width: '100%',
               maxHeight: '90vh',
@@ -504,7 +506,8 @@ Phone / WhatsApp: 95008 21550 / 90437 80215`;
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
