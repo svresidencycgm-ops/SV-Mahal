@@ -416,7 +416,7 @@ export const CustomersCrm: React.FC = () => {
       {/* ADD CUSTOMER MODAL DRAWER OVERLAY */}
       {isAddOpen && createPortal(
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15,23,42,0.68)', backdropFilter: 'blur(4px)', zIndex: 99995, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px' }}>
-          <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', padding: '24px', maxWidth: '440px', width: '100%', maxHeight: '92dvh', overflowY: 'auto', position: 'relative', boxShadow: '0 24px 48px rgba(15, 23, 42, 0.28)' }}>
+          <div className="sv-glass-modal" style={{ borderRadius: '14px', padding: '24px', maxWidth: '440px', width: '100%', maxHeight: '92dvh', overflowY: 'auto', position: 'relative' }}>
             <button onClick={() => setIsAddOpen(false)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer' }}>
               <X size={18} />
             </button>
@@ -520,15 +520,12 @@ export const CustomersCrm: React.FC = () => {
           }}
           onClick={(e) => { if (e.target === e.currentTarget) setIsWishModalOpen(false); }}
         >
-          <div style={{
-            backgroundColor: '#FFFFFF',
+          <div className="sv-glass-modal" style={{
             borderRadius: '16px',
             width: '100%',
             maxWidth: '640px',
             maxHeight: '90vh',
-            overflowY: 'auto',
-            boxShadow: '0 25px 50px rgba(15, 23, 42, 0.35)',
-            border: '1px solid #E2E8F0'
+            overflowY: 'auto'
           }}>
             <div style={{
               padding: '18px 22px',

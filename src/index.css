@@ -912,5 +912,153 @@ dialog::backdrop {
   border: 1px solid #FECACA;
 }
 
+/* ==========================================================================
+   EXECUTIVE DARK OBSIDIAN GLASSMORPHIC CRM THEME (Admin & Manager Portals)
+   ========================================================================== */
+.crm-portal {
+  background:
+    radial-gradient(circle at 14% 10%, rgba(245, 158, 11, 0.10), transparent 34%),
+    radial-gradient(circle at 86% 14%, rgba(37, 99, 235, 0.14), transparent 38%),
+    linear-gradient(180deg, #0B101B 0%, #0F172A 100%) !important;
+  color: #F8FAFC !important;
+}
+
+.crm-portal main {
+  background: transparent !important;
+}
+
+.crm-portal .crm-card-pad,
+.crm-portal .table-container,
+.crm-portal .crm-grid-4 > div,
+.crm-portal .crm-grid-2 > div:not([style*="linear-gradient"]),
+.crm-portal .animate-fade-in > div[style*="background-color: rgb(255, 255, 255)"],
+.crm-portal .animate-fade-in > div[style*="backgroundColor: '#FFFFFF'"],
+.crm-portal .animate-fade-in > section {
+  background: linear-gradient(145deg, rgba(22, 30, 46, 0.78) 0%, rgba(13, 19, 31, 0.88) 100%) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  color: #F8FAFC !important;
+}
+
+.crm-portal h1,
+.crm-portal h2,
+.crm-portal h3,
+.crm-portal h4 {
+  color: #F8FAFC !important;
+}
+
+.crm-portal .crm-table {
+  background: transparent !important;
+}
+
+.crm-portal .crm-table thead tr {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.crm-portal .crm-table th {
+  color: #94A3B8 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.crm-portal .crm-table td {
+  color: #E2E8F0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.crm-portal .crm-table tbody tr {
+  background: transparent !important;
+}
+
+.crm-portal .crm-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.crm-portal input:not([type="checkbox"]):not([type="radio"]),
+.crm-portal select,
+.crm-portal textarea {
+  background-color: rgba(15, 23, 42, 0.75) !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.crm-portal input::placeholder,
+.crm-portal textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+/* Dark Glassmorphic Popups & Modals across CRM */
+.booking-details-modal-root,
+.sv-glass-modal {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.12), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.14), transparent 40%),
+    linear-gradient(155deg, rgba(19, 26, 40, 0.94) 0%, rgba(11, 16, 27, 0.97) 100%) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.sv-glass-modal h1,
+.sv-glass-modal h2,
+.sv-glass-modal h3,
+.sv-glass-modal h4,
+.booking-details-modal-root h1,
+.booking-details-modal-root h2,
+.booking-details-modal-root h3,
+.booking-details-modal-root h4 {
+  color: #F8FAFC !important;
+}
+
+.sv-glass-modal input:not([type="checkbox"]):not([type="radio"]),
+.sv-glass-modal select,
+.sv-glass-modal textarea,
+.booking-details-modal-root input:not([type="checkbox"]):not([type="radio"]),
+.booking-details-modal-root select,
+.booking-details-modal-root textarea {
+  background-color: rgba(15, 23, 42, 0.8) !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Muted slate text readability on dark glass cards */
+.crm-portal p,
+.crm-portal td,
+.sv-glass-modal p {
+  color: #CBD5E1;
+}
+
+/* Ensure inline light-surface sub-cards inside CRM & modals adopt dark glass */
+.sv-glass-modal > div > div[style*="background-color: rgb(255, 255, 255)"],
+.sv-glass-modal form > div[style*="background-color: rgb(255, 255, 255)"],
+.sv-glass-modal div[style*="background-color: rgb(248, 250, 252)"],
+.sv-glass-modal div[style*="background-color: rgb(241, 245, 249)"],
+.crm-portal div[style*="background-color: rgb(248, 250, 252)"] {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F1F5F9 !important;
+}
+
+.crm-portal span[style*="color: rgb(15, 23, 42)"],
+.crm-portal div[style*="color: rgb(15, 23, 42)"],
+.crm-portal strong[style*="color: rgb(15, 23, 42)"],
+.sv-glass-modal span[style*="color: rgb(15, 23, 42)"],
+.sv-glass-modal div[style*="color: rgb(15, 23, 42)"],
+.sv-glass-modal strong[style*="color: rgb(15, 23, 42)"] {
+  color: #F8FAFC !important;
+}
+
+.crm-portal span[style*="color: rgb(71, 85, 105)"],
+.crm-portal div[style*="color: rgb(71, 85, 105)"],
+.crm-portal label[style*="color: rgb(71, 85, 105)"],
+.crm-portal label[style*="color: rgb(100, 116, 139)"],
+.sv-glass-modal label {
+  color: #94A3B8 !important;
+}
+
+
 
 

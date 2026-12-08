@@ -418,19 +418,16 @@ Phone / WhatsApp: 95008 21550 / 90437 80215`;
           }}
         >
           <div
+            className="sv-glass-modal"
             style={{
-              backgroundColor: '#FFFFFF',
               borderRadius: '14px',
-              border: '1.5px solid #BFDBFE',
               padding: '24px',
               maxHeight: '92dvh',
               overflowY: 'auto',
               maxWidth: '500px',
               width: '100%',
-              boxShadow: '0 24px 48px rgba(15, 23, 42, 0.25)',
               position: 'relative'
             }}
-            className="animate-scale-bounce"
           >
             <button
               onClick={() => setShowEstModal(false)}
