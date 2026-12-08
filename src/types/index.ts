@@ -1,5 +1,12 @@
 export type UserRole = 'admin' | 'manager' | 'public';
 
+export interface AdditionalChargeItem {
+  id?: string;
+  label: string;
+  amount?: number;
+  price?: number;
+}
+
 export interface Room {
   id: string;
   number: string;
@@ -116,7 +123,7 @@ export interface Booking {
   groomIdReceivedPhysical?: boolean;
   extraBeds?: number;
   extraBedPrice?: number;
-  additionalCharges?: { label: string; amount: number }[];
+  additionalCharges?: AdditionalChargeItem[];
   isEstimation?: boolean;
   estimationSentAt?: string;
   estimationNotes?: string;

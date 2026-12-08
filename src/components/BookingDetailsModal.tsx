@@ -2801,10 +2801,10 @@ Front Desk: 95008 21550 | 90437 80215`;
 
             {(() => {
               const nights = Math.max(1, Math.ceil((new Date(selectedBooking.checkOutDate).getTime() - new Date(selectedBooking.checkInDate).getTime()) / (1000 * 60 * 60 * 24)));
-              const prevExtras = (selectedBooking.extraBeds || 0) * (selectedBooking.extraBedPrice || 500) + (selectedBooking.additionalCharges || []).reduce((s, a) => s + a.price, 0);
+              const prevExtras = (selectedBooking.extraBeds || 0) * (selectedBooking.extraBedPrice || 500) + (selectedBooking.additionalCharges || []).reduce((s, a) => s + (a.price ?? a.amount ?? 0), 0);
               const baseRoomSubtotal = Math.max(0, selectedBooking.financials.subtotal - prevExtras);
               const rate = baseRoomSubtotal / ((selectedBooking.roomCount || 1) * nights) || 1500;
-              const newExtras = (ciExtraBeds * ciExtraBedPrice) + ciAdditionalCharges.reduce((s, a) => s + a.price, 0);
+              const newExtras = (ciExtraBeds * ciExtraBedPrice) + ciAdditionalCharges.reduce((s, a) => s + (a.price ?? a.amount ?? 0), 0);
               const updatedFin = invoiceService.calculateRoomFinancials(
                 selectedBooking.checkInDate,
                 selectedBooking.checkOutDate,
@@ -2923,7 +2923,7 @@ Front Desk: 95008 21550 | 90437 80215`;
                       return;
                     }
                     const oldNights = Math.max(1, Math.ceil((new Date(selectedBooking.checkOutDate).getTime() - new Date(selectedBooking.checkInDate).getTime()) / (1000 * 60 * 60 * 24)));
-                    const extras = (selectedBooking.extraBeds || 0) * (selectedBooking.extraBedPrice || 500) + (selectedBooking.additionalCharges || []).reduce((s, a) => s + a.price, 0);
+                    const extras = (selectedBooking.extraBeds || 0) * (selectedBooking.extraBedPrice || 500) + (selectedBooking.additionalCharges || []).reduce((s, a) => s + (a.price ?? a.amount ?? 0), 0);
                     const baseRate = Math.max(1, (selectedBooking.financials.subtotal - extras) / ((selectedBooking.roomCount || 1) * oldNights)) || 1500;
                     const newFin = invoiceService.calculateRoomFinancials(
                       selectedBooking.checkInDate,

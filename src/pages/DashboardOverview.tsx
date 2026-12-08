@@ -91,11 +91,11 @@ export const DashboardOverview: React.FC = () => {
   // Financial & Inquiries
   const totalRevenue = bookings
     .filter(b => b.status !== 'Cancelled')
-    .reduce((acc, b) => acc + (b.financials?.totalAmount ?? b.totalAmount ?? 0), 0);
+    .reduce((acc, b) => acc + (b.financials?.total ?? 0), 0);
   const totalBalanceDue = bookings
     .filter(b => b.status !== 'Cancelled')
     .reduce((acc, b) => acc + (b.financials?.balanceDue ?? 0), 0);
-  const pendingRequestsCount = bookings.filter(b => b.status === 'Inquiry' || b.source === 'online').length;
+  const pendingRequestsCount = bookings.filter(b => b.status === 'Inquiry' || b.bookingSource === 'Online' || b.bookingSource === 'Direct').length;
 
   const [bookingSearch, setBookingSearch] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -200,8 +200,9 @@ export const DashboardOverview: React.FC = () => {
   const filteredBookings = bookings.filter(b => {
     if (!bookingSearch.trim()) return true;
     const query = bookingSearch.toLowerCase();
+    const roomLabel = (b.roomIds?.[0] || b.serviceId || '').toLowerCase();
     return b.customerName.toLowerCase().includes(query) ||
-      (b.roomNumber && b.roomNumber.toLowerCase().includes(query)) ||
+      roomLabel.includes(query) ||
       b.id.toLowerCase().includes(query);
   });
 
@@ -835,19 +836,19 @@ export const DashboardOverview: React.FC = () => {
                     <div>
                       <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <span>{b.customerName}</span>
-                        {b.source === 'ota' && (
+                        {(b.bookingSource === 'MakeMyTrip' || b.bookingSource === 'Goibibo') && (
                           <span style={{ fontSize: '0.62rem', backgroundColor: '#FEF2F2', color: '#DC2626', padding: '1px 6px', borderRadius: '4px', fontWeight: 800 }}>
-                            MMT / OTA
+                            {b.bookingSource} / OTA
                           </span>
                         )}
-                        {b.source === 'online' && (
+                        {(b.bookingSource === 'Online' || b.bookingSource === 'Direct') && (
                           <span style={{ fontSize: '0.62rem', backgroundColor: '#EFF6FF', color: '#2563EB', padding: '1px 6px', borderRadius: '4px', fontWeight: 800 }}>
                             Website
                           </span>
                         )}
                       </div>
                       <div style={{ fontSize: '0.74rem', color: '#475569', marginTop: '2px', fontWeight: 500 }}>
-                        {isMahal ? 'SV Thirumana Mahal' : `Room: ${b.roomNumber || 'Assigned on arrival'}`} • {b.checkInDate}
+                        {isMahal ? 'SV Thirumana Mahal' : `Room: ${b.roomIds?.map(id => id.replace('room-', '')).join(', ') || 'Assigned on arrival'}`} • {b.checkInDate}
                       </div>
                     </div>
                   </div>

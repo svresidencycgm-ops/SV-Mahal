@@ -427,8 +427,6 @@ Phone / WhatsApp: 95008 21550 / 90437 80215`;
               overflowY: 'auto',
               maxWidth: '500px',
               width: '100%',
-              maxHeight: '90vh',
-              overflowY: 'auto',
               boxShadow: '0 24px 48px rgba(15, 23, 42, 0.25)',
               position: 'relative'
             }}
