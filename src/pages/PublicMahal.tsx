@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { 
   Calendar, Star, Check, ChevronLeft, ChevronRight, X, Sparkles, Compass, 
@@ -9,7 +10,7 @@ import { MahalDecorsGallery } from '../components/MahalDecorsGallery';
 import { PropertyGalleryModal } from '../components/PropertyGalleryModal';
 
 export const PublicMahal: React.FC = () => {
-  const { bookings, mahalConfig, customerUser, addToast, addBooking, setView } = useApp();
+  const { bookings, mahalConfig, customerUser, addToast, addBooking } = useApp();
 
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [selectedDate, setSelectedDate] = useState<string>('');
@@ -371,11 +372,8 @@ export const PublicMahal: React.FC = () => {
   };
 
   const handleBookClick = () => {
-    if (!selectedDate) {
-      addToast('Select Date', 'Please select an available event date from the calendar.', 'warning');
-      return;
-    }
-    setBookingDate(selectedDate);
+    const targetDate = selectedDate || new Date().toISOString().split('T')[0];
+    setBookingDate(targetDate);
     setShowBookingPopup(true);
   };
 
@@ -754,27 +752,77 @@ export const PublicMahal: React.FC = () => {
     );
   };
 
-  // Compute pricing totals for summary checkout
-  const pkgPrice = packageName === 'Basic' ? 100000 : (packageName === 'Standard' ? 150000 : 220000);
-  const decorPrice = hasDecor ? 25000 : 0;
-  const cateringPrice = hasCatering ? (estimatedGuests * 350) : 0;
-  const subtotalPrice = pkgPrice + decorPrice + cateringPrice;
-  const taxPrice = subtotalPrice * 0.18;
-  const totalAmountPrice = subtotalPrice + taxPrice;
-
   return (
-    <div className="animate-fade-in" style={{ padding: '40px 0' }}>
+    <div style={{ padding: '32px 0' }}>
       <div className="container">
         
         {/* Title */}
-        <div style={{ textAlign: 'center', marginBottom: '45px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <span style={{ fontSize: '0.8rem', color: '#0284C7', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '8px', display: 'block' }}>
             SV MAHAL
           </span>
-          <h2 style={{ fontSize: '2.5rem', color: '#0F172A', marginBottom: '8px' }}>Grand Banquet Hall & Celebrations</h2>
-          <p style={{ color: '#64748B', maxWidth: '650px', margin: '0 auto' }}>
-            Chengam's luxury AC banquet facility featuring premium decoration packages, 1000+ guest capacity, and professional catering equipment.
+          <h2 style={{ fontSize: '2.4rem', color: '#0F172A', marginBottom: '8px' }}>Grand Banquet Hall & Celebrations</h2>
+          <p style={{ color: '#64748B', maxWidth: '650px', margin: '0 auto 22px auto' }}>
+            Chengam's luxury AC banquet facility featuring custom decoration packages, 1000+ guest capacity, and professional catering equipment.
           </p>
+
+          {/* Prioritized Interactive Calendar & Estimation CTA Bar */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '12px',
+            backgroundColor: '#F0F9FF',
+            border: '1.5px solid #BAE6FD',
+            borderRadius: '14px',
+            padding: '16px 20px',
+            maxWidth: '720px',
+            margin: '0 auto'
+          }}>
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById('mahal-calendar-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              style={{
+                padding: '12px 22px',
+                borderRadius: '10px',
+                border: '1.5px solid #0284C7',
+                backgroundColor: '#FFFFFF',
+                color: '#0284C7',
+                fontWeight: 800,
+                fontSize: '0.92rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              <Calendar size={18} /> Interactive Availability Calendar
+            </button>
+            <button
+              type="button"
+              onClick={handleBookClick}
+              style={{
+                padding: '12px 24px',
+                borderRadius: '10px',
+                border: 'none',
+                backgroundColor: '#0284C7',
+                color: '#FFFFFF',
+                fontWeight: 800,
+                fontSize: '0.95rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                boxShadow: '0 6px 16px rgba(2, 132, 199, 0.28)'
+              }}
+            >
+              <Star size={17} fill="#FFFFFF" /> Request Mahal Estimation
+            </button>
+          </div>
         </div>
 
         {/* Authentic Property Photography Showcase */}
@@ -1197,40 +1245,69 @@ export const PublicMahal: React.FC = () => {
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E2E8F0', paddingBottom: '6px' }}>
-                <span>Basic Package Rent:</span>
-                <strong>₹1,00,000</strong>
+                <span>Basic Package:</span>
+                <strong style={{ color: '#0284C7' }}>Custom Estimation</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E2E8F0', paddingBottom: '6px' }}>
-                <span>Standard Package Rent:</span>
-                <strong>₹1,50,000</strong>
+                <span>Standard Package:</span>
+                <strong style={{ color: '#0284C7' }}>Custom Estimation</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '4px' }}>
-                <span>Premium Package Rent:</span>
-                <strong>₹2,20,000</strong>
+                <span>Premium Package:</span>
+                <strong style={{ color: '#0284C7' }}>Custom Estimation</strong>
               </div>
+              <button
+                type="button"
+                onClick={handleBookClick}
+                style={{
+                  marginTop: '10px',
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: '#0284C7',
+                  color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '0.85rem',
+                  cursor: 'pointer'
+                }}
+              >
+                Request Custom Estimation →
+              </button>
             </div>
           </div>
         </div>
 
         {/* Packages Grid */}
         <section style={{ marginBottom: '60px' }}>
-          <h3 style={{ fontSize: '1.6rem', color: '#0F172A', fontWeight: 800, textAlign: 'center', marginBottom: '32px', fontFamily: 'var(--font-sans)' }}>
-            Choose Event Booking Packages
+          <h3 style={{ fontSize: '1.6rem', color: '#0F172A', fontWeight: 800, textAlign: 'center', marginBottom: '10px', fontFamily: 'var(--font-sans)' }}>
+            Choose Event Package & Request Estimation
           </h3>
+          <p style={{ textAlign: 'center', color: '#64748B', fontSize: '0.9rem', marginBottom: '32px' }}>
+            Click any package below to request a tailored quotation from our management team.
+          </p>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
-            {packagesData.map(pkg => (
+            {packagesData.map(pkg => {
+              const isSelectedPkg = packageName === pkg.name;
+              return (
               <div
                 key={pkg.name}
+                onClick={() => {
+                  setPackageName(pkg.name);
+                  handleBookClick();
+                }}
                 className="interactive-hover-card"
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  borderRadius: '12px',
-                  border: '1px solid #E2E8F0',
+                  backgroundColor: isSelectedPkg ? '#F0F9FF' : '#FFFFFF',
+                  borderRadius: '14px',
+                  border: isSelectedPkg ? '2px solid #0284C7' : '1px solid #E2E8F0',
                   padding: '30px',
                   position: 'relative',
                   display: 'flex',
-                  flexDirection: 'column'
+                  flexDirection: 'column',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
                 }}
               >
                 {pkg.name === 'Premium' && (
@@ -1239,30 +1316,62 @@ export const PublicMahal: React.FC = () => {
                   </div>
                 )}
                 
-                <h4 style={{ fontSize: '1.25rem', color: '#0F172A', margin: '0 0 8px 0', fontWeight: 800 }}>{pkg.name}</h4>
-                <div style={{ marginBottom: '16px' }}>
-                  <span style={{ fontSize: '1.8rem', fontWeight: 800, color: '#0284C7' }}>₹{pkg.price.toLocaleString()}</span>
-                  <span style={{ fontSize: '0.8rem', color: '#64748B' }}> / Event</span>
+                <h4 style={{ fontSize: '1.35rem', color: '#0F172A', margin: '0 0 6px 0', fontWeight: 800 }}>{pkg.name}</h4>
+                <div style={{ marginBottom: '14px' }}>
+                  <span style={{
+                    display: 'inline-block',
+                    fontSize: '0.78rem',
+                    fontWeight: 800,
+                    color: '#0284C7',
+                    backgroundColor: '#E0F2FE',
+                    padding: '4px 10px',
+                    borderRadius: '20px'
+                  }}>
+                    Custom Estimation on Request
+                  </span>
                 </div>
                 
                 <p style={{ fontSize: '0.85rem', color: '#64748B', lineHeight: 1.5, margin: '0 0 20px 0', flexGrow: 1 }}>
                   {pkg.description}
                 </p>
                 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px solid #F1F5F9', paddingTop: '20px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px solid #F1F5F9', paddingTop: '20px', marginBottom: '18px' }}>
                   {pkg.amenities?.map((amenity: string) => (
                     <div key={amenity} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: '#475569' }}>
                       <Check size={12} color="#16A34A" /> {amenity}
                     </div>
                   ))}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPackageName(pkg.name);
+                    handleBookClick();
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '11px 14px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    backgroundColor: isSelectedPkg ? '#0284C7' : '#0F172A',
+                    color: '#FFFFFF',
+                    fontWeight: 700,
+                    fontSize: '0.85rem',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Select {pkg.name} & Request Estimation →
+                </button>
               </div>
-            ))}
+            );
+            })}
           </div>
         </section>
 
         {/* 1-YEAR / MONTHLY AVAILABILITY CALENDAR BLOCK */}
-        <section style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '30px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.03)' }}>
+        <section id="mahal-calendar-section" style={{ backgroundColor: '#FFFFFF', borderRadius: '12px', border: '1px solid #E2E8F0', padding: '30px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.03)' }}>
           
           {/* Year header navigation */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F1F5F9', paddingBottom: '16px', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
@@ -1489,25 +1598,6 @@ export const PublicMahal: React.FC = () => {
                   }}
                 >
                   <Star size={16} fill="#FFFFFF" /> Request Mahal Estimation
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView(`public/book?service=mahal&date=${selectedDate}`)}
-                  style={{
-                    padding: '12px 20px',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD5E1',
-                    backgroundColor: '#FFFFFF',
-                    color: '#0F2942',
-                    fontWeight: 700,
-                    fontSize: '0.9rem',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  Direct Checkout <ArrowRight size={16} />
                 </button>
               </div>
             </div>
@@ -1847,22 +1937,21 @@ export const PublicMahal: React.FC = () => {
         }}
       />
 
-      {/* 3. Popup Direct Booking Form Modal */}
-      {showBookingPopup && (
+      {/* 3. Popup Direct Estimation Request Modal (Portaled to document.body) */}
+      {showBookingPopup && createPortal(
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backgroundColor: 'rgba(15, 23, 42, 0.78)',
             backdropFilter: 'blur(4px)',
-            zIndex: 9999,
+            zIndex: 99999,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             padding: '16px',
             fontFamily: 'var(--font-sans)'
           }}
-          className="animate-fade-in"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowBookingPopup(false);
           }}
@@ -1872,43 +1961,53 @@ export const PublicMahal: React.FC = () => {
               backgroundColor: '#FFFFFF',
               borderRadius: '16px',
               width: '100%',
-              maxWidth: '600px',
-              maxHeight: '92vh',
+              maxWidth: '580px',
+              maxHeight: '90vh',
               overflowY: 'auto',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3)',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
               border: '1px solid #CBD5E1',
-              padding: '24px 28px',
+              padding: '24px',
               position: 'relative'
             }}
-            className="animate-scale-bounce"
           >
             {/* Header */}
-            <div style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: '14px', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: '14px', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
               <div>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#FEF3C7', color: '#92400E', padding: '3px 10px', borderRadius: '12px', fontSize: '0.72rem', fontWeight: 700, marginBottom: '6px' }}>
                   <Star size={13} fill="#D97706" color="#D97706" />
                   {getDayInfo(bookingDate)?.name || 'Available Auspicious Date'}
                 </div>
-                <h3 style={{ fontSize: '1.35rem', color: '#0F2942', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h3 style={{ fontSize: '1.3rem', color: '#0F2942', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                   Request SV Mahal Estimation
                 </h3>
-                <p style={{ fontSize: '0.85rem', color: '#64748B', margin: '4px 0 0 0' }}>
-                  Selected Date: <strong style={{ color: '#0284C7' }}>{bookingDate}</strong>
-                </p>
+                <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <label style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>Event Date:</label>
+                  <input
+                    type="date"
+                    min={new Date().toISOString().split('T')[0]}
+                    value={bookingDate}
+                    onChange={(e) => {
+                      setBookingDate(e.target.value);
+                      setSelectedDate(e.target.value);
+                    }}
+                    style={{ padding: '5px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.84rem', fontWeight: 700, color: '#0284C7' }}
+                  />
+                </div>
               </div>
               <button
                 type="button"
+                aria-label="Close popup"
                 onClick={() => setShowBookingPopup(false)}
                 style={{
                   background: '#F1F5F9',
                   border: 'none',
                   borderRadius: '50%',
-                  width: '32px',
-                  height: '32px',
+                  width: '34px',
+                  height: '34px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#64748B',
+                  color: '#475569',
                   cursor: 'pointer',
                   flexShrink: 0
                 }}
@@ -1919,7 +2018,7 @@ export const PublicMahal: React.FC = () => {
 
             {/* Success Animation */}
             {isBookedSuccess ? (
-              <div style={{ textAlign: 'center', padding: '36px 0' }} className="animate-scale-bounce">
+              <div style={{ textAlign: 'center', padding: '36px 0' }}>
                 <div style={{ width: '70px', height: '70px', borderRadius: '50%', backgroundColor: '#DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px auto' }}>
                   <Check size={38} color="#16A34A" />
                 </div>
@@ -1930,16 +2029,16 @@ export const PublicMahal: React.FC = () => {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {/* 1. Venue Package Selection */}
+                {/* 1. Venue Package Selection (No Hardcoded Prices) */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', color: '#475569', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Choose Banquet Package
+                    Choose Banquet Package Tier
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                     {[
-                      { name: 'Basic', price: '₹1,00,000', desc: 'Standard Hall + Seating' },
-                      { name: 'Standard', price: '₹1,50,000', desc: 'Full AC + Rooms + Dining' },
-                      { name: 'Premium', price: '₹2,20,000', desc: 'Royal Suite + All AC + Sound' }
+                      { name: 'Basic', tag: 'Hall Only', desc: 'Standard Hall + Seating' },
+                      { name: 'Standard', tag: 'Popular', desc: 'Full AC + Rooms + Dining' },
+                      { name: 'Premium', tag: 'All-Inclusive', desc: 'Royal Suite + LED + Sound' }
                     ].map(pkg => (
                       <div
                         key={pkg.name}
@@ -1954,11 +2053,11 @@ export const PublicMahal: React.FC = () => {
                           textAlign: 'center'
                         }}
                       >
-                        <div style={{ fontWeight: 800, fontSize: '0.85rem', color: packageName === pkg.name ? '#0284C7' : '#0F2942' }}>
+                        <div style={{ fontWeight: 800, fontSize: '0.88rem', color: packageName === pkg.name ? '#0284C7' : '#0F2942' }}>
                           {pkg.name}
                         </div>
-                        <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#C9A227', margin: '2px 0' }}>
-                          {pkg.price}
+                        <div style={{ fontWeight: 700, fontSize: '0.7rem', color: '#C9A227', margin: '2px 0' }}>
+                          {pkg.tag}
                         </div>
                         <div style={{ fontSize: '0.68rem', color: '#64748B', lineHeight: 1.2 }}>
                           {pkg.desc}
@@ -1999,48 +2098,21 @@ export const PublicMahal: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 3. Optional Services */}
-                <div style={{ display: 'flex', gap: '16px', backgroundColor: '#F8FAFC', padding: '10px 14px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
+                {/* 3. Optional Services (No Prices) */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', backgroundColor: '#F8FAFC', padding: '10px 14px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#334155', fontWeight: 600, cursor: 'pointer' }}>
                     <input type="checkbox" checked={hasDecor} onChange={(e) => setHasDecor(e.target.checked)} />
-                    🌸 Stage Theme Floral Decor (+₹25,000)
+                    🌸 Include Stage Theme Floral Decor
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#334155', fontWeight: 600, cursor: 'pointer' }}>
                     <input type="checkbox" checked={hasCatering} onChange={(e) => setHasCatering(e.target.checked)} />
-                    🍽️ Catering Buffet (+₹350/guest)
+                    🍽️ Include Catering Buffet Setup
                   </label>
                 </div>
 
-                {/* 4. Live Pricing Ledger */}
-                <div style={{ backgroundColor: '#F1F5F9', padding: '12px 16px', borderRadius: '8px', border: '1px solid #CBD5E1' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#475569', marginBottom: '4px' }}>
-                    <span>{packageName} Hall Package:</span>
-                    <span>₹{pkgPrice.toLocaleString()}</span>
-                  </div>
-                  {hasDecor && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#475569', marginBottom: '4px' }}>
-                      <span>Stage Floral Decoration:</span>
-                      <span>₹25,000</span>
-                    </div>
-                  )}
-                  {hasCatering && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#475569', marginBottom: '4px' }}>
-                      <span>Buffet Catering ({estimatedGuests} guests):</span>
-                      <span>₹{cateringPrice.toLocaleString()}</span>
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#475569', marginBottom: '4px' }}>
-                    <span>GST (18%):</span>
-                    <span>₹{taxPrice.toLocaleString()}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1rem', fontWeight: 800, color: '#0F2942', borderTop: '1px solid #CBD5E1', paddingTop: '6px', marginTop: '4px' }}>
-                    <span>Estimated Total:</span>
-                    <span style={{ color: '#0F2942' }}>₹{totalAmountPrice.toLocaleString()}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 700, color: '#D97706', marginTop: '2px' }}>
-                    <span>Advance to Confirm Booking:</span>
-                    <span>₹30,000</span>
-                  </div>
+                {/* 4. Estimation Summary Note */}
+                <div style={{ backgroundColor: '#F0F9FF', padding: '12px 14px', borderRadius: '8px', border: '1px solid #BAE6FD', fontSize: '0.8rem', color: '#0369A1', lineHeight: 1.5 }}>
+                  <strong>📄 Custom Estimation:</strong> Selected <strong>{packageName}</strong> package for <strong>{estimatedGuests} guests</strong> on <strong>{bookingDate}</strong>. Admin/Manager will prepare your customized price quote and send it directly to your My Bookings page & WhatsApp.
                 </div>
 
                 {/* 5. Guest Information */}
@@ -2076,7 +2148,7 @@ export const PublicMahal: React.FC = () => {
                 </div>
 
                 {/* 6. Action Button: Raise Mahal Estimation */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>
                   <button
                     type="button"
                     onClick={handleConfirmInquiry}
@@ -2099,14 +2171,12 @@ export const PublicMahal: React.FC = () => {
                   >
                     Raise Mahal Estimation Request <ArrowRight size={18} />
                   </button>
-                  <p style={{ fontSize: '0.75rem', color: '#64748B', textAlign: 'center', margin: 0 }}>
-                    Online direct booking is disabled for SV Mahal. Our team will draft your personalized estimation and send it to your profile & WhatsApp.
-                  </p>
                 </div>
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Lightbox Modal */}

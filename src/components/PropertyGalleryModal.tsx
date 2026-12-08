@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { PROPERTY_PHOTOS, type PropertyPhoto } from '../data/propertyGallery';
 import { 
   X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, 
@@ -82,7 +83,7 @@ export const PropertyGalleryModal: React.FC<PropertyGalleryModalProps> = ({
     }
   };
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -581,6 +582,7 @@ export const PropertyGalleryModal: React.FC<PropertyGalleryModalProps> = ({
           })}
         </div>
       </footer>
-    </div>
+    </div>,
+    document.body
   );
 };

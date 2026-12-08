@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { X, Lock, ShieldCheck, Mail, User, ArrowRight } from 'lucide-react';
 import { playBellSound } from '../utils/soundEffects';
@@ -57,20 +58,19 @@ export const CustomerLoginModal: React.FC<CustomerLoginModalProps> = ({ isOpen, 
     }, 550);
   };
 
-  return (
+  return createPortal(
     <div
       style={{
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(15, 23, 42, 0.72)',
         backdropFilter: 'blur(8px)',
-        zIndex: 1100,
+        zIndex: 99999,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '20px'
       }}
-      className="animate-fade-in"
       onClick={onClose}
     >
       <div
@@ -244,6 +244,7 @@ export const CustomerLoginModal: React.FC<CustomerLoginModalProps> = ({ isOpen, 
             </form>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

@@ -767,9 +767,9 @@ export const BookingFlow: React.FC = () => {
                     <div className="modern-input-group">
                       <label className="modern-label">PACKAGE BASE</label>
                       <select value={mahalPackage} onChange={(e) => setMahalPackage(e.target.value)} className="modern-input">
-                        <option value="Basic">Basic Package (₹1,00,000)</option>
-                        <option value="Standard">Standard Package (₹1,50,000)</option>
-                        <option value="Premium">Premium Package (₹2,20,000)</option>
+                        <option value="Basic">Basic Package (Custom Estimation)</option>
+                        <option value="Standard">Standard Package (Custom Estimation)</option>
+                        <option value="Premium">Premium Package (Custom Estimation)</option>
                       </select>
                     </div>
                   </div>
