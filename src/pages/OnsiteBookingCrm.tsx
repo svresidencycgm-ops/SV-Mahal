@@ -277,19 +277,40 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
   const residencyRooms = rooms.filter(r => r.floor !== 'Mahal');
   const mahalRooms = rooms.filter(r => r.floor === 'Mahal');
 
+  const freeCount = residencyRooms.filter(r => r.status === 'Available').length;
+  const cleaningCount = residencyRooms.filter(r => r.status === 'Cleaning').length;
+
   return (
-    <div className="animate-fade-in" style={{ padding: '24px 20px', maxWidth: '1150px', margin: '0 auto', fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" }}>
+    <div style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif", backgroundColor: '#F8FAFC', minHeight: '100%' }}>
       
-      {/* HEADER SECTION */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1.5px solid #E2E8F0', paddingBottom: '16px' }}>
+      {/* EXECUTIVE HERO MODAL HEADER */}
+      <div style={{
+        background: 'linear-gradient(135deg, #0A2540 0%, #1E3A8A 100%)',
+        color: '#FFFFFF',
+        padding: onClose ? '22px 26px' : '24px 26px',
+        borderRadius: onClose ? '0' : '16px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '14px',
+        borderBottom: '3px solid #2563EB'
+      }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', borderRadius: '20px', backgroundColor: '#EFF6FF', color: '#2563EB', fontSize: '0.72rem', fontWeight: 800, marginBottom: '6px' }}>
-            <span>SV RESIDENCY • WALK-IN FRONT DESK</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', borderRadius: '20px', backgroundColor: 'rgba(59, 130, 246, 0.25)', border: '1px solid rgba(147, 197, 253, 0.35)', color: '#93C5FD', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.06em' }}>
+              SV RESIDENCY • WALK-IN FRONT DESK
+            </span>
+            {serviceType === 'room' && (
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#86EFAC' }}>
+                🟢 {freeCount} Free {cleaningCount > 0 ? `• 🧹 ${cleaningCount} Cleaning` : ''}
+              </span>
+            )}
           </div>
-          <h2 style={{ fontSize: '1.5rem', color: '#0F172A', fontWeight: 850, margin: 0, letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: '1.5rem', color: '#FFFFFF', fontWeight: 850, margin: 0, letterSpacing: '-0.02em' }}>
             Front-Desk Walk-In Check-In
           </h2>
-          <p style={{ fontSize: '0.82rem', color: '#64748B', margin: '4px 0 0 0' }}>
+          <p style={{ fontSize: '0.82rem', color: '#CBD5E1', margin: '4px 0 0 0' }}>
             Instant room key assignment, guest identification, and tax receipt settlement.
           </p>
         </div>
@@ -303,24 +324,14 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
               width: '38px',
               height: '38px',
               borderRadius: '10px',
-              border: '1px solid #E2E8F0',
-              backgroundColor: '#F8FAFC',
+              border: '1px solid rgba(255,255,255,0.2)',
+              backgroundColor: 'rgba(255,255,255,0.1)',
               cursor: 'pointer',
-              color: '#475569',
+              color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               transition: 'all 0.15s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#FEF2F2';
-              e.currentTarget.style.color = '#DC2626';
-              e.currentTarget.style.borderColor = '#FEE2E2';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
-              e.currentTarget.style.color = '#475569';
-              e.currentTarget.style.borderColor = '#E2E8F0';
             }}
           >
             <X size={18} />
@@ -328,17 +339,20 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
         )}
       </div>
 
+      <div style={{ padding: '22px 24px', maxWidth: '1150px', margin: '0 auto' }}>
+
       {/* STEP TRACKER WIDGET */}
       <div style={{
         display: 'flex',
         flexWrap: 'wrap',
-        gap: '8px',
+        gap: '10px',
         justifyContent: 'space-between',
-        marginBottom: '24px',
-        backgroundColor: '#F8FAFC',
-        padding: '12px 16px',
-        borderRadius: '12px',
-        border: '1px solid #E2E8F0'
+        marginBottom: '22px',
+        backgroundColor: '#FFFFFF',
+        padding: '14px 18px',
+        borderRadius: '14px',
+        border: '1px solid #E2E8F0',
+        boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)'
       }}>
         {[
           { num: 1, label: serviceType === 'room' ? 'Choose Room' : 'Service' },
@@ -346,35 +360,53 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
           { num: 3, label: 'Guest Details' },
           { num: 4, label: 'ID Verification' },
           { num: 5, label: 'Settlement' }
-        ].map(step => (
-          <div key={step.num} style={{ display: 'flex', alignItems: 'center', gap: '8px', opacity: currentStep === step.num ? 1 : 0.7 }}>
+        ].map(step => {
+          const isActive = currentStep === step.num;
+          const isDone = currentStep > step.num;
+          return (
+          <div
+            key={step.num}
+            onClick={() => { if (isDone) setCurrentStep(step.num); }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '6px 12px',
+              borderRadius: '10px',
+              backgroundColor: isActive ? '#EFF6FF' : (isDone ? '#F0FDF4' : 'transparent'),
+              border: isActive ? '1px solid #BFDBFE' : '1px solid transparent',
+              cursor: isDone ? 'pointer' : 'default',
+              transition: 'all 0.15s ease'
+            }}
+          >
             <span style={{
-              width: '28px',
-              height: '28px',
+              width: '26px',
+              height: '26px',
               borderRadius: '50%',
-              backgroundColor: currentStep === step.num ? '#2563EB' : (currentStep > step.num ? '#0F172A' : '#CBD5E1'),
+              backgroundColor: isActive ? '#2563EB' : (isDone ? '#16A34A' : '#CBD5E1'),
               color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 800,
-              fontSize: '0.8rem',
-              boxShadow: currentStep === step.num ? '0 2px 6px rgba(37, 99, 235, 0.35)' : 'none'
+              fontSize: '0.78rem',
+              boxShadow: isActive ? '0 3px 8px rgba(37, 99, 235, 0.35)' : 'none'
             }}>
-              {currentStep > step.num ? <Check size={14} strokeWidth={2.5} /> : step.num}
+              {isDone ? <Check size={14} strokeWidth={2.5} /> : step.num}
             </span>
-            <span style={{ fontSize: '0.8rem', fontWeight: currentStep === step.num ? 800 : 600, color: currentStep === step.num ? '#0F172A' : '#64748B' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: isActive ? 800 : 600, color: isActive ? '#1D4ED8' : (isDone ? '#15803D' : '#64748B') }}>
               {step.label}
             </span>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* 2-COLUMN LAYOUT FOR DESKTOP */}
-      <div className="responsive-wizard" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '20px', alignItems: 'start' }}>
+      <div className="responsive-wizard" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.45fr) minmax(290px, 0.85fr)', gap: '20px', alignItems: 'start' }}>
         
         {/* Left Form View */}
-        <div style={{ backgroundColor: '#FFFFFF', border: '1.5px solid #E2E8F0', padding: '22px', borderRadius: '16px', boxShadow: '0 4px 14px rgba(15, 23, 42, 0.04)' }}>
+        <div style={{ minWidth: 0, backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', padding: '24px', borderRadius: '16px', boxShadow: '0 6px 20px rgba(15, 23, 42, 0.04)' }}>
           
           {/* STEP 1: ROOM SELECTION */}
           {currentStep === 1 && (
@@ -386,27 +418,28 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
               {serviceType === 'room' ? (
                 <div>
                   <p style={{ fontSize: '0.8rem', color: '#64748B', marginBottom: '16px' }}>
-                    Click an unlocked door below to assign the key. Red doors indicate currently occupied rooms.
+                    Click an unlocked door below to assign the key. Red doors indicate occupied rooms and amber doors are cleaning.
                   </p>
 
                   <h4 style={{ fontSize: '0.82rem', color: '#0F172A', fontWeight: 800, textTransform: 'uppercase', marginBottom: '10px', borderBottom: '1px solid #F1F5F9', paddingBottom: '4px', letterSpacing: '0.04em' }}>
                     Residency Rooms (Floors 2 & 3 • {residencyRooms.length} Keys)
                   </h4>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: '8px', marginBottom: '20px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(98px, 1fr))', gap: '10px', marginBottom: '20px' }}>
                     {residencyRooms.map(room => {
                       const isSel = selectedRoom?.id === room.id;
-                      const isOccupied = room.status === 'Occupied' || room.status === 'Blocked' || room.status === 'Maintenance';
+                      const isCleaning = room.status === 'Cleaning';
+                      const isOccupied = room.status === 'Occupied' || room.status === 'Blocked' || room.status === 'Maintenance' || isCleaning;
                       return (
                         <button
                           key={room.id}
                           type="button"
                           onClick={() => { if (!isOccupied) setSelectedRoom(room); }}
                           style={{
-                            padding: '10px 6px',
-                            borderRadius: '10px',
-                            border: isSel ? '2px solid #2563EB' : (isOccupied ? '1.5px solid #FECACA' : '1.5px solid #E2E8F0'),
-                            backgroundColor: isSel ? '#EFF6FF' : (isOccupied ? '#FEF2F2' : '#FFFFFF'),
-                            color: isSel ? '#2563EB' : (isOccupied ? '#DC2626' : '#0F172A'),
+                            padding: '11px 6px',
+                            borderRadius: '12px',
+                            border: isSel ? '2px solid #2563EB' : (isCleaning ? '1.5px solid #FDE68A' : (isOccupied ? '1.5px solid #FECACA' : '1.5px solid #E2E8F0')),
+                            backgroundColor: isSel ? '#EFF6FF' : (isCleaning ? '#FFFBEB' : (isOccupied ? '#FEF2F2' : '#FFFFFF')),
+                            color: isSel ? '#1D4ED8' : (isCleaning ? '#B45309' : (isOccupied ? '#DC2626' : '#0F172A')),
                             cursor: isOccupied ? 'not-allowed' : 'pointer',
                             fontWeight: 800,
                             textAlign: 'center',
@@ -414,16 +447,22 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                             display: 'flex',
                             flexDirection: 'column',
                             alignItems: 'center',
-                            gap: '4px'
+                            gap: '3px',
+                            boxShadow: isSel ? '0 4px 12px rgba(37, 99, 235, 0.2)' : '0 1px 3px rgba(15,23,42,0.03)'
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            {isOccupied ? <DoorClosed size={15} color="#DC2626" /> : <DoorOpen size={15} color="#2563EB" />}
-                            <span style={{ fontSize: '0.92rem', fontWeight: 850 }}>{room.number}</span>
+                            {isOccupied ? <DoorClosed size={15} color={isCleaning ? '#D97706' : '#DC2626'} /> : <DoorOpen size={15} color="#2563EB" />}
+                            <span style={{ fontSize: '0.95rem', fontWeight: 850 }}>{room.number}</span>
                           </div>
-                          <span style={{ fontSize: '0.62rem', fontWeight: 600, color: isOccupied ? '#DC2626' : '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
-                            {isOccupied ? 'Occupied' : room.type}
+                          <span style={{ fontSize: '0.62rem', fontWeight: 700, color: isCleaning ? '#B45309' : (isOccupied ? '#DC2626' : '#64748B'), whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
+                            {isCleaning ? '🧹 Cleaning' : (isOccupied ? 'Occupied' : room.type)}
                           </span>
+                          {!isOccupied && (
+                            <span style={{ fontSize: '0.64rem', fontWeight: 800, color: '#0284C7' }}>
+                              ₹{room.price}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -1311,6 +1350,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
         }}
       />
 
+      </div>
     </div>
   );
 };
