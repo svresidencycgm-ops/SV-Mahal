@@ -51,6 +51,11 @@ export const storageService = {
 
   setData<T>(key: string, data: T): void {
     localStorage.setItem(key, JSON.stringify(data));
+    try {
+      const ch = new BroadcastChannel('sv_residency_sync');
+      ch.postMessage({ key });
+      ch.close();
+    } catch { /* ignore */ }
   },
 
   getRooms(): Room[] {

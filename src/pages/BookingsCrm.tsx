@@ -31,6 +31,8 @@ export const BookingsCrm: React.FC = () => {
   const sourceParam = urlParams.get('source'); // 'online' | 'offline' | null
 
   // Filter Bookings
+  const [quickPill, setQuickPill] = useState<'all' | 'room' | 'mahal' | 'estimation' | 'extended' | 'pending'>('all');
+
   const filteredBookings = bookings.filter(b => {
     const matchesSearch = 
       b.id.toLowerCase().includes(search.toLowerCase().trim()) ||
@@ -50,8 +52,20 @@ export const BookingsCrm: React.FC = () => {
     const matchesPayment = paymentFilter === 'all' ? true : b.paymentStatus === paymentFilter;
     const matchesChannel = channelFilter === 'all' ? true : b.bookingSource === channelFilter;
 
-    return matchesSearch && matchesService && matchesSource && matchesStatus && matchesPayment && matchesChannel;
+    const matchesPill =
+      quickPill === 'all' ? true :
+      quickPill === 'room' ? b.serviceType === 'room' :
+      quickPill === 'mahal' ? b.serviceType === 'mahal' :
+      quickPill === 'estimation' ? !!b.isEstimation :
+      quickPill === 'extended' ? !!b.stayExtendedAt :
+      quickPill === 'pending' ? (b.status === 'Pending' || b.status === 'Inquiry') : true;
+
+    return matchesSearch && matchesService && matchesSource && matchesStatus && matchesPayment && matchesChannel && matchesPill;
   });
+
+  const estCount = bookings.filter(b => b.isEstimation).length;
+  const activeCount = bookings.filter(b => b.status === 'Checked-in' || b.status === 'Confirmed').length;
+  const totalBalanceDue = bookings.filter(b => b.status !== 'Cancelled').reduce((s, b) => s + (b.financials?.balanceDue || 0), 0);
 
   // Pagination calculation
   const totalPages = Math.ceil(filteredBookings.length / itemsPerPage);
@@ -88,54 +102,120 @@ export const BookingsCrm: React.FC = () => {
       <MahalBookingCalendarModal isOpen={isMahalModalOpen} onClose={() => setIsMahalModalOpen(false)} />
 
       {/* Title Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '14px',
+        backgroundColor: '#FFFFFF',
+        padding: '20px 24px',
+        borderRadius: '16px',
+        border: '1px solid #E2E8F0',
+        boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)'
+      }}>
         <div>
-          <h2 style={{ fontSize: '1.5rem', color: '#0F172A', margin: 0, fontFamily: 'var(--font-sans)', fontWeight: 800 }}>
-            Reservations CRM Panel
+          <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#2563EB', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            EXECUTIVE RESERVATIONS DESK
+          </span>
+          <h2 style={{ fontSize: '1.5rem', color: '#0F172A', margin: '2px 0 0 0', fontFamily: 'var(--font-sans)', fontWeight: 850 }}>
+            Reservations Command Center
           </h2>
-          <p style={{ fontSize: '0.85rem', color: '#64748B', margin: '4px 0 0 0' }}>
-            Search, filter, and manage hotel room stay schedules and Mahal banquet bookings.
+          <p style={{ fontSize: '0.84rem', color: '#64748B', margin: '4px 0 0 0' }}>
+            Synchronized room stays, SV Mahal events, custom estimations &amp; stay extensions.
           </p>
         </div>
         
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
             onClick={() => setView('crm/onsite-booking')}
             style={{
-              padding: '8px 16px',
-              backgroundColor: '#0F172A',
+              padding: '10px 18px',
+              backgroundColor: '#2563EB',
               color: '#FFFFFF',
               border: 'none',
-              borderRadius: '6px',
-              fontWeight: 600,
-              fontSize: '0.8rem',
+              borderRadius: '10px',
+              fontWeight: 800,
+              fontSize: '0.82rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px'
+              gap: '6px',
+              boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)'
             }}
           >
-            <Plus size={14} /> New Room Stay
+            <Plus size={15} /> New Room Stay
           </button>
           <button
             onClick={() => setView('crm/onsite-booking-mahal')}
             style={{
-              padding: '8px 16px',
-              backgroundColor: '#C9A227',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '6px',
-              fontWeight: 600,
-              fontSize: '0.8rem',
+              padding: '10px 18px',
+              backgroundColor: '#0F172A',
+              color: '#FCD34D',
+              border: '1px solid #C9A227',
+              borderRadius: '10px',
+              fontWeight: 800,
+              fontSize: '0.82rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px'
             }}
           >
-            <Plus size={14} /> Book SV Mahal
+            <Plus size={15} /> Book SV Mahal
           </button>
         </div>
+      </div>
+
+      {/* Executive KPI Strip */}
+      <div className="crm-grid-4">
+        <div style={{ backgroundColor: '#FFFFFF', padding: '16px 20px', borderRadius: '14px', border: '1px solid #E2E8F0', borderLeft: '4px solid #0F172A', boxShadow: '0 2px 10px rgba(15,23,42,0.03)' }}>
+          <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 800, textTransform: 'uppercase' }}>Total Reservations</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0F172A', marginTop: '4px' }}>{bookings.length}</div>
+        </div>
+        <div style={{ backgroundColor: '#FFFFFF', padding: '16px 20px', borderRadius: '14px', border: '1px solid #E2E8F0', borderLeft: '4px solid #2563EB', boxShadow: '0 2px 10px rgba(15,23,42,0.03)' }}>
+          <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 800, textTransform: 'uppercase' }}>Active / Confirmed</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#2563EB', marginTop: '4px' }}>{activeCount}</div>
+        </div>
+        <div style={{ backgroundColor: '#FFFFFF', padding: '16px 20px', borderRadius: '14px', border: '1px solid #E2E8F0', borderLeft: '4px solid #D97706', boxShadow: '0 2px 10px rgba(15,23,42,0.03)' }}>
+          <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 800, textTransform: 'uppercase' }}>Mahal Estimations</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#D97706', marginTop: '4px' }}>{estCount}</div>
+        </div>
+        <div style={{ backgroundColor: '#FFFFFF', padding: '16px 20px', borderRadius: '14px', border: '1px solid #E2E8F0', borderLeft: '4px solid #DC2626', boxShadow: '0 2px 10px rgba(15,23,42,0.03)' }}>
+          <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 800, textTransform: 'uppercase' }}>Pending Receivables</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#DC2626', marginTop: '4px' }}>₹{totalBalanceDue.toLocaleString('en-IN')}</div>
+        </div>
+      </div>
+
+      {/* Quick Filter Pills */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        {[
+          { key: 'all', label: 'All Records' },
+          { key: 'room', label: '🏨 Residency Stays' },
+          { key: 'mahal', label: '🏛️ SV Mahal' },
+          { key: 'estimation', label: '📄 Estimations' },
+          { key: 'extended', label: '⏱️ Stay Extended' },
+          { key: 'pending', label: '⏳ Pending / Inquiry' }
+        ].map(p => (
+          <button
+            key={p.key}
+            type="button"
+            onClick={() => { setQuickPill(p.key as any); setCurrentPage(1); }}
+            style={{
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border: quickPill === p.key ? 'none' : '1px solid #CBD5E1',
+              backgroundColor: quickPill === p.key ? '#2563EB' : '#FFFFFF',
+              color: quickPill === p.key ? '#FFFFFF' : '#475569',
+              fontWeight: 700,
+              fontSize: '0.78rem',
+              cursor: 'pointer',
+              boxShadow: quickPill === p.key ? '0 4px 10px rgba(37, 99, 235, 0.25)' : 'none'
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
 
       {/* FILTERS WIDGET */}
@@ -310,17 +390,29 @@ export const BookingsCrm: React.FC = () => {
                     </div>
                   </td>
                   <td>
-                    <span className={`badge ${
-                      b.status === 'Completed' || b.status === 'Checked-out'
-                        ? 'badge-success'
-                        : ['Confirmed', 'Checked-in'].includes(b.status)
-                        ? 'badge-info'
-                        : b.status === 'Cancelled'
-                        ? 'badge-danger'
-                        : 'badge-warning'
-                    }`}>
-                      {b.status}
-                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                      <span className={`badge ${
+                        b.status === 'Completed' || b.status === 'Checked-out'
+                          ? 'badge-success'
+                          : ['Confirmed', 'Checked-in'].includes(b.status)
+                          ? 'badge-info'
+                          : b.status === 'Cancelled'
+                          ? 'badge-danger'
+                          : 'badge-warning'
+                      }`}>
+                        {b.status}
+                      </span>
+                      {b.isEstimation && (
+                        <span style={{ fontSize: '0.68rem', fontWeight: 800, padding: '2px 7px', borderRadius: '10px', backgroundColor: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A' }}>
+                          {b.estimationSentAt ? '📄 Est. Sent' : '📄 Estimation'}
+                        </span>
+                      )}
+                      {b.stayExtendedAt && (
+                        <span style={{ fontSize: '0.68rem', fontWeight: 800, padding: '2px 7px', borderRadius: '10px', backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE' }}>
+                          ⏱️ Extended
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td>
                     <span className={`badge ${

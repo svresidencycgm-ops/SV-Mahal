@@ -249,11 +249,52 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
       };
       localStorage.setItem('sv_date_price_overrides', JSON.stringify(next));
+      try {
+        const ch = new BroadcastChannel('sv_residency_sync');
+        ch.postMessage({ type: 'datePriceOverrides', payload: next });
+        ch.close();
+      } catch { /* ignore */ }
       return next;
     });
     addLog(`Updated price for ${roomId} on ${dateStr} to ₹${price}`, 'Room', roomId);
     addToast('Day Price Updated', `Tariff on ${dateStr} set to ₹${price.toLocaleString('en-IN')}.`, 'success');
   };
+
+  // Real-time cross-tab & cross-module synchronization (Admin <-> Manager <-> Public User)
+  useEffect(() => {
+    const syncFromStorage = () => {
+      setRooms(storageService.getRooms());
+      setMahalConfig(storageService.getMahal());
+      setBookings(storageService.getBookings());
+      setCustomers(storageService.getCustomers());
+      setPayments(storageService.getPayments());
+      setExpenses(storageService.getExpenses());
+      setLogs(storageService.getLogs());
+      setNotifications(storageService.getNotifications());
+      try {
+        const raw = localStorage.getItem('sv_date_price_overrides');
+        if (raw) setDatePriceOverrides(JSON.parse(raw));
+      } catch { /* ignore */ }
+    };
+
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key.startsWith('sv_')) {
+        syncFromStorage();
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel('sv_residency_sync');
+      channel.onmessage = () => syncFromStorage();
+    } catch { /* BroadcastChannel unsupported */ }
+
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      if (channel) channel.close();
+    };
+  }, []);
 
   const translate = (key: string): string => {
     const langDict = (translations as any)[currentLanguage];

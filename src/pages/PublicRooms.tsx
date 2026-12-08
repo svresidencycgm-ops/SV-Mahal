@@ -10,7 +10,7 @@ import { CustomerLoginModal } from '../components/CustomerLoginModal';
 import { PropertyGalleryModal } from '../components/PropertyGalleryModal';
 
 export const PublicRooms: React.FC = () => {
-  const { rooms, bookings, setView, customerUser, addToast } = useApp();
+  const { rooms, bookings, datePriceOverrides, setView, customerUser, addToast } = useApp();
   
   // States
   const [selectedType, setSelectedType] = useState<Room['type']>('Standard');
@@ -54,11 +54,20 @@ export const PublicRooms: React.FC = () => {
     parseUrlParams();
   }, []);
 
+  // Sync live room prices with Admin/Manager Rooms & per-day overrides
+  const getLiveRoomTypePrice = (type: Room['type'], fallback: number) => {
+    const targetDate = checkIn || new Date().toISOString().split('T')[0];
+    const matching = rooms.filter(r => r.type === type && r.floor !== 'Mahal');
+    if (matching.length === 0) return fallback;
+    const overridden = matching.map(r => datePriceOverrides?.[targetDate]?.[r.id]).find(p => typeof p === 'number');
+    return overridden ?? matching[0].price ?? fallback;
+  };
+
   // Filter unique room types for details display with authentic photos
   const roomTypesData = [
     {
       type: 'Standard' as const,
-      price: 1500,
+      price: getLiveRoomTypePrice('Standard', 1500),
       capacity: 2,
       beds: 'Queen Bed',
       ac: 'Non-AC / Comfort',
@@ -73,7 +82,7 @@ export const PublicRooms: React.FC = () => {
     },
     {
       type: 'Deluxe' as const,
-      price: 1800,
+      price: getLiveRoomTypePrice('Deluxe', 1800),
       capacity: 2,
       beds: 'King Bed',
       ac: 'Air-conditioned',
@@ -88,7 +97,7 @@ export const PublicRooms: React.FC = () => {
     },
     {
       type: 'Luxury Suite' as const,
-      price: 2500,
+      price: getLiveRoomTypePrice('Luxury Suite', 2500),
       capacity: 3,
       beds: 'King + Lounge Bed',
       ac: 'Air-conditioned',
