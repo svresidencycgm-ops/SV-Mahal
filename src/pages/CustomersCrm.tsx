@@ -1,16 +1,53 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
-import { Search, User, Plus, Phone, Mail, MapPin, ClipboardList, X } from 'lucide-react';
+import { Search, User, Plus, Phone, Mail, MapPin, ClipboardList, X, MessageCircle, Check } from 'lucide-react';
 import type { Customer } from '../types';
 
+const FESTIVAL_PRESETS = [
+  {
+    id: 'pongal',
+    label: '🌾 Happy Pongal',
+    text: 'Happy Pongal, {name}! 🌾✨ Wishing you & your family abundant joy, prosperity, and warmth. Warm regards, SV Residency & SV Thirumana Mahal, Chengam.'
+  },
+  {
+    id: 'diwali',
+    label: '🪔 Happy Diwali',
+    text: 'Happy Diwali, {name}! 🪔✨ May the Festival of Lights bring peace, happiness & prosperity to your home. Warm wishes from SV Residency & SV Thirumana Mahal!'
+  },
+  {
+    id: 'tamil-new-year',
+    label: '🌸 Tamil New Year',
+    text: 'இனிய தமிழ் புத்தாண்டு நல்வாழ்த்துக்கள் {name}! 🌸✨ Wishing you a blessed and prosperous year ahead. Warm regards, SV Residency & SV Mahal.'
+  },
+  {
+    id: 'new-year',
+    label: '🎉 New Year',
+    text: 'Happy New Year, {name}! 🎉✨ Wishing you a joyful & successful year ahead! Warm regards, SV Residency & SV Thirumana Mahal.'
+  },
+  {
+    id: 'custom',
+    label: '✍️ Custom Occasion',
+    text: 'Warm greetings {name}! 🙏 Thank you for being a valued guest of SV Residency & SV Thirumana Mahal, Chengam.'
+  }
+];
+
 export const CustomersCrm: React.FC = () => {
-  const { customers, addCustomer, getCustomerMetrics, setSelectedBooking } = useApp();
+  const { customers, addCustomer, getCustomerMetrics, setSelectedBooking, addToast } = useApp();
 
   const [search, setSearch] = useState('');
   const [selectedCust, setSelectedCust] = useState<Customer | null>(null);
   
   // Drawer states
   const [isAddOpen, setIsAddOpen] = useState(false);
+
+  // WhatsApp Festival Wishes states (Single or Bulk)
+  const [selectedCustIds, setSelectedCustIds] = useState<string[]>([]);
+  const [isWishModalOpen, setIsWishModalOpen] = useState(false);
+  const [wishTargets, setWishTargets] = useState<Customer[]>([]);
+  const [selectedFestivalId, setSelectedFestivalId] = useState('pongal');
+  const [wishMessage, setWishMessage] = useState(FESTIVAL_PRESETS[0].text);
+  const [sentCustIds, setSentCustIds] = useState<string[]>([]);
 
   // Add customer form state
   const [name, setName] = useState('');
@@ -68,24 +105,58 @@ export const CustomersCrm: React.FC = () => {
             </p>
           </div>
 
-          <button
-            onClick={() => setIsAddOpen(true)}
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#0F172A',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '6px',
-              fontWeight: 600,
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <Plus size={14} /> Add Customer
-          </button>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => {
+                const targets = selectedCustIds.length > 0
+                  ? filteredCustomers.filter(c => selectedCustIds.includes(c.id))
+                  : filteredCustomers;
+                if (targets.length === 0) {
+                  addToast('No Customers', 'No registered customers match the current filter.', 'warning');
+                  return;
+                }
+                setWishTargets(targets);
+                setSentCustIds([]);
+                setIsWishModalOpen(true);
+              }}
+              style={{
+                padding: '9px 16px',
+                backgroundColor: '#16A34A',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '8px',
+                fontWeight: 800,
+                fontSize: '0.82rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                boxShadow: '0 4px 12px rgba(22, 163, 74, 0.25)'
+              }}
+            >
+              <MessageCircle size={15} /> Festival WhatsApp Wishes {selectedCustIds.length > 0 ? `(${selectedCustIds.length})` : `(All ${filteredCustomers.length})`}
+            </button>
+
+            <button
+              onClick={() => setIsAddOpen(true)}
+              style={{
+                padding: '9px 16px',
+                backgroundColor: '#0F172A',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '8px',
+                fontWeight: 700,
+                fontSize: '0.82rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              <Plus size={14} /> Add Customer
+            </button>
+          </div>
         </div>
 
         {/* Search filter */}
@@ -110,6 +181,20 @@ export const CustomersCrm: React.FC = () => {
             <table className="crm-table">
               <thead>
                 <tr>
+                  <th style={{ width: '38px' }}>
+                    <input
+                      type="checkbox"
+                      aria-label="Select all customers"
+                      checked={filteredCustomers.length > 0 && filteredCustomers.every(c => selectedCustIds.includes(c.id))}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedCustIds(filteredCustomers.map(c => c.id));
+                        } else {
+                          setSelectedCustIds([]);
+                        }
+                      }}
+                    />
+                  </th>
                   <th>Client</th>
                   <th>Contact Info</th>
                   <th>Location</th>
@@ -119,15 +204,29 @@ export const CustomersCrm: React.FC = () => {
               <tbody>
                 {filteredCustomers.map(c => {
                   const metrics = getCustomerMetrics(c.phone);
+                  const isChecked = selectedCustIds.includes(c.id);
                   return (
                     <tr
                       key={c.id}
                       style={{
-                        backgroundColor: selectedCust?.id === c.id ? '#F8FAFC' : '#FFFFFF',
+                        backgroundColor: selectedCust?.id === c.id ? '#EFF6FF' : (isChecked ? '#F0FDF4' : '#FFFFFF'),
                         cursor: 'pointer'
                       }}
                       onClick={() => setSelectedCust(c)}
                     >
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedCustIds(prev => [...prev, c.id]);
+                            } else {
+                              setSelectedCustIds(prev => prev.filter(id => id !== c.id));
+                            }
+                          }}
+                        />
+                      </td>
                       <td>
                         <div style={{ fontWeight: 700, color: '#0F172A' }}>{c.name}</div>
                         <div style={{ fontSize: '0.75rem', color: '#64748B' }}>ID: {c.id}</div>
@@ -142,21 +241,49 @@ export const CustomersCrm: React.FC = () => {
                       <td style={{ fontSize: '0.8rem', color: '#64748B' }}>
                         {c.address.substring(0, 30)}{c.address.length > 30 ? '...' : ''}
                       </td>
-                      <td>
-                        <button
-                          style={{
-                            padding: '4px 8px',
-                            borderRadius: '4px',
-                            backgroundColor: '#F1F5F9',
-                            border: '1px solid #CBD5E1',
-                            fontSize: '0.75rem',
-                            fontWeight: 600,
-                            color: '#475569',
-                            cursor: 'pointer'
-                          }}
-                        >
-                          Profile
-                        </button>
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setWishTargets([c]);
+                              setSentCustIds([]);
+                              setIsWishModalOpen(true);
+                            }}
+                            title="Send WhatsApp Festival Wishes"
+                            style={{
+                              padding: '5px 9px',
+                              borderRadius: '6px',
+                              backgroundColor: '#DCFCE7',
+                              border: '1px solid #86EFAC',
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              color: '#15803D',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px'
+                            }}
+                          >
+                            <MessageCircle size={13} /> WhatsApp
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCust(c)}
+                            style={{
+                              padding: '5px 9px',
+                              borderRadius: '6px',
+                              backgroundColor: '#F1F5F9',
+                              border: '1px solid #CBD5E1',
+                              fontSize: '0.74rem',
+                              fontWeight: 600,
+                              color: '#475569',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            Profile
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -374,6 +501,181 @@ export const CustomersCrm: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {/* FESTIVAL / OCCASION WHATSAPP WISHES MODAL (SINGLE OR BULK) */}
+      {isWishModalOpen && createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.72)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 99995,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px'
+          }}
+          onClick={(e) => { if (e.target === e.currentTarget) setIsWishModalOpen(false); }}
+        >
+          <div style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '16px',
+            width: '100%',
+            maxWidth: '640px',
+            maxHeight: '90vh',
+            overflowY: 'auto',
+            boxShadow: '0 25px 50px rgba(15, 23, 42, 0.35)',
+            border: '1px solid #E2E8F0'
+          }}>
+            <div style={{
+              padding: '18px 22px',
+              backgroundColor: '#0F172A',
+              color: '#FFFFFF',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              borderBottom: '3px solid #16A34A'
+            }}>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: '#86EFAC', fontWeight: 800, textTransform: 'uppercase' }}>
+                  WhatsApp Festival &amp; Occasion Greetings
+                </div>
+                <h3 style={{ margin: '2px 0 0 0', fontSize: '1.15rem', fontWeight: 800 }}>
+                  📲 Send Wishes ({wishTargets.length === 1 ? wishTargets[0].name : `${wishTargets.length} Customers Selected`})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsWishModalOpen(false)}
+                style={{ border: 'none', background: 'rgba(255,255,255,0.12)', color: '#FFFFFF', width: '32px', height: '32px', borderRadius: '8px', cursor: 'pointer', fontWeight: 800 }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Festival Preset Pills */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#475569', marginBottom: '8px', textTransform: 'uppercase' }}>
+                  Select Festival / Occasion Template
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {FESTIVAL_PRESETS.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedFestivalId(p.id);
+                        setWishMessage(p.text);
+                      }}
+                      style={{
+                        padding: '7px 12px',
+                        borderRadius: '20px',
+                        border: selectedFestivalId === p.id ? 'none' : '1px solid #CBD5E1',
+                        backgroundColor: selectedFestivalId === p.id ? '#16A34A' : '#F8FAFC',
+                        color: selectedFestivalId === p.id ? '#FFFFFF' : '#334155',
+                        fontWeight: 700,
+                        fontSize: '0.78rem',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Editable Message */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 800, color: '#475569', marginBottom: '6px', textTransform: 'uppercase' }}>
+                  Greeting Message (<code style={{ color: '#2563EB' }}>{'{name}'}</code> auto-fills each customer&apos;s name)
+                </label>
+                <textarea
+                  rows={3}
+                  value={wishMessage}
+                  onChange={(e) => setWishMessage(e.target.value)}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.85rem', resize: 'vertical' }}
+                />
+              </div>
+
+              {/* Dispatch List (Single or Bulk) */}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#0F172A' }}>
+                    {wishTargets.length === 1 ? 'Recipient' : `Bulk Dispatch Queue (${sentCustIds.length}/${wishTargets.length} Sent)`}
+                  </span>
+                  {wishTargets.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const bulkList = wishTargets.map(c => `${c.name} (${c.phone}): ${wishMessage.replace(/\{name\}/g, c.name)}`).join('\n\n');
+                        navigator.clipboard?.writeText(bulkList);
+                        addToast('Copied Bulk List', `Copied ${wishTargets.length} personalized messages to clipboard.`, 'success');
+                      }}
+                      style={{ padding: '4px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', backgroundColor: '#F8FAFC', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', color: '#334155' }}
+                    >
+                      📋 Copy All Messages
+                    </button>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '240px', overflowY: 'auto' }}>
+                  {wishTargets.map(c => {
+                    const cleanPhone = c.phone.replace(/[^0-9]/g, '');
+                    const waPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`;
+                    const personalized = wishMessage.replace(/\{name\}/g, c.name);
+                    const waUrl = `https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(personalized)}`;
+                    const isSent = sentCustIds.includes(c.id);
+
+                    return (
+                      <div key={c.id} style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '10px',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        border: isSent ? '1px solid #86EFAC' : '1px solid #E2E8F0',
+                        backgroundColor: isSent ? '#F0FDF4' : '#F8FAFC'
+                      }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 800, fontSize: '0.84rem', color: '#0F172A' }}>{c.name}</div>
+                          <div style={{ fontSize: '0.74rem', color: '#64748B' }}>+{waPhone}</div>
+                        </div>
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => {
+                            setSentCustIds(prev => prev.includes(c.id) ? prev : [...prev, c.id]);
+                          }}
+                          style={{
+                            padding: '7px 14px',
+                            borderRadius: '8px',
+                            backgroundColor: isSent ? '#15803D' : '#16A34A',
+                            color: '#FFFFFF',
+                            fontWeight: 800,
+                            fontSize: '0.78rem',
+                            textDecoration: 'none',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            flexShrink: 0
+                          }}
+                        >
+                          {isSent ? <><Check size={14} /> Sent</> : <><MessageCircle size={14} /> Send Wish</>}
+                        </a>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
 
     </div>

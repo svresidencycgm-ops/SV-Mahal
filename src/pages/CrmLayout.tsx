@@ -60,6 +60,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
   const [isOfflineModalOpen, setIsOfflineModalOpen] = useState(false);
   const [offlineServiceType, setOfflineServiceType] = useState<'room' | 'mahal'>('room');
   const [collapsedBuckets, setCollapsedBuckets] = useState<Record<string, boolean>>({});
+  const [sidebarSearch, setSidebarSearch] = useState('');
+  const [isSlimSidebar, setIsSlimSidebar] = useState(false);
 
   // Intercept view navigation for onsite booking
   useEffect(() => {
@@ -337,12 +339,12 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
       )}
       <aside
         style={{
-          width: isSidebarOpen ? (isMobile ? '265px' : 'var(--sidebar-width)') : '0px',
-          minWidth: isSidebarOpen ? (isMobile ? '265px' : 'var(--sidebar-width)') : '0px',
+          width: isSidebarOpen ? (isMobile ? '265px' : (isSlimSidebar && !isTabletOrMobile ? '78px' : 'var(--sidebar-width)')) : '0px',
+          minWidth: isSidebarOpen ? (isMobile ? '265px' : (isSlimSidebar && !isTabletOrMobile ? '78px' : 'var(--sidebar-width)')) : '0px',
           maxWidth: isTabletOrMobile ? '85vw' : 'none',
           background: 'var(--sidebar-gradient)',
           color: '#FFFFFF',
-          transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+          transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
           display: 'flex',
           flexDirection: 'column',
           zIndex: 1000,
@@ -351,13 +353,17 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           left: isTabletOrMobile ? 0 : 'auto',
           top: isTabletOrMobile ? 0 : 'auto',
           height: '100vh',
-          boxShadow: '4px 0 20px rgba(0,0,0,0.22)'
+          boxShadow: '4px 0 24px rgba(15, 23, 42, 0.28)'
         }}
       >
         {/* Brand Header */}
-        <div style={{ padding: '18px 16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+        <div style={{ padding: isSlimSidebar && !isTabletOrMobile ? '16px 12px' : '18px 16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', alignItems: 'center', justifyContent: isSlimSidebar && !isTabletOrMobile ? 'center' : 'space-between', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
           <div
+            onClick={() => {
+              if (!isTabletOrMobile && isSlimSidebar) setIsSlimSidebar(false);
+            }}
+            title={isSlimSidebar ? 'Expand Sidebar' : 'SV Mahal & Residency'}
             style={{
               width: '42px',
               height: '42px',
@@ -369,7 +375,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
               alignItems: 'center',
               justifyContent: 'center',
               overflow: 'hidden',
-              flexShrink: 0
+              flexShrink: 0,
+              cursor: isSlimSidebar ? 'pointer' : 'default'
             }}
           >
             <img 
@@ -378,15 +385,41 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
               style={{ width: '90%', height: '90%', objectFit: 'contain' }} 
             />
           </div>
-          <div style={{ overflow: 'hidden' }}>
-            <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#FFFFFF', letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
-              SV. MAHAL <span style={{ color: '#3B82F6' }}>&</span> RESIDENCY
+          {(!isSlimSidebar || isTabletOrMobile) && (
+            <div style={{ overflow: 'hidden' }}>
+              <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#FFFFFF', letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
+                SV. MAHAL <span style={{ color: '#3B82F6' }}>&</span> RESIDENCY
+              </div>
+              <div style={{ fontSize: '0.62rem', color: '#93C5FD', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
+                {currentUserRole === 'admin' ? 'Admin Operations Portal' : 'Manager Duty Portal'}
+              </div>
             </div>
-            <div style={{ fontSize: '0.62rem', color: '#93C5FD', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700 }}>
-              {currentUserRole === 'admin' ? 'Admin Operations Portal' : 'Manager Duty Portal'}
-            </div>
+          )}
           </div>
-          </div>
+          {!isTabletOrMobile && !isSlimSidebar && (
+            <button
+              type="button"
+              title="Collapse to Slim Icon Rail"
+              onClick={() => setIsSlimSidebar(true)}
+              style={{
+                width: '28px',
+                height: '28px',
+                borderRadius: '8px',
+                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                color: '#93C5FD',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                flexShrink: 0
+              }}
+            >
+              ◀
+            </button>
+          )}
           {isTabletOrMobile && (
             <button
               type="button"
@@ -411,11 +444,58 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           )}
         </div>
 
+        {/* Modern Interactive Quick Search Bar inside Sidebar */}
+        {(!isSlimSidebar || isTabletOrMobile) && (
+          <div style={{ padding: '12px 12px 4px 12px' }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              borderRadius: '10px',
+              padding: '7px 10px'
+            }}>
+              <Search size={14} color="#93C5FD" />
+              <input
+                type="text"
+                value={sidebarSearch}
+                onChange={(e) => setSidebarSearch(e.target.value)}
+                placeholder="Quick jump menu..."
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  outline: 'none',
+                  color: '#FFFFFF',
+                  fontSize: '0.76rem',
+                  width: '100%'
+                }}
+              />
+              {sidebarSearch && (
+                <button
+                  type="button"
+                  onClick={() => setSidebarSearch('')}
+                  style={{ background: 'none', border: 'none', color: '#93C5FD', cursor: 'pointer', padding: 0, fontSize: '0.72rem' }}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Categorized Navigation Buckets - Strict Blue, Red & White Theme */}
-        <nav style={{ flexGrow: 1, padding: '16px 10px', display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
+        <nav style={{ flexGrow: 1, padding: isSlimSidebar && !isTabletOrMobile ? '14px 8px' : '12px 10px', display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto' }}>
           {navBuckets.map((bucket) => {
-            const hasActiveItem = bucket.items.some(item => currentView === item.view);
-            const isCollapsed = !!collapsedBuckets[bucket.id] && !hasActiveItem;
+            const q = sidebarSearch.trim().toLowerCase();
+            const matchingItems = q
+              ? bucket.items.filter(item => item.label.toLowerCase().includes(q) || bucket.title.toLowerCase().includes(q))
+              : bucket.items;
+            if (matchingItems.length === 0) return null;
+
+            const hasActiveItem = matchingItems.some(item => currentView === item.view);
+            const isSlimDesktop = isSlimSidebar && !isTabletOrMobile;
+            const isCollapsed = !q && !isSlimDesktop && !!collapsedBuckets[bucket.id] && !hasActiveItem;
 
             return (
               <div
@@ -424,11 +504,12 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                   backgroundColor: hasActiveItem ? 'rgba(37, 99, 235, 0.14)' : 'rgba(255, 255, 255, 0.03)',
                   border: hasActiveItem ? '1px solid rgba(37, 99, 235, 0.4)' : '1px solid rgba(255, 255, 255, 0.06)',
                   borderRadius: '12px',
-                  padding: '8px 6px',
+                  padding: isSlimDesktop ? '6px 4px' : '8px 6px',
                   transition: 'all 0.2s ease'
                 }}
               >
                 {/* Interactive Collapsible Bucket Header */}
+                {!isSlimDesktop && (
                 <button
                   type="button"
                   onClick={() => setCollapsedBuckets(prev => ({ ...prev, [bucket.id]: !prev[bucket.id] }))}
@@ -472,17 +553,19 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                     </span>
                   )}
                 </button>
+                )}
 
                 {/* Bucket Nav Items */}
                 {!isCollapsed && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  {bucket.items.map((item) => {
+                  {matchingItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = currentView === item.view;
 
                     return (
                       <button
                         key={item.view}
+                        title={item.label}
                         onClick={() => {
                           setView(item.view);
                           if (isTabletOrMobile) setIsSidebarOpen(false);
@@ -490,13 +573,14 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                         style={{
                           display: 'flex',
                           alignItems: 'center',
+                          justifyContent: isSlimDesktop ? 'center' : 'flex-start',
                           gap: '10px',
-                          padding: '9px 12px',
+                          padding: isSlimDesktop ? '10px 6px' : '9px 12px',
                           borderRadius: '8px',
                           border: 'none',
                           backgroundColor: isActive ? '#2563EB' : 'transparent',
                           color: '#FFFFFF',
-                          borderLeft: isActive ? '3px solid #FFFFFF' : '3px solid transparent',
+                          borderLeft: isSlimDesktop ? 'none' : (isActive ? '3px solid #FFFFFF' : '3px solid transparent'),
                           fontWeight: isActive ? 800 : 500,
                           textAlign: 'left',
                           cursor: 'pointer',
@@ -510,19 +594,21 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                           if (!isActive) {
                             e.currentTarget.style.backgroundColor = 'rgba(37, 99, 235, 0.16)';
                             e.currentTarget.style.color = '#FFFFFF';
-                            e.currentTarget.style.transform = 'translateX(3px)';
+                            e.currentTarget.style.transform = isSlimDesktop ? 'scale(1.06)' : 'translateX(3px)';
                           }
                         }}
                         onMouseLeave={(e) => {
                           if (!isActive) {
                             e.currentTarget.style.backgroundColor = 'transparent';
                             e.currentTarget.style.color = '#FFFFFF';
-                            e.currentTarget.style.transform = 'translateX(0)';
+                            e.currentTarget.style.transform = 'none';
                           }
                         }}
                       >
-                        <Icon size={16} style={{ flexShrink: 0, opacity: isActive ? 1 : 0.8, color: isActive ? '#FFFFFF' : '#93C5FD' }} />
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
+                        <Icon size={isSlimDesktop ? 18 : 16} style={{ flexShrink: 0, opacity: isActive ? 1 : 0.85, color: isActive ? '#FFFFFF' : '#93C5FD' }} />
+                        {!isSlimDesktop && (
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
+                        )}
                       </button>
                     );
                   })}
