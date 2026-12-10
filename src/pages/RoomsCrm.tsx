@@ -5,7 +5,7 @@ import { Edit, X, Camera } from 'lucide-react';
 import type { Room } from '../types';
 
 export const RoomsCrm: React.FC = () => {
-  const { rooms, updateRoom, addRoom, deleteRoom } = useApp();
+  const { rooms, updateRoom, addRoom, deleteRoom, restoreDefaultRooms } = useApp();
   
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -98,29 +98,48 @@ export const RoomsCrm: React.FC = () => {
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       
       {/* Title */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="crm-page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h2 style={{ fontSize: '1.5rem', color: '#0F172A', margin: 0, fontFamily: 'var(--font-sans)', fontWeight: 800 }}>
-            Residency Rooms Inventory
+            Residency Rooms Inventory ({rooms.length} Rooms)
           </h2>
           <p style={{ fontSize: '0.85rem', color: '#64748B', margin: '4px 0 0 0' }}>
             Monitor check-in statuses, trigger housekeeping blocks, or configure lodging pricing scales.
           </p>
         </div>
-        <button
-          onClick={handleOpenAdd}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: '#0F172A',
-            color: '#FFFFFF',
-            border: 'none',
-            borderRadius: '4px',
-            fontWeight: 700,
-            cursor: 'pointer'
-          }}
-        >
-          + Add Room
-        </button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={restoreDefaultRooms}
+            style={{
+              padding: '8px 14px',
+              backgroundColor: '#EFF6FF',
+              color: '#2563EB',
+              border: '1px solid #BFDBFE',
+              borderRadius: '6px',
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              cursor: 'pointer'
+            }}
+          >
+            🔄 Restore All Rooms
+          </button>
+          <button
+            onClick={handleOpenAdd}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#0F172A',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '6px',
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              cursor: 'pointer'
+            }}
+          >
+            + Add Room
+          </button>
+        </div>
       </div>
 
       {/* Grid of rooms */}

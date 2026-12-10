@@ -8,6 +8,7 @@ import { playBellSound } from '../utils/soundEffects';
 import { broadcastOperationalEvent } from '../utils/operationalEvents';
 import { syncDomLanguage } from '../utils/tamilTranslator';
 import { LoginSuccessPopup, type LoginSuccessInfo } from '../components/LoginSuccessPopup';
+import { SEED_ROOMS } from '../data/seedData';
 import type {
   Booking,
   Room,
@@ -78,6 +79,7 @@ interface AppContextType {
   addRoom: (room: Omit<Room, 'id'>) => void;
   updateRoom: (room: Room) => void;
   deleteRoom: (id: string) => void;
+  restoreDefaultRooms: () => void;
   datePriceOverrides: Record<string, Record<string, number>>;
   setRoomDatePrice: (dateStr: string, roomId: string, price: number) => void;
 
@@ -386,8 +388,19 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (Array.isArray(mongoData.rooms) && mongoData.rooms.length > 0) {
           const isLegacyCatalog = mongoData.rooms.some((r: Room) => r.number === '101' || r.type === 'Premium' || r.type === 'Family Room' || r.type === 'Mahal Room');
           if (!isLegacyCatalog) {
-            setRooms(mongoData.rooms);
-            storageService.saveRooms(mongoData.rooms);
+            // Merge with SEED_ROOMS so partial backend saves never drop the 18-room inventory
+            const mergedRooms = SEED_ROOMS.map(seedRoom => {
+              const liveMatch = mongoData.rooms.find((mr: Room) => mr.id === seedRoom.id || mr.number === seedRoom.number);
+              return liveMatch ? { ...seedRoom, ...liveMatch, images: (liveMatch.images && liveMatch.images.length > 0) ? liveMatch.images : seedRoom.images } : seedRoom;
+            });
+            // Keep any extra custom-added rooms beyond the 18 seeded ones
+            const extraRooms = mongoData.rooms.filter((mr: Room) => !SEED_ROOMS.some(sr => sr.id === mr.id || sr.number === mr.number));
+            const finalRooms = [...mergedRooms, ...extraRooms];
+            setRooms(finalRooms);
+            storageService.saveRooms(finalRooms);
+            if (mongoData.rooms.length < SEED_ROOMS.length) {
+              apiService.saveRooms(finalRooms);
+            }
           }
         }
         if (mongoData.mahal && Object.keys(mongoData.mahal).length > 0) {
@@ -929,7 +942,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updatedRooms = rooms.map(r => (r.id === updatedRoom.id ? updatedRoom : r));
     setRooms(updatedRooms);
     storageService.saveRooms(updatedRooms);
-    apiService.saveRooms([updatedRoom]);
+    apiService.saveRooms(updatedRooms);
 
     addLog(`Updated room config for Room ${updatedRoom.number}`, 'Room', updatedRoom.id);
     addToast('Room Configured', `Room ${updatedRoom.number} settings saved.`, 'success');
@@ -949,8 +962,23 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const updatedRooms = rooms.filter(r => r.id !== id);
     setRooms(updatedRooms);
     storageService.saveRooms(updatedRooms);
+    apiService.saveRooms(updatedRooms);
     addLog(`Deleted room ${roomToDelete.number}`, 'Room', id);
     addToast('Room Deleted', `Room ${roomToDelete.number} removed.`, 'success');
+  };
+
+  const restoreDefaultRooms = () => {
+    const merged = SEED_ROOMS.map(seedRoom => {
+      const existing = rooms.find(r => r.id === seedRoom.id || r.number === seedRoom.number);
+      return existing ? { ...seedRoom, ...existing, images: (existing.images && existing.images.length > 0) ? existing.images : seedRoom.images } : seedRoom;
+    });
+    const extraRooms = rooms.filter(r => !SEED_ROOMS.some(sr => sr.id === r.id || sr.number === r.number));
+    const fullList = [...merged, ...extraRooms];
+    setRooms(fullList);
+    storageService.saveRooms(fullList);
+    apiService.saveRooms(fullList);
+    addLog('Restored full 18-room Residency inventory', 'Room', 'RESTORE');
+    addToast('Rooms Restored', `All ${fullList.length} Residency rooms are now active in inventory.`, 'success');
   };
 
   // Mahal Configuration
@@ -1176,6 +1204,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         addRoom,
         updateRoom,
         deleteRoom,
+        restoreDefaultRooms,
         datePriceOverrides,
         setRoomDatePrice,
         updateMahal,
