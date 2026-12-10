@@ -210,7 +210,7 @@ export const DashboardOverview: React.FC = () => {
     <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px', fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" }}>
       
       {/* 1. EXECUTIVE OPERATIONAL HEADER (Pure White, Deep Blue & Red Live Alert) */}
-      <div style={{
+      <div className="crm-card-pad" style={{
         backgroundColor: '#FFFFFF',
         borderRadius: '16px',
         padding: '24px 28px',
@@ -220,7 +220,8 @@ export const DashboardOverview: React.FC = () => {
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '20px'
+        gap: '20px',
+        minWidth: 0
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
@@ -873,14 +874,15 @@ export const DashboardOverview: React.FC = () => {
         </div>
 
         {/* Right Column: SV Mahal Banquets & Operations Calendar */}
-        <div style={{
+        <div className="crm-card-pad" style={{
           backgroundColor: '#FFFFFF',
           borderRadius: '18px',
           padding: '24px',
           border: '1px solid #E2E8F0',
           boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
           display: 'flex',
-          flexDirection: 'column'
+          flexDirection: 'column',
+          minWidth: 0
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
             <div>
