@@ -992,22 +992,25 @@ Front Desk: 95008 21550 | 90437 80215`;
             /* DETAILS DISPLAY VIEW */
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
-              {/* Status banner */}
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '12px 16px',
-                  borderRadius: '8px',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                  gap: '12px',
-                  flexWrap: 'wrap'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: 600 }}>STATUS: </span>
+              {/* Interactive Status & Payment Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '12px' }}>
+                {/* Booking Status Card */}
+                <div style={{ backgroundColor: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '12px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Booking Status
+                    </span>
+                    <span style={{
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                      borderRadius: '9999px',
+                      backgroundColor: selectedBooking.status === 'Completed' || selectedBooking.status === 'Checked-out' ? '#DCFCE7' : selectedBooking.status === 'Cancelled' ? '#FEE2E2' : '#DBEAFE',
+                      color: selectedBooking.status === 'Completed' || selectedBooking.status === 'Checked-out' ? '#15803D' : selectedBooking.status === 'Cancelled' ? '#B91C1C' : '#1D4ED8'
+                    }}>
+                      {selectedBooking.status}
+                    </span>
+                  </div>
                   <select
                     value={selectedBooking.status}
                     onChange={(e) => {
@@ -1027,20 +1030,36 @@ Front Desk: 95008 21550 | 90437 80215`;
                         alert(res.error || 'Failed to update status.');
                       }
                     }}
-                    style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #CBD5E1', fontSize: '0.8rem', fontWeight: 700, backgroundColor: '#FFFFFF', cursor: 'pointer' }}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.82rem', fontWeight: 700, backgroundColor: '#FFFFFF', cursor: 'pointer' }}
                   >
-                    <option value="Pending">Pending</option>
-                    <option value="Confirmed">Confirmed</option>
-                    <option value="Checked-in">Checked-in</option>
-                    <option value="Checked-out">Checked-out</option>
-                    <option value="Completed">Completed</option>
-                    <option value="Cancelled">Cancelled</option>
-                    <option value="Inquiry">Inquiry</option>
-                    <option value="No-show">No-show</option>
+                    <option value="Pending">⏳ Pending</option>
+                    <option value="Confirmed">✅ Confirmed</option>
+                    <option value="Checked-in">🔑 Checked-in</option>
+                    <option value="Checked-out">🧹 Checked-out</option>
+                    <option value="Completed">🏁 Completed</option>
+                    <option value="Cancelled">❌ Cancelled</option>
+                    <option value="Inquiry">💬 Inquiry</option>
+                    <option value="No-show">🚫 No-show</option>
                   </select>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: 600 }}>PAYMENT: </span>
+
+                {/* Payment Status Card */}
+                <div style={{ backgroundColor: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: '12px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Payment Status
+                    </span>
+                    <span style={{
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                      borderRadius: '9999px',
+                      backgroundColor: selectedBooking.paymentStatus === 'Paid' ? '#DCFCE7' : selectedBooking.paymentStatus === 'Partially Paid' ? '#FEF3C7' : '#FEE2E2',
+                      color: selectedBooking.paymentStatus === 'Paid' ? '#15803D' : selectedBooking.paymentStatus === 'Partially Paid' ? '#92400E' : '#B91C1C'
+                    }}>
+                      {selectedBooking.paymentStatus}
+                    </span>
+                  </div>
                   <select
                     value={selectedBooking.paymentStatus}
                     onChange={(e) => {
@@ -1061,18 +1080,18 @@ Front Desk: 95008 21550 | 90437 80215`;
                         alert(res.error || 'Failed to update payment status.');
                       }
                     }}
-                    style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid #CBD5E1', fontSize: '0.8rem', fontWeight: 700, backgroundColor: '#FFFFFF', cursor: 'pointer' }}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.82rem', fontWeight: 700, backgroundColor: '#FFFFFF', cursor: 'pointer' }}
                   >
-                    <option value="Unpaid">Unpaid</option>
-                    <option value="Partially Paid">Partially Paid</option>
-                    <option value="Paid">Paid</option>
-                    <option value="Refunded">Refunded</option>
+                    <option value="Unpaid">🔴 Unpaid</option>
+                    <option value="Partially Paid">🟡 Partially Paid</option>
+                    <option value="Paid">🟢 Paid</option>
+                    <option value="Refunded">↩️ Refunded</option>
                   </select>
                 </div>
               </div>
 
               {/* Quick Status Action Buttons */}
-              <div style={{ display: 'flex', gap: '12px' }}>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 {selectedBooking.status === 'Confirmed' && (
                   <button
                     onClick={() => {
@@ -1203,64 +1222,82 @@ Front Desk: 95008 21550 | 90437 80215`;
                 )}
               </div>
 
-              {/* Customer Details */}
-              <div>
-                <h3 style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: '6px', fontSize: '0.95rem', color: '#0F172A', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                  <User size={16} color="#C9A227" /> Customer Information
-                </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.9rem' }}>
-                  <div>
-                    <span style={{ color: '#64748B', fontWeight: 500 }}>Name: </span>
-                    <span style={{ color: '#0F172A', fontWeight: 600 }}>{selectedBooking.customerName}</span>
-                  </div>
-                  <div>
-                    <span style={{ color: '#64748B', fontWeight: 500 }}><Phone size={12} style={{ display: 'inline', marginRight: '4px' }} /> Phone: </span>
-                    <span style={{ color: '#0F172A', fontWeight: 600 }}>{selectedBooking.customerPhone}</span>
-                  </div>
-                  <div>
-                    <span style={{ color: '#64748B', fontWeight: 500 }}><Mail size={12} style={{ display: 'inline', marginRight: '4px' }} /> Email: </span>
-                    <span style={{ color: '#0F172A' }}>{selectedBooking.customerEmail}</span>
-                  </div>
-                  <div>
-                    <span style={{ color: '#64748B', fontWeight: 500 }}>ID Doc: </span>
-                    <span style={{ color: '#0F172A' }}>{selectedBooking.idType} ({selectedBooking.idNumber})</span>
+              {/* Customer Details Cards */}
+              <div style={{ backgroundColor: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '14px', padding: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F1F5F9', paddingBottom: '8px', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                  <h3 style={{ fontSize: '0.95rem', color: '#0F172A', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                    <User size={16} color="#2563EB" /> Customer Information
+                  </h3>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <a
+                      href={`tel:${selectedBooking.customerPhone}`}
+                      style={{ padding: '4px 10px', borderRadius: '9999px', backgroundColor: '#EFF6FF', color: '#2563EB', fontSize: '0.72rem', fontWeight: 800, textDecoration: 'none', border: '1px solid #BFDBFE' }}
+                    >
+                      📞 Call
+                    </a>
+                    <a
+                      href={`https://api.whatsapp.com/send?phone=${selectedBooking.customerPhone.replace(/[^0-9]/g, '').startsWith('91') ? selectedBooking.customerPhone.replace(/[^0-9]/g, '') : '91' + selectedBooking.customerPhone.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ padding: '4px 10px', borderRadius: '9999px', backgroundColor: '#DCFCE7', color: '#15803D', fontSize: '0.72rem', fontWeight: 800, textDecoration: 'none', border: '1px solid #86EFAC' }}
+                    >
+                      💬 WhatsApp
+                    </a>
                   </div>
                 </div>
-                <div style={{ marginTop: '10px', fontSize: '0.9rem' }}>
-                  <span style={{ color: '#64748B', fontWeight: 500 }}><MapPin size={12} style={{ display: 'inline', marginRight: '4px' }} /> Address: </span>
-                  <span style={{ color: '#334155' }}>{selectedBooking.customerAddress}</span>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: '10px', fontSize: '0.85rem' }}>
+                  <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                    <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Guest Name</div>
+                    <div style={{ color: '#0F172A', fontWeight: 800, marginTop: '2px' }}>{selectedBooking.customerName}</div>
+                  </div>
+                  <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                    <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}><Phone size={11} style={{ display: 'inline', marginRight: '4px' }} />Phone</div>
+                    <div style={{ color: '#0F172A', fontWeight: 800, marginTop: '2px' }}>{selectedBooking.customerPhone}</div>
+                  </div>
+                  <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                    <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}><Mail size={11} style={{ display: 'inline', marginRight: '4px' }} />Email</div>
+                    <div style={{ color: '#0F172A', fontWeight: 600, marginTop: '2px', wordBreak: 'break-word' }}>{selectedBooking.customerEmail || 'N/A'}</div>
+                  </div>
+                  <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                    <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>ID Document</div>
+                    <div style={{ color: '#0F172A', fontWeight: 700, marginTop: '2px' }}>
+                      {selectedBooking.idReceivedPhysical ? '✓ Physical Hard Copy' : `${selectedBooking.idType} (${selectedBooking.idNumber})`}
+                    </div>
+                  </div>
                 </div>
+                {selectedBooking.customerAddress && (
+                  <div style={{ marginTop: '10px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px', fontSize: '0.84rem' }}>
+                    <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}><MapPin size={11} style={{ display: 'inline', marginRight: '4px' }} />Address</div>
+                    <div style={{ color: '#334155', fontWeight: 600, marginTop: '2px' }}>{selectedBooking.customerAddress}</div>
+                  </div>
+                )}
               </div>
 
-              {/* Service Booking Details */}
-              <div>
-                <h3 style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: '6px', fontSize: '0.95rem', color: '#0F172A', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                  <Calendar size={16} color="#C9A227" /> Booking Schedule & Setup
+              {/* Service Booking Details Card */}
+              <div style={{ backgroundColor: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '14px', padding: '16px' }}>
+                <h3 style={{ borderBottom: '1px solid #F1F5F9', paddingBottom: '8px', fontSize: '0.95rem', color: '#0F172A', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', margin: '0 0 12px 0' }}>
+                  <Calendar size={16} color="#2563EB" /> Room &amp; Booking Details
                 </h3>
                 
                 {selectedBooking.serviceType === 'room' ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.9rem' }}>
-                    <div>
-                      <span style={{ color: '#64748B', fontWeight: 500 }}>Check-in: </span>
-                      <span style={{ color: '#0F172A', fontWeight: 600 }}>{selectedBooking.checkInDate}</span>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '10px', fontSize: '0.85rem' }}>
+                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                      <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Check-in</div>
+                      <div style={{ color: '#0F172A', fontWeight: 800, marginTop: '2px' }}>{selectedBooking.actualCheckInTime || selectedBooking.checkInDate}</div>
                     </div>
-                    <div>
-                      <span style={{ color: '#64748B', fontWeight: 500 }}>Check-out: </span>
-                      <span style={{ color: '#0F172A', fontWeight: 600 }}>{selectedBooking.checkOutDate}</span>
+                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                      <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Check-out</div>
+                      <div style={{ color: '#0F172A', fontWeight: 800, marginTop: '2px' }}>{selectedBooking.actualCheckOutTime || selectedBooking.checkOutDate}</div>
                     </div>
-                    <div>
-                      <span style={{ color: '#64748B', fontWeight: 500 }}>Room Count: </span>
-                      <span style={{ color: '#0F172A', fontWeight: 600 }}>{selectedBooking.roomCount} room(s)</span>
+                    <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '10px', padding: '10px 12px' }}>
+                      <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Rooms &amp; Guests</div>
+                      <div style={{ color: '#0F172A', fontWeight: 800, marginTop: '2px' }}>{selectedBooking.roomCount || 1} Room(s) • {selectedBooking.guestCount} Guest(s)</div>
                     </div>
-                    <div>
-                      <span style={{ color: '#64748B', fontWeight: 500 }}>Guests: </span>
-                      <span style={{ color: '#0F172A' }}>{selectedBooking.guestCount} Guest(s)</span>
-                    </div>
-                    <div style={{ gridColumn: 'span 2' }}>
-                      <span style={{ color: '#64748B', fontWeight: 500 }}>Assigned Rooms: </span>
-                      <span style={{ color: '#0F172A', fontWeight: 600 }}>
-                        {selectedBooking.roomIds?.map(id => rooms.find(r => r.id === id)?.number).join(', ') || 'N/A'}
-                      </span>
+                    <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '10px', padding: '10px 12px' }}>
+                      <div style={{ fontSize: '0.68rem', color: '#2563EB', fontWeight: 700, textTransform: 'uppercase' }}>Assigned Room No.</div>
+                      <div style={{ color: '#1D4ED8', fontWeight: 850, marginTop: '2px' }}>
+                        {selectedBooking.roomIds?.map(id => rooms.find(r => r.id === id)?.number || id.replace('room-', '')).join(', ') || 'Assigned on Arrival'}
+                      </div>
                     </div>
                   </div>
                 ) : (
@@ -2547,27 +2584,49 @@ Front Desk: 95008 21550 | 90437 80215`;
 
             </div>
 
-            <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '8px' }}>
               <button
+                type="button"
                 onClick={handleProceedCheckout}
                 disabled={selectedBooking.serviceType === 'mahal' && !chkOutEbPic}
                 style={{
-                  flexGrow: 1,
+                  flex: 1,
+                  minWidth: '150px',
+                  padding: '12px',
+                  backgroundColor: (selectedBooking.serviceType === 'mahal' && !chkOutEbPic) ? '#94A3B8' : '#2563EB',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontWeight: 800,
+                  fontSize: '0.88rem',
+                  cursor: (selectedBooking.serviceType === 'mahal' && !chkOutEbPic) ? 'not-allowed' : 'pointer'
+                }}
+              >
+                {selectedBooking.serviceType === 'mahal' && !chkOutEbPic ? '⚠️ Capture EB Pic to Save' : '💾 Save Checkout'}
+              </button>
+              <button
+                type="button"
+                onClick={handleProceedCheckout}
+                disabled={selectedBooking.serviceType === 'mahal' && !chkOutEbPic}
+                style={{
+                  flex: 1,
+                  minWidth: '170px',
                   padding: '12px',
                   backgroundColor: (selectedBooking.serviceType === 'mahal' && !chkOutEbPic) ? '#94A3B8' : '#16A34A',
                   color: '#FFFFFF',
                   border: 'none',
                   borderRadius: '8px',
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
+                  fontWeight: 800,
+                  fontSize: '0.88rem',
                   cursor: (selectedBooking.serviceType === 'mahal' && !chkOutEbPic) ? 'not-allowed' : 'pointer'
                 }}
               >
-                {selectedBooking.serviceType === 'mahal' && !chkOutEbPic ? '⚠️ Capture EB Pic to Checkout' : 'Proceed & Print 2-Page Bill'}
+                🖨️ Save &amp; Print Bill
               </button>
               <button
+                type="button"
                 onClick={() => setIsCheckoutPromptOpen(false)}
-                style={{ padding: '12px 20px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', color: '#475569', borderRadius: '8px', fontWeight: 600, fontSize: '0.9rem', cursor: 'pointer' }}
+                style={{ padding: '12px 18px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', color: '#475569', borderRadius: '8px', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer' }}
               >
                 Cancel
               </button>
