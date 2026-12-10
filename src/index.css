@@ -884,6 +884,44 @@ dialog::backdrop {
   }
 }
 
+/* Public Customer-Facing Mobile & Tablet Responsiveness */
+.public-split-showcase {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 40px;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .public-split-showcase {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+  .container {
+    padding: 0 14px !important;
+    max-width: 100vw !important;
+  }
+  .container h1 {
+    font-size: 1.75rem !important;
+    line-height: 1.2 !important;
+  }
+  .container h2 {
+    font-size: 1.45rem !important;
+    line-height: 1.25 !important;
+  }
+  .container [style*="grid-template-columns: 1fr 1fr"],
+  .container [style*="grid-template-columns: repeat(3"],
+  .container [style*="grid-template-columns: repeat(4"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 @media (max-width: 520px) {
   .crm-grid-4 {
     grid-template-columns: 1fr;

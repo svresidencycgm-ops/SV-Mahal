@@ -9,6 +9,7 @@ import { invoiceService } from '../services/invoiceService';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { CameraCaptureModal } from '../components/CameraCaptureModal';
 import { AcknowledgeReceiptModal } from '../components/AcknowledgeReceiptModal';
+import { ExtraBedStepper, PhysicalToggleSwitch } from '../components/InteractiveControls';
 
 interface OnsiteBookingCrmProps {
   initialServiceType?: 'room' | 'mahal';
@@ -659,13 +660,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                     <label style={{ display: 'block', fontSize: '0.75rem', color: '#64748B', fontWeight: 700, marginBottom: '6px' }}>
                       EXTRA BEDS
                     </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={extraBeds}
-                      onChange={(e) => setExtraBeds(Math.max(0, Number(e.target.value)))}
-                      style={{ width: '100%', padding: '10px', border: '1px solid #CBD5E1', borderRadius: '6px', outline: 'none' }}
-                    />
+                    <ExtraBedStepper value={extraBeds} onChange={setExtraBeds} />
                   </div>
                 )}
               </div>
@@ -843,22 +838,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
                   <h4 style={{ margin: 0, fontSize: '0.9rem', color: '#0F2942', fontWeight: 800 }}>
                     Aadhaar Card Uploads {!idReceivedPhysical ? '(At least one required)' : '(Physical Hard Copy)'}
                   </h4>
-                  <button
-                    type="button"
-                    onClick={() => setIdReceivedPhysical(prev => !prev)}
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: '20px',
-                      border: `1.5px solid ${idReceivedPhysical ? '#16A34A' : '#CBD5E1'}`,
-                      backgroundColor: idReceivedPhysical ? '#DCFCE7' : '#FFFFFF',
-                      color: idReceivedPhysical ? '#15803D' : '#475569',
-                      fontWeight: 700,
-                      fontSize: '0.76rem',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {idReceivedPhysical ? '✓ Received Physical Hard Copy' : '📄 Toggle: Received Physical'}
-                  </button>
+                  <PhysicalToggleSwitch checked={idReceivedPhysical} onChange={setIdReceivedPhysical} label="Received Physical" />
                 </div>
 
                 {idReceivedPhysical ? (

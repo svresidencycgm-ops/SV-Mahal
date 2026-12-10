@@ -5,6 +5,7 @@ import { invoiceService } from '../services/invoiceService';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { addTimestampWatermark } from '../utils/watermark';
 import { CameraCaptureModal } from '../components/CameraCaptureModal';
+import { PhysicalToggleSwitch } from '../components/InteractiveControls';
 
 interface MahalOnsiteBookingCrmProps {
   onClose?: () => void;
@@ -522,12 +523,9 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
                 <div className="crm-grid-2" style={{ gap: '16px' }}>
                   {/* Bride Aadhaar */}
                   <div style={{ backgroundColor: '#FFFFFF', padding: '14px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                       <strong style={{ fontSize: '0.85rem', color: '#0F172A' }}>👰 Bride&apos;s Aadhaar *</strong>
-                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', fontWeight: 700, color: brideIdReceivedPhysical ? '#16A34A' : '#475569', cursor: 'pointer' }}>
-                        <input type="checkbox" checked={brideIdReceivedPhysical} onChange={e => setBrideIdReceivedPhysical(e.target.checked)} />
-                        Received Physical
-                      </label>
+                      <PhysicalToggleSwitch checked={brideIdReceivedPhysical} onChange={setBrideIdReceivedPhysical} label="Received Physical" />
                     </div>
                     <input
                       type="text"
@@ -562,12 +560,9 @@ export const MahalOnsiteBookingCrm: React.FC<MahalOnsiteBookingCrmProps> = ({ on
 
                   {/* Groom Aadhaar */}
                   <div style={{ backgroundColor: '#FFFFFF', padding: '14px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                       <strong style={{ fontSize: '0.85rem', color: '#0F172A' }}>🤵 Groom&apos;s Aadhaar *</strong>
-                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', fontWeight: 700, color: groomIdReceivedPhysical ? '#16A34A' : '#475569', cursor: 'pointer' }}>
-                        <input type="checkbox" checked={groomIdReceivedPhysical} onChange={e => setGroomIdReceivedPhysical(e.target.checked)} />
-                        Received Physical
-                      </label>
+                      <PhysicalToggleSwitch checked={groomIdReceivedPhysical} onChange={setGroomIdReceivedPhysical} label="Received Physical" />
                     </div>
                     <input
                       type="text"

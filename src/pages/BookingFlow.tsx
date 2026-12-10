@@ -14,6 +14,7 @@ import { CustomerLoginModal } from '../components/CustomerLoginModal';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { PropertyGalleryModal } from '../components/PropertyGalleryModal';
 import { CameraCaptureModal } from '../components/CameraCaptureModal';
+import { ExtraBedStepper, PhysicalToggleSwitch } from '../components/InteractiveControls';
 import { saveBookingDraft, getBookingDraftById, removeBookingDraft } from '../services/draftBooking';
 
 export const BookingFlow: React.FC = () => {
@@ -729,7 +730,7 @@ export const BookingFlow: React.FC = () => {
                     </div>
                     <div className="modern-input-group">
                       <label className="modern-label">EXTRA BEDS</label>
-                      <input type="number" min="0" value={extraBeds} onChange={(e) => setExtraBeds(Math.max(0, Number(e.target.value)))} className="modern-input" />
+                      <ExtraBedStepper value={extraBeds} onChange={setExtraBeds} />
                     </div>
                   </div>
                   {(currentUserRole === 'admin' || currentUserRole === 'manager') && extraBeds > 0 && (
@@ -917,22 +918,7 @@ export const BookingFlow: React.FC = () => {
                   <label className="modern-label" style={{ margin: 0 }}>
                     IDENTITY DOCUMENT PIC {!idReceivedPhysical ? '(MANDATORY) *' : '(PHYSICAL HARD COPY)'}
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => setIdReceivedPhysical(prev => !prev)}
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: '20px',
-                      border: `1.5px solid ${idReceivedPhysical ? '#16A34A' : '#CBD5E1'}`,
-                      backgroundColor: idReceivedPhysical ? '#DCFCE7' : '#FFFFFF',
-                      color: idReceivedPhysical ? '#15803D' : '#475569',
-                      fontWeight: 700,
-                      fontSize: '0.78rem',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {idReceivedPhysical ? '✓ Received Physical Hard Copy' : '📄 Toggle: Received Physical'}
-                  </button>
+                  <PhysicalToggleSwitch checked={idReceivedPhysical} onChange={setIdReceivedPhysical} label="Received Physical" />
                 </div>
 
                 {idReceivedPhysical ? (

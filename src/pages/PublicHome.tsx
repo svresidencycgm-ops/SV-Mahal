@@ -1065,7 +1065,7 @@ export const PublicHome: React.FC = () => {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '0.8fr 1.2fr', gap: '40px', alignItems: 'center' }}>
+          <div className="public-split-showcase">
             
             {/* Left Selector vertical cards */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

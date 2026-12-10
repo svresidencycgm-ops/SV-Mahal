@@ -207,12 +207,51 @@ export const RoomsCrm: React.FC = () => {
                   }}
                 >
                   <option value="Available">🟢 Available</option>
-                  <option value="Cleaning">🧹 Cleaning</option>
+                  <option value="Cleaning">🧹 Under Cleaning</option>
                   <option value="Occupied">🔴 Occupied</option>
                   <option value="Reserved">🟡 Reserved</option>
                   <option value="Maintenance">🛠️ Maintenance</option>
                   <option value="Blocked">⛔ Blocked</option>
                 </select>
+              </div>
+
+              {/* Interactive Emoji Status Strip */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {[
+                  { status: 'Available' as const, emoji: '🟢', label: 'Ready', bg: '#DCFCE7', color: '#15803D', border: '#86EFAC' },
+                  { status: 'Cleaning' as const, emoji: '🧹', label: 'Under Cleaning', bg: '#FEF3C7', color: '#92400E', border: '#FCD34D' },
+                  { status: 'Occupied' as const, emoji: '🔴', label: 'Occupied', bg: '#FEE2E2', color: '#B91C1C', border: '#FCA5A5' },
+                  { status: 'Maintenance' as const, emoji: '🛠️', label: 'Maint.', bg: '#F1F5F9', color: '#475569', border: '#CBD5E1' }
+                ].map(item => {
+                  const active = room.status === item.status;
+                  return (
+                    <button
+                      key={item.status}
+                      type="button"
+                      onClick={() => handleStatusChange(room, item.status)}
+                      style={{
+                        flex: 1,
+                        minWidth: '64px',
+                        padding: '5px 6px',
+                        borderRadius: '8px',
+                        border: active ? `1.5px solid ${item.border}` : '1px solid #E2E8F0',
+                        backgroundColor: active ? item.bg : '#F8FAFC',
+                        color: active ? item.color : '#64748B',
+                        fontSize: '0.68rem',
+                        fontWeight: active ? 800 : 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '3px',
+                        transition: 'all 0.15s ease'
+                      }}
+                    >
+                      <span>{item.emoji}</span>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {room.status === 'Cleaning' && (
@@ -222,7 +261,7 @@ export const RoomsCrm: React.FC = () => {
                   style={{
                     width: '100%',
                     padding: '8px 10px',
-                    borderRadius: '6px',
+                    borderRadius: '8px',
                     border: '1px solid #FDE68A',
                     backgroundColor: '#FEF3C7',
                     color: '#92400E',
@@ -235,7 +274,7 @@ export const RoomsCrm: React.FC = () => {
                     gap: '6px'
                   }}
                 >
-                  🧹 Cleaning in Progress — Click to Mark Ready 🟢
+                  🧹 Under Cleaning — Tap to Mark Ready 🟢
                 </button>
               )}
 

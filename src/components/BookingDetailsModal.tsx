@@ -15,6 +15,7 @@ import { addTimestampWatermark } from '../utils/watermark';
 import { uploadToCloudinary } from '../services/cloudinary';
 import { broadcastOperationalEvent } from '../utils/operationalEvents';
 import { AcknowledgeReceiptModal } from './AcknowledgeReceiptModal';
+import { ExtraBedStepper } from './InteractiveControls';
 
 interface BookingDetailsModalProps {
   isOpen: boolean;
@@ -2787,7 +2788,7 @@ Front Desk: 95008 21550 | 90437 80215`;
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>EXTRA BEDS</label>
-                <input type="number" min={0} value={ciExtraBeds} onChange={e => setCiExtraBeds(Math.max(0, Number(e.target.value)))} style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '0.85rem' }} />
+                <ExtraBedStepper value={ciExtraBeds} onChange={setCiExtraBeds} />
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>PRICE PER BED (₹)</label>

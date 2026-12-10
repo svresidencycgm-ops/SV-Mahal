@@ -51,7 +51,7 @@ export const LiveDoorMatrix: React.FC = () => {
       guestName = (room as any).currentGuest || 'Registered Guest';
       checkoutTime = 'Today, 11:00 AM';
     } else if (isCleaning) {
-      checkoutTime = 'Housekeeping Cleaning';
+      checkoutTime = '🧹 Under Cleaning';
     } else if (isBlocked) {
       checkoutTime = 'In Service';
     }
@@ -528,7 +528,7 @@ export const LiveDoorMatrix: React.FC = () => {
                         borderRadius: '6px',
                         border: '1px solid #FDE68A'
                       }}>
-                        🧹 CLEANING
+                        🧹 UNDER CLEANING
                       </span>
                     )}
 
