@@ -7,6 +7,7 @@ import { apiService } from '../services/api';
 import { playBellSound } from '../utils/soundEffects';
 import { broadcastOperationalEvent } from '../utils/operationalEvents';
 import { syncDomLanguage } from '../utils/tamilTranslator';
+import { LoginSuccessPopup, type LoginSuccessInfo } from '../components/LoginSuccessPopup';
 import type {
   Booking,
   Room,
@@ -229,6 +230,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   // Localization states
   const [currentLanguage, setCurrentLanguage] = useState<'en' | 'ta'>('en');
+  const [loginSuccessPopup, setLoginSuccessPopup] = useState<LoginSuccessInfo | null>(null);
 
   useEffect(() => {
     syncDomLanguage(currentLanguage);
@@ -410,6 +412,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setCurrentUserRole(targetRole);
     setView(targetRole === 'public' ? 'public/home' : 'crm/overview');
     addLog(`Authenticated as ${authRole} (active profile: ${targetRole})`, 'Auth', authRole);
+    setLoginSuccessPopup({
+      title: targetRole === 'admin' ? 'Executive Admin Authenticated' : 'Duty Manager Authenticated',
+      subtitle: targetRole === 'admin'
+        ? 'Master access granted to Administration, Reservations & Finance Centers.'
+        : 'Welcome to the SV Residency & Mahal Front Desk Management Portal.',
+      roleLabel: targetRole === 'admin' ? 'Superadmin Access' : 'Duty Manager Access'
+    });
   };
 
   const setUserRole = (role: UserRole) => {
@@ -1087,7 +1096,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     localStorage.setItem('customer_user', JSON.stringify(user));
     checkAndCreateCustomer(name, phone, email, '');
     playBellSound();
-    addToast('Verified & Logged In', `Welcome back, ${name}!`, 'success');
+    setLoginSuccessPopup({
+      title: `Welcome, ${name}!`,
+      subtitle: 'Your mobile number is verified and you are logged into SV Residency & Mahal.',
+      roleLabel: 'Verified Guest Portal'
+    });
     addLog(`Customer logged in: ${phone}`, 'Auth', phone);
   };
 
@@ -1179,6 +1192,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }}
     >
       {children}
+      <LoginSuccessPopup info={loginSuccessPopup} onClose={() => setLoginSuccessPopup(null)} />
     </AppContext.Provider>
   );
 };
