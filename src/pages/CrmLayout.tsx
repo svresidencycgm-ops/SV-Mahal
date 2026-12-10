@@ -1406,7 +1406,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: isMobile ? '10px' : '24px'
+            padding: isMobile ? '6px' : '24px'
           }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsOfflineModalOpen(false);
@@ -1415,10 +1415,10 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           <div
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: isMobile ? '16px' : '20px',
+              borderRadius: isMobile ? '14px' : '20px',
               width: '100%',
               maxWidth: '1120px',
-              maxHeight: '92vh',
+              maxHeight: '94dvh',
               overflowY: 'auto',
               boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.45)',
               position: 'relative',

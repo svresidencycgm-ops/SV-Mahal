@@ -296,7 +296,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
     <div style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif", backgroundColor: '#F8FAFC', minHeight: '100%' }}>
       
       {/* EXECUTIVE HERO MODAL HEADER */}
-      <div style={{
+      <div className="onsite-hero-header" style={{
         background: 'linear-gradient(135deg, #0A2540 0%, #1E3A8A 100%)',
         color: '#FFFFFF',
         padding: onClose ? '22px 26px' : '24px 26px',
@@ -351,7 +351,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
         )}
       </div>
 
-      <div style={{ padding: '22px 24px', maxWidth: '1150px', margin: '0 auto' }}>
+      <div className="onsite-body-pad" style={{ padding: '22px 24px', maxWidth: '1150px', margin: '0 auto' }}>
 
       {/* STEP TRACKER WIDGET */}
       <div style={{
@@ -414,11 +414,11 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
         })}
       </div>
 
-      {/* 2-COLUMN LAYOUT FOR DESKTOP */}
-      <div className="responsive-wizard" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.45fr) minmax(290px, 0.85fr)', gap: '20px', alignItems: 'start' }}>
+      {/* 2-COLUMN LAYOUT FOR DESKTOP, 1-COLUMN STACKED FOR MOBILE/TABLET */}
+      <div className="responsive-wizard" style={{ gap: '20px', alignItems: 'start' }}>
         
         {/* Left Form View */}
-        <div style={{ minWidth: 0, backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', padding: '24px', borderRadius: '16px', boxShadow: '0 6px 20px rgba(15, 23, 42, 0.04)' }}>
+        <div className="onsite-form-card" style={{ minWidth: 0, backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', padding: '24px', borderRadius: '16px', boxShadow: '0 6px 20px rgba(15, 23, 42, 0.04)' }}>
           
           {/* STEP 1: ROOM SELECTION */}
           {currentStep === 1 && (
@@ -1158,7 +1158,7 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
           )}
 
           {/* NAV BUTTONS */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', marginTop: '24px', paddingTop: '16px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', marginTop: '24px', paddingTop: '16px' }}>
             <button
               type="button"
               disabled={currentStep === 1}
@@ -1203,9 +1203,9 @@ export const OnsiteBookingCrm: React.FC<OnsiteBookingCrmProps> = ({ initialServi
         </div>
 
         {/* Right Live Invoice Summary Panel */}
-        <div style={{ position: 'sticky', top: '24px' }}>
+        <div className="onsite-summary-sticky" style={{ position: 'sticky', top: '24px', minWidth: 0 }}>
           
-          <div style={{ backgroundColor: '#0F172A', color: '#FFFFFF', padding: '22px', borderRadius: '16px', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.15)', border: '1px solid #1E293B' }}>
+          <div style={{ backgroundColor: '#0F172A', color: '#FFFFFF', padding: '20px', borderRadius: '16px', boxShadow: '0 8px 24px rgba(15, 23, 42, 0.15)', border: '1px solid #1E293B' }}>
             <h3 style={{ margin: '0 0 16px 0', fontSize: '1.05rem', fontWeight: 850, borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <FileText size={18} color="#2563EB" /> Booking Summary
             </h3>
