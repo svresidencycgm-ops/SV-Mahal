@@ -5,7 +5,7 @@ import { generateInvoicePdf } from '../utils/pdfGenerator';
 import { printInvoice } from '../utils/invoicePrinter';
 import { invoiceService } from '../services/invoiceService';
 import { 
-  X, Calendar, User, DollarSign, CreditCard, Trash2, Printer, 
+  X, Calendar, User, IndianRupee, CreditCard, Trash2, Printer, 
   Download, Ban, Phone, Mail, MapPin, Edit, Save, Camera,
   Send, Share2, UploadCloud, PenTool, CheckCircle 
 } from 'lucide-react';
@@ -1439,7 +1439,7 @@ Front Desk: 95008 21550 | 90437 80215`;
               {/* Financial Summary */}
               <div>
                 <h3 style={{ borderBottom: '1px solid #E2E8F0', paddingBottom: '6px', fontSize: '0.95rem', color: '#0F172A', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                  <DollarSign size={16} color="#C9A227" /> Financial Summary & Invoice
+                  <IndianRupee size={16} color="#C9A227" /> Financial Summary & Invoice
                 </h3>
                 <div style={{ backgroundColor: '#F8FAFC', borderRadius: '8px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.9rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>

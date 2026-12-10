@@ -1124,7 +1124,7 @@ export const BookingFlow: React.FC = () => {
                     )}
                     {paymentMethod === 'Cash' && (
                       <p style={{ fontSize: '0.9rem', color: '#0369A1', margin: 0 }}>
-                        💵 Settle advance via physical cash. Staff will record transaction and provide physical receipt confirmation.
+                        ₹ Settle advance via physical cash. Staff will record transaction and provide physical receipt confirmation.
                       </p>
                     )}
                     {paymentMethod === 'Card' && (

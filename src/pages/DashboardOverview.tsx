@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { 
   LogIn, LogOut, Clock, Star, CheckCircle, XCircle, 
-  Bed, Building, User, DollarSign, RefreshCw,
+  Bed, Building, User, IndianRupee, RefreshCw,
   ChevronRight, Search, DoorOpen, ArrowUpRight, ShieldCheck
 } from 'lucide-react';
 import type { Booking, Room } from '../types';
@@ -578,7 +578,7 @@ export const DashboardOverview: React.FC = () => {
                 </div>
               </div>
               <div style={{ width: '42px', height: '42px', borderRadius: '12px', backgroundColor: '#EFF6FF', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <DollarSign size={22} />
+                <IndianRupee size={22} />
               </div>
             </div>
 

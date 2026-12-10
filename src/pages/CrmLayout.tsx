@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { 
   Menu, Search, LogOut, LayoutDashboard, 
-  Inbox, Users, Bed, Building, DollarSign, Settings, 
+  Inbox, Users, Bed, Building, IndianRupee, Settings, 
   History, BarChart3, Check, ShieldCheck, Globe,
   Bell, User, Camera, ChevronDown, ChevronRight, Plus, X,
   DoorOpen
@@ -196,7 +196,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           title: '💰 Revenue & Finance',
           badge: 'Admin',
           items: [
-            { view: 'crm/finance', label: '💵 Cash Flow & Ledger', icon: DollarSign },
+            { view: 'crm/finance', label: '₹ Cash Flow & Ledger', icon: IndianRupee },
             { view: 'crm/bill-inventory', label: '🧾 Tax Invoices & Bills', icon: Inbox }
           ]
         },
@@ -304,7 +304,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
     if (view === 'crm/overview') return { category: 'Executive Suite', title: '📊 Dashboard Overview' };
     if (view === 'crm/door-matrix') return { category: 'Residency Operations', title: '🚪 Live Door Matrix' };
     if (view === 'crm/reports') return { category: 'Executive Suite', title: '📈 Analytics & Financial Reports' };
-    if (view === 'crm/finance') return { category: 'Revenue & Accounts', title: '💵 Cash Flow & Ledger' };
+    if (view === 'crm/finance') return { category: 'Revenue & Accounts', title: '₹ Cash Flow & Ledger' };
     if (view === 'crm/bill-inventory') return { category: 'Revenue & Accounts', title: '🧾 Tax Invoices & Bill Inventory' };
     if (view.includes('service=room')) return { category: 'Residency Operations', title: '🛎️ Hotel Rooms & Stays Desk' };
     if (view.includes('service=mahal')) return { category: 'SV Mahal Banquets', title: '🏛️ Grand Mandapam Bookings' };

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { BarChart3, Download, Clipboard, DollarSign, Bed } from 'lucide-react';
+import { BarChart3, Download, Clipboard, IndianRupee, Bed } from 'lucide-react';
 
 export const ReportsCrm: React.FC = () => {
   const { bookings, payments, expenses, rooms, currentUserRole, addExpense } = useApp();
@@ -151,7 +151,7 @@ export const ReportsCrm: React.FC = () => {
         <div style={{ backgroundColor: '#FFFFFF', padding: '24px', borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: 'var(--shadow-sm)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
             <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: '#DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <DollarSign size={18} color="#16A34A" />
+              <IndianRupee size={18} color="#16A34A" />
             </div>
             <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 700 }}>FINANCIAL HEALTH</span>
           </div>
