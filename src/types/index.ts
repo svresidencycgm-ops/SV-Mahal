@@ -213,6 +213,7 @@ export type StockCategory = 'Room Amenities' | 'Cleaning Supplies' | 'Linen & Ro
 export interface StockItem {
   id: string;
   name: string;
+  emoji?: string;
   category: StockCategory;
   quantity: number;
   minStock: number;

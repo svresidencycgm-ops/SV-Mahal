@@ -25,6 +25,36 @@ const CATEGORIES: StockCategory[] = [
 
 const UNIT_OPTIONS = ['pcs', 'bottles', 'liters', 'cans', 'sets', 'rolls', 'packs', 'Other'];
 
+const EMOJI_CHOICES = [
+  '🧼', '🧴', '🪮', '🪥', '🫧', '🧹',
+  '🌸', '🚽', '🪟', '🗑️', '🛁', '🧻',
+  '🛌', '🛏️', '🧣', '🧺', '🧽', '📦'
+];
+
+const inferStockEmoji = (name: string, category: StockCategory): string => {
+  const n = name.toLowerCase();
+  if (n.includes('soap')) return '🧼';
+  if (n.includes('shampoo') || n.includes('conditioner') || n.includes('lotion')) return '🧴';
+  if (n.includes('comb')) return '🪮';
+  if (n.includes('dental') || n.includes('brush') || n.includes('paste')) return '🪥';
+  if (n.includes('hand wash') || n.includes('handwash')) return '🫧';
+  if (n.includes('floor') || n.includes('mop') || n.includes('broom')) return '🧹';
+  if (n.includes('spray') || n.includes('freshener')) return '🌸';
+  if (n.includes('toilet') || n.includes('bathroom')) return '🚽';
+  if (n.includes('glass') || n.includes('mirror')) return '🪟';
+  if (n.includes('bag') || n.includes('bin') || n.includes('dustbin')) return '🗑️';
+  if (n.includes('bath towel')) return '🛁';
+  if (n.includes('towel') || n.includes('tissue')) return '🧻';
+  if (n.includes('pillow cover')) return '🧺';
+  if (n.includes('pillow')) return '🛌';
+  if (n.includes('bedsheet') || n.includes('sheet')) return '🛏️';
+  if (n.includes('blanket') || n.includes('comforter')) return '🧣';
+  if (n.includes('sponge') || n.includes('scrub')) return '🧽';
+  if (category === 'Room Amenities') return '🧴';
+  if (category === 'Cleaning Supplies') return '🧹';
+  return '🛏️';
+};
+
 const CATEGORY_META: Record<
   StockCategory,
   { emoji: string; accent: string; bg: string; border: string; subtitle: string }
@@ -69,6 +99,8 @@ export const StockManagementCrm: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<StockItem | null>(null);
   const [name, setName] = useState('');
+  const [emoji, setEmoji] = useState('🧴');
+  const [emojiManual, setEmojiManual] = useState(false);
   const [category, setCategory] = useState<StockCategory>('Room Amenities');
   const [quantity, setQuantity] = useState<number>(0);
   const [minStock, setMinStock] = useState<number>(10);
@@ -119,12 +151,14 @@ export const StockManagementCrm: React.FC = () => {
   }, [stockItems, activeFilter, searchTerm]);
 
   const openAddModal = (presetCategory?: StockCategory) => {
+    const initialCat =
+      presetCategory ||
+      (activeFilter !== 'ALL' && activeFilter !== 'LOW_STOCK' ? activeFilter : 'Room Amenities');
     setEditingItem(null);
     setName('');
-    setCategory(
-      presetCategory ||
-        (activeFilter !== 'ALL' && activeFilter !== 'LOW_STOCK' ? activeFilter : 'Room Amenities')
-    );
+    setCategory(initialCat);
+    setEmoji(inferStockEmoji('', initialCat));
+    setEmojiManual(false);
     setQuantity(10);
     setMinStock(5);
     setUnitSelect('pcs');
@@ -137,6 +171,8 @@ export const StockManagementCrm: React.FC = () => {
     setEditingItem(item);
     setName(item.name);
     setCategory(item.category);
+    setEmoji(item.emoji || inferStockEmoji(item.name, item.category));
+    setEmojiManual(Boolean(item.emoji));
     setQuantity(item.quantity);
     setMinStock(item.minStock);
     if (UNIT_OPTIONS.includes(item.unit) && item.unit !== 'Other') {
@@ -160,6 +196,7 @@ export const StockManagementCrm: React.FC = () => {
       updateStockItem({
         ...editingItem,
         name: trimmedName,
+        emoji,
         category,
         quantity: Math.max(0, Number(quantity) || 0),
         minStock: Math.max(0, Number(minStock) || 0),
@@ -169,6 +206,7 @@ export const StockManagementCrm: React.FC = () => {
     } else {
       addStockItem({
         name: trimmedName,
+        emoji,
         category,
         quantity: Math.max(0, Number(quantity) || 0),
         minStock: Math.max(0, Number(minStock) || 0),
@@ -682,16 +720,34 @@ export const StockManagementCrm: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Item Title & Notes */}
-                <div>
-                  <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#0F172A' }}>
-                    {item.name}
-                  </h3>
-                  {item.notes && (
-                    <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#64748B', lineHeight: 1.4 }}>
-                      {item.notes}
-                    </p>
-                  )}
+                {/* Item Title & Notes with Product Emoji */}
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                  <div
+                    style={{
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '12px',
+                      backgroundColor: meta.bg,
+                      border: `1px solid ${meta.border}`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '1.5rem',
+                      flexShrink: 0
+                    }}
+                  >
+                    {item.emoji || inferStockEmoji(item.name, item.category)}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#0F172A' }}>
+                      {item.name}
+                    </h3>
+                    {item.notes && (
+                      <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#64748B', lineHeight: 1.4 }}>
+                        {item.notes}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 {/* Quantity Display & Progress */}
@@ -909,7 +965,83 @@ export const StockManagementCrm: React.FC = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {/* Live Interactive Preview Card */}
+                {(() => {
+                  const previewMeta = CATEGORY_META[category];
+                  const previewStatus =
+                    quantity <= 0
+                      ? { label: 'Out of Stock', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' }
+                      : quantity <= minStock
+                        ? { label: 'Low Stock', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' }
+                        : { label: 'In Stock', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' };
+                  const previewUnit = unitSelect === 'Other' ? customUnit.trim() || 'units' : unitSelect;
+
+                  return (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        padding: '12px 14px',
+                        borderRadius: '14px',
+                        backgroundColor: '#F8FAFC',
+                        border: '1px solid #E2E8F0'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                        <div
+                          style={{
+                            width: '44px',
+                            height: '44px',
+                            borderRadius: '12px',
+                            backgroundColor: previewMeta.bg,
+                            border: `1px solid ${previewMeta.border}`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '1.45rem',
+                            flexShrink: 0
+                          }}
+                        >
+                          {emoji}
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {name.trim() || 'New Stock Product'}
+                          </div>
+                          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: previewMeta.accent }}>
+                            {previewMeta.emoji} {category}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                        <div style={{ fontSize: '1.05rem', fontWeight: 900, color: previewStatus.color }}>
+                          {quantity} <span style={{ fontSize: '0.74rem', fontWeight: 600, color: '#475569' }}>{previewUnit}</span>
+                        </div>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            marginTop: '2px',
+                            padding: '2px 8px',
+                            borderRadius: '9999px',
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            color: previewStatus.color,
+                            backgroundColor: previewStatus.bg,
+                            border: `1px solid ${previewStatus.border}`
+                          }}
+                        >
+                          {previewStatus.label}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Product Name */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                     Product Name *
@@ -918,7 +1050,13 @@ export const StockManagementCrm: React.FC = () => {
                     type="text"
                     required
                     value={name}
-                    onChange={e => setName(e.target.value)}
+                    onChange={e => {
+                      const val = e.target.value;
+                      setName(val);
+                      if (!emojiManual) {
+                        setEmoji(inferStockEmoji(val, category));
+                      }
+                    }}
                     placeholder="e.g. Bath Soap, Floor Cleaner, Bath Towel"
                     style={{
                       width: '100%',
@@ -932,100 +1070,209 @@ export const StockManagementCrm: React.FC = () => {
                   />
                 </div>
 
+                {/* Interactive Emoji Picker */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                    Product Emoji
+                  </label>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {EMOJI_CHOICES.map(em => {
+                      const selected = emoji === em;
+                      return (
+                        <button
+                          key={em}
+                          type="button"
+                          onClick={() => {
+                            setEmoji(em);
+                            setEmojiManual(true);
+                          }}
+                          style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '10px',
+                            border: selected ? '2px solid #2563EB' : '1px solid #E2E8F0',
+                            backgroundColor: selected ? '#EFF6FF' : '#F8FAFC',
+                            fontSize: '1.15rem',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            transform: selected ? 'scale(1.06)' : 'scale(1)',
+                            transition: 'all 0.15s ease'
+                          }}
+                        >
+                          {em}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Interactive Category Selector Cards */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                     Stock Category *
                   </label>
-                  <select
-                    value={category}
-                    onChange={e => setCategory(e.target.value as StockCategory)}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '10px',
-                      border: '1px solid #CBD5E1',
-                      backgroundColor: '#F8FAFC',
-                      color: '#0F172A',
-                      fontSize: '0.88rem'
-                    }}
-                  >
-                    {CATEGORIES.map(cat => (
-                      <option key={cat} value={cat}>
-                        {CATEGORY_META[cat].emoji} {cat}
-                      </option>
-                    ))}
-                  </select>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                    {CATEGORIES.map(cat => {
+                      const catMeta = CATEGORY_META[cat];
+                      const active = category === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            setCategory(cat);
+                            if (!emojiManual) {
+                              setEmoji(inferStockEmoji(name, cat));
+                            }
+                          }}
+                          style={{
+                            padding: '10px 8px',
+                            borderRadius: '12px',
+                            border: active ? `2px solid ${catMeta.accent}` : '1px solid #E2E8F0',
+                            backgroundColor: active ? catMeta.bg : '#F8FAFC',
+                            textAlign: 'center',
+                            cursor: 'pointer',
+                            transition: 'all 0.15s ease'
+                          }}
+                        >
+                          <div style={{ fontSize: '1.2rem', marginBottom: '2px' }}>{catMeta.emoji}</div>
+                          <div style={{ fontSize: '0.71rem', fontWeight: active ? 800 : 600, color: active ? catMeta.accent : '#334155', lineHeight: 1.2 }}>
+                            {cat}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
+                {/* Interactive Quantity & Min Alert Steppers */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                       Current Quantity *
                     </label>
-                    <input
-                      type="number"
-                      min={0}
-                      required
-                      value={quantity}
-                      onChange={e => setQuantity(Math.max(0, Number(e.target.value)))}
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        borderRadius: '10px',
-                        border: '1px solid #CBD5E1',
-                        backgroundColor: '#F8FAFC',
-                        color: '#0F172A',
-                        fontSize: '0.88rem'
-                      }}
-                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity(q => Math.max(0, q - 5))}
+                        style={{ padding: '8px 7px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#F8FAFC', color: '#334155', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        -5
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity(q => Math.max(0, q - 1))}
+                        style={{ padding: '8px 7px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#F8FAFC', color: '#334155', display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                      >
+                        <Minus size={13} />
+                      </button>
+                      <input
+                        type="number"
+                        min={0}
+                        required
+                        value={quantity}
+                        onChange={e => setQuantity(Math.max(0, Number(e.target.value)))}
+                        style={{
+                          width: '100%',
+                          textAlign: 'center',
+                          padding: '8px 4px',
+                          borderRadius: '8px',
+                          border: '1px solid #CBD5E1',
+                          backgroundColor: '#FFFFFF',
+                          color: '#0F172A',
+                          fontSize: '0.88rem',
+                          fontWeight: 800
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setQuantity(q => q + 1)}
+                        style={{ padding: '8px 7px', borderRadius: '8px', border: '1px solid #A7F3D0', backgroundColor: '#ECFDF5', color: '#059669', display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                      >
+                        <Plus size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity(q => q + 5)}
+                        style={{ padding: '8px 7px', borderRadius: '8px', border: '1px solid #A7F3D0', backgroundColor: '#ECFDF5', color: '#059669', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        +5
+                      </button>
+                    </div>
                   </div>
 
                   <div>
                     <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                       Min Alert Level *
                     </label>
-                    <input
-                      type="number"
-                      min={0}
-                      required
-                      value={minStock}
-                      onChange={e => setMinStock(Math.max(0, Number(e.target.value)))}
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        borderRadius: '10px',
-                        border: '1px solid #CBD5E1',
-                        backgroundColor: '#F8FAFC',
-                        color: '#0F172A',
-                        fontSize: '0.88rem'
-                      }}
-                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setMinStock(m => Math.max(0, m - 1))}
+                        style={{ padding: '8px 9px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#F8FAFC', color: '#334155', display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                      >
+                        <Minus size={13} />
+                      </button>
+                      <input
+                        type="number"
+                        min={0}
+                        required
+                        value={minStock}
+                        onChange={e => setMinStock(Math.max(0, Number(e.target.value)))}
+                        style={{
+                          width: '100%',
+                          textAlign: 'center',
+                          padding: '8px 4px',
+                          borderRadius: '8px',
+                          border: '1px solid #CBD5E1',
+                          backgroundColor: '#FFFFFF',
+                          color: '#0F172A',
+                          fontSize: '0.88rem',
+                          fontWeight: 800
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setMinStock(m => m + 1)}
+                        style={{ padding: '8px 9px', borderRadius: '8px', border: '1px solid #BFDBFE', backgroundColor: '#EFF6FF', color: '#1D4ED8', display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}
+                      >
+                        <Plus size={13} />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
+                {/* Interactive Unit Pill Chips */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                     Unit *
                   </label>
-                  <select
-                    value={unitSelect}
-                    onChange={e => setUnitSelect(e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '10px',
-                      border: '1px solid #CBD5E1',
-                      backgroundColor: '#F8FAFC',
-                      color: '#0F172A',
-                      fontSize: '0.88rem'
-                    }}
-                  >
-                    {UNIT_OPTIONS.map(u => (
-                      <option key={u} value={u}>
-                        {u}
-                      </option>
-                    ))}
-                  </select>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {UNIT_OPTIONS.map(u => {
+                      const active = unitSelect === u;
+                      return (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setUnitSelect(u)}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: '9999px',
+                            border: active ? '1.5px solid #2563EB' : '1px solid #CBD5E1',
+                            backgroundColor: active ? '#EFF6FF' : '#F8FAFC',
+                            color: active ? '#1D4ED8' : '#475569',
+                            fontSize: '0.78rem',
+                            fontWeight: active ? 700 : 600,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {u}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {unitSelect === 'Other' && (
