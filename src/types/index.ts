@@ -127,6 +127,10 @@ export interface Booking {
   isEstimation?: boolean;
   estimationSentAt?: string;
   estimationNotes?: string;
+  quotationNo?: string;
+  quotationValidUntil?: string;
+  quotationItems?: AdditionalChargeItem[];
+  quotationSignatory?: string;
   stayExtendedNotes?: string;
   stayExtendedAt?: string;
   companyName?: string;
