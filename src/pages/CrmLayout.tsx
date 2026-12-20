@@ -6,7 +6,7 @@ import {
   Inbox, Users, Bed, Building, IndianRupee, Settings, 
   History, BarChart3, Check, ShieldCheck, Globe,
   Bell, User, Camera, ChevronDown, ChevronRight, Plus, X,
-  DoorOpen
+  DoorOpen, Package
 } from 'lucide-react';
 import { OnsiteBookingCrm } from './OnsiteBookingCrm';
 import { MahalOnsiteBookingCrm } from './MahalOnsiteBookingCrm';
@@ -230,7 +230,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           items: [
             { view: 'crm/online-requests', label: '✅ Online Approvals', icon: ShieldCheck },
             { view: 'crm/customers', label: '👥 Guest Profiles', icon: Users },
-            { view: 'crm/rooms', label: `🔑 Room Inventory (${invCount})`, icon: Bed }
+            { view: 'crm/rooms', label: `🔑 Room Inventory (${invCount})`, icon: Bed },
+            { view: 'crm/stock', label: '📦 Stock Management', icon: Package }
           ]
         },
         {
@@ -284,7 +285,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           items: [
             { view: 'crm/online-requests', label: '✅ Online Approvals', icon: ShieldCheck },
             { view: 'crm/customers', label: '👥 Guest Profiles', icon: Users },
-            { view: 'crm/rooms', label: `🔑 Room Status (${invCount})`, icon: Bed }
+            { view: 'crm/rooms', label: `🔑 Room Status (${invCount})`, icon: Bed },
+            { view: 'crm/stock', label: '📦 Stock Management', icon: Package }
           ]
         },
         {
@@ -312,6 +314,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
     if (view.includes('online-requests')) return { category: 'Master Directory', title: '✅ Online Approvals Queue' };
     if (view.includes('customers')) return { category: 'Master Directory', title: '👥 Guest Profiles & Directory' };
     if (view.includes('rooms')) return { category: 'Master Directory', title: `🔑 Room Inventory (${rooms.length} Keys)` };
+    if (view.includes('stock')) return { category: 'Master Directory', title: '📦 Stock & Amenities Management' };
     if (view.includes('mahal')) return { category: 'SV Mahal Banquets', title: '🎪 Hall Configuration & Tariffs' };
     if (view.includes('audit')) return { category: 'Security & System', title: '📜 Security Audit Logs' };
     if (view.includes('settings')) return { category: 'Security & System', title: '⚙️ System Configuration' };

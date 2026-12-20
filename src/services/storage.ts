@@ -1,5 +1,5 @@
-import { SEED_ROOMS, SEED_MAHAL } from '../data/seedData';
-import type { Room, MahalConfig, Booking, Customer, Payment, Expense, AuditLog, Notification } from '../types';
+import { SEED_ROOMS, SEED_MAHAL, SEED_STOCK_ITEMS } from '../data/seedData';
+import type { Room, MahalConfig, Booking, Customer, Payment, Expense, AuditLog, Notification, StockItem } from '../types';
 
 const KEYS = {
   ROOMS: 'sv_rooms',
@@ -9,7 +9,8 @@ const KEYS = {
   PAYMENTS: 'sv_payments',
   EXPENSES: 'sv_expenses',
   LOGS: 'sv_audit_logs',
-  NOTIFICATIONS: 'sv_notifications'
+  NOTIFICATIONS: 'sv_notifications',
+  STOCK_ITEMS: 'sv_stock_items'
 };
 
 const ROOMS_CATALOG_VERSION = 'v3_2026_11_29_exact18';
@@ -40,6 +41,9 @@ export const storageService = {
     }
     if (!localStorage.getItem(KEYS.NOTIFICATIONS)) {
       localStorage.setItem(KEYS.NOTIFICATIONS, JSON.stringify([]));
+    }
+    if (!localStorage.getItem(KEYS.STOCK_ITEMS)) {
+      localStorage.setItem(KEYS.STOCK_ITEMS, JSON.stringify(SEED_STOCK_ITEMS));
     }
   },
 
@@ -130,6 +134,17 @@ export const storageService = {
     storageService.setData(KEYS.NOTIFICATIONS, notifs);
   },
 
+  getStockItems(): StockItem[] {
+    const items = storageService.getData<StockItem[]>(KEYS.STOCK_ITEMS);
+    if (!Array.isArray(items) || items.length === 0) {
+      return SEED_STOCK_ITEMS;
+    }
+    return items;
+  },
+  saveStockItems(items: StockItem[]): void {
+    storageService.setData(KEYS.STOCK_ITEMS, items);
+  },
+
   exportData(): string {
     const data = {
       rooms: storageService.getRooms(),
@@ -139,7 +154,8 @@ export const storageService = {
       payments: storageService.getPayments(),
       expenses: storageService.getExpenses(),
       logs: storageService.getLogs(),
-      notifications: storageService.getNotifications()
+      notifications: storageService.getNotifications(),
+      stockItems: storageService.getStockItems()
     };
     return JSON.stringify(data, null, 2);
   },
@@ -164,6 +180,9 @@ export const storageService = {
         storageService.saveExpenses(data.expenses);
         storageService.saveLogs(data.logs || []);
         storageService.saveNotifications(data.notifications || []);
+        if (Array.isArray(data.stockItems)) {
+          storageService.saveStockItems(data.stockItems);
+        }
         return true;
       }
       return false;
@@ -182,6 +201,7 @@ export const storageService = {
     localStorage.removeItem(KEYS.EXPENSES);
     localStorage.removeItem(KEYS.LOGS);
     localStorage.removeItem(KEYS.NOTIFICATIONS);
+    localStorage.removeItem(KEYS.STOCK_ITEMS);
     storageService.initialize();
   }
 };

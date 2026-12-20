@@ -1,4 +1,4 @@
-import type { Room, MahalConfig, Booking, Customer, Payment, Expense, AuditLog, Notification } from '../types';
+import type { Room, MahalConfig, Booking, Customer, Payment, Expense, AuditLog, Notification, StockItem } from '../types';
 
 export const SEED_ROOMS: Room[] = [
   // 2nd Floor - 9 rooms (201-209)
@@ -126,3 +126,27 @@ export const SEED_EXPENSES: Expense[] = [];
 export const SEED_LOGS: AuditLog[] = [];
 
 export const SEED_NOTIFICATIONS: Notification[] = [];
+
+export const SEED_STOCK_ITEMS: StockItem[] = [
+  // Room Amenities
+  { id: 'stk-soap', name: 'Bath Soap', category: 'Room Amenities', quantity: 120, minStock: 30, unit: 'pcs', notes: 'Guest welcome bath soap bars', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-shampoo', name: 'Herbal Shampoo', category: 'Room Amenities', quantity: 95, minStock: 25, unit: 'bottles', notes: '30ml travel-size guest shampoo', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-comb', name: 'Pocket Comb', category: 'Room Amenities', quantity: 80, minStock: 20, unit: 'pcs', notes: 'Individually wrapped guest combs', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-dental', name: 'Dental Kit (Brush & Paste)', category: 'Room Amenities', quantity: 65, minStock: 20, unit: 'sets', notes: 'Sealed toothbrush & toothpaste kit', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-handwash', name: 'Liquid Hand Wash', category: 'Room Amenities', quantity: 24, minStock: 8, unit: 'bottles', notes: 'Sink dispenser bottles & refills', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+
+  // Cleaning Supplies
+  { id: 'stk-floor', name: 'Floor Cleaner', category: 'Cleaning Supplies', quantity: 18, minStock: 5, unit: 'liters', notes: 'Pine / floral disinfectant floor liquid', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-spray', name: 'Room Freshener Spray', category: 'Cleaning Supplies', quantity: 22, minStock: 6, unit: 'cans', notes: 'Lavender & jasmine room spray', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-toilet', name: 'Bathroom & Toilet Cleaner', category: 'Cleaning Supplies', quantity: 14, minStock: 5, unit: 'liters', notes: 'Heavy-duty bathroom cleaner', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-glass', name: 'Glass & Mirror Cleaner', category: 'Cleaning Supplies', quantity: 10, minStock: 4, unit: 'bottles', notes: 'Streak-free mirror spray', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-bags', name: 'Dustbin Garbage Bags', category: 'Cleaning Supplies', quantity: 40, minStock: 10, unit: 'rolls', notes: 'Biodegradable room bin liners', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+
+  // Linen & Room Products
+  { id: 'stk-bath-towel', name: 'Bath Towel', category: 'Linen & Room Products', quantity: 48, minStock: 15, unit: 'pcs', notes: 'White cotton bath towels', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-hand-towel', name: 'Hand Towel', category: 'Linen & Room Products', quantity: 42, minStock: 15, unit: 'pcs', notes: 'Soft cotton hand towels', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-pillow', name: 'Soft Pillow', category: 'Linen & Room Products', quantity: 36, minStock: 10, unit: 'pcs', notes: 'Microfiber sleeping pillows', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-bedsheet', name: 'Queen / King Bedsheet', category: 'Linen & Room Products', quantity: 32, minStock: 10, unit: 'sets', notes: 'Fitted sheet with matching covers', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-blanket', name: 'AC Blanket / Comforter', category: 'Linen & Room Products', quantity: 24, minStock: 8, unit: 'pcs', notes: 'AC room comforters', updatedAt: new Date().toISOString(), updatedBy: 'System' },
+  { id: 'stk-pillow-cover', name: 'Pillow Cover', category: 'Linen & Room Products', quantity: 60, minStock: 20, unit: 'pcs', notes: 'Fresh spare pillow covers', updatedAt: new Date().toISOString(), updatedBy: 'System' }
+];

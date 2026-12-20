@@ -207,3 +207,17 @@ export interface SearchResult {
   subtitle: string;
   hash: string;
 }
+
+export type StockCategory = 'Room Amenities' | 'Cleaning Supplies' | 'Linen & Room Products';
+
+export interface StockItem {
+  id: string;
+  name: string;
+  category: StockCategory;
+  quantity: number;
+  minStock: number;
+  unit: string;
+  notes?: string;
+  updatedAt: string;
+  updatedBy?: string;
+}

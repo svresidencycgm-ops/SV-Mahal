@@ -8,7 +8,7 @@ import { playBellSound } from '../utils/soundEffects';
 import { broadcastOperationalEvent } from '../utils/operationalEvents';
 import { syncDomLanguage } from '../utils/tamilTranslator';
 import { LoginSuccessPopup, type LoginSuccessInfo } from '../components/LoginSuccessPopup';
-import { SEED_ROOMS } from '../data/seedData';
+import { SEED_ROOMS, SEED_STOCK_ITEMS } from '../data/seedData';
 import type {
   Booking,
   Room,
@@ -18,6 +18,7 @@ import type {
   Expense,
   AuditLog,
   Notification,
+  StockItem,
   UserRole,
   SearchResult
 } from '../types';
@@ -38,6 +39,7 @@ interface AppContextType {
   expenses: Expense[];
   logs: AuditLog[];
   notifications: Notification[];
+  stockItems: StockItem[];
   currentView: string;
   currentUserRole: UserRole;
   authenticatedRole: UserRole;
@@ -70,6 +72,13 @@ interface AppContextType {
   // Expenses CRUD
   addExpense: (expense: Omit<Expense, 'id' | 'recordedBy'>) => void;
   deleteExpense: (expenseId: string) => void;
+
+  // Stock Management CRUD
+  addStockItem: (item: Omit<StockItem, 'id' | 'updatedAt' | 'updatedBy'>) => void;
+  updateStockItem: (item: StockItem) => void;
+  adjustStockQuantity: (id: string, delta: number) => void;
+  deleteStockItem: (id: string) => void;
+  restoreDefaultStock: () => void;
 
   // Customers CRUD
   addCustomer: (customer: Omit<Customer, 'id' | 'createdAt'>) => Customer;
@@ -221,6 +230,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [stockItems, setStockItems] = useState<StockItem[]>([]);
 
   // Navigation and Auth states
   const [currentView, setCurrentView] = useState<string>('public/home');
@@ -280,6 +290,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       setExpenses(storageService.getExpenses());
       setLogs(storageService.getLogs());
       setNotifications(storageService.getNotifications());
+      setStockItems(storageService.getStockItems());
       try {
         const raw = localStorage.getItem('sv_date_price_overrides');
         if (raw) setDatePriceOverrides(JSON.parse(raw));
@@ -356,6 +367,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setExpenses(storageService.getExpenses());
     setLogs(storageService.getLogs());
     setNotifications(storageService.getNotifications());
+    setStockItems(storageService.getStockItems());
 
     const userStr = localStorage.getItem('customer_user');
     if (userStr) {
@@ -891,6 +903,67 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     addToast('Expense Deleted', 'Expense record was removed.', 'warning');
   };
 
+  // Stock Management CRUD (Admin & Manager)
+  const addStockItem = (itemData: Omit<StockItem, 'id' | 'updatedAt' | 'updatedBy'>) => {
+    const actor = currentUserRole === 'admin' ? 'Admin' : 'Manager';
+    const newItem: StockItem = {
+      ...itemData,
+      id: `STK-${Date.now()}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`,
+      updatedAt: new Date().toISOString(),
+      updatedBy: actor
+    };
+    const updated = [newItem, ...stockItems];
+    setStockItems(updated);
+    storageService.saveStockItems(updated);
+    addLog(`Added stock item "${newItem.name}" (${newItem.quantity} ${newItem.unit})`, 'Stock', newItem.id);
+    addToast('Stock Item Added', `${newItem.name} (${newItem.quantity} ${newItem.unit}) added to ${newItem.category}.`, 'success');
+  };
+
+  const updateStockItem = (updatedItem: StockItem) => {
+    const actor = currentUserRole === 'admin' ? 'Admin' : 'Manager';
+    const nextItem: StockItem = {
+      ...updatedItem,
+      updatedAt: new Date().toISOString(),
+      updatedBy: actor
+    };
+    const updated = stockItems.map(item => (item.id === nextItem.id ? nextItem : item));
+    setStockItems(updated);
+    storageService.saveStockItems(updated);
+    addLog(`Updated stock "${nextItem.name}" to ${nextItem.quantity} ${nextItem.unit}`, 'Stock', nextItem.id);
+    addToast('Stock Updated', `${nextItem.name} updated (${nextItem.quantity} ${nextItem.unit}).`, 'success');
+  };
+
+  const adjustStockQuantity = (id: string, delta: number) => {
+    const target = stockItems.find(item => item.id === id);
+    if (!target) return;
+    const nextQty = Math.max(0, target.quantity + delta);
+    const actor = currentUserRole === 'admin' ? 'Admin' : 'Manager';
+    const updated = stockItems.map(item =>
+      item.id === id
+        ? { ...item, quantity: nextQty, updatedAt: new Date().toISOString(), updatedBy: actor }
+        : item
+    );
+    setStockItems(updated);
+    storageService.saveStockItems(updated);
+    addLog(`Adjusted "${target.name}" quantity: ${target.quantity} -> ${nextQty} ${target.unit}`, 'Stock', id);
+  };
+
+  const deleteStockItem = (id: string) => {
+    const target = stockItems.find(item => item.id === id);
+    const updated = stockItems.filter(item => item.id !== id);
+    setStockItems(updated);
+    storageService.saveStockItems(updated);
+    addLog(`Deleted stock item "${target?.name || id}"`, 'Stock', id);
+    addToast('Stock Item Removed', `${target?.name || 'Item'} removed from inventory.`, 'warning');
+  };
+
+  const restoreDefaultStock = () => {
+    setStockItems(SEED_STOCK_ITEMS);
+    storageService.saveStockItems(SEED_STOCK_ITEMS);
+    addLog('Restored default stock items catalog', 'Stock', 'SEED');
+    addToast('Stock Restored', `Restored ${SEED_STOCK_ITEMS.length} default stock items.`, 'success');
+  };
+
   // Customers CRUD
   const addCustomer = (customerData: Omit<Customer, 'id' | 'createdAt'>) => {
     const newCust: Customer = {
@@ -1176,6 +1249,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         expenses,
         logs,
         notifications,
+        stockItems,
         currentView,
         currentUserRole,
         authenticatedRole,
@@ -1198,6 +1272,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         deletePayment,
         addExpense,
         deleteExpense,
+        addStockItem,
+        updateStockItem,
+        adjustStockQuantity,
+        deleteStockItem,
+        restoreDefaultStock,
         addCustomer,
         updateCustomer,
         // Rooms Config

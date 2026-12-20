@@ -30,6 +30,7 @@ import { MahalOnsiteBookingCrm } from './pages/MahalOnsiteBookingCrm';
 import { OnlineRequestsCrm } from './pages/OnlineRequestsCrm';
 import { OtaChannelsCrm } from './pages/OtaChannelsCrm';
 import { LiveDoorMatrix } from './pages/LiveDoorMatrix';
+import { StockManagementCrm } from './pages/StockManagementCrm';
 import { PublicProfile } from './pages/PublicProfile';
 
 import { Menu, X, ShieldAlert, Phone, MessageCircle, MapPin } from 'lucide-react';
@@ -193,6 +194,8 @@ const AppContent: React.FC = () => {
         return <OtaChannelsCrm />;
       case 'crm/door-matrix':
         return <LiveDoorMatrix />;
+      case 'crm/stock':
+        return <StockManagementCrm />;
       case 'crm/overview':
       default:
         return <DashboardOverview />;
