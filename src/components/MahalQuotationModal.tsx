@@ -12,6 +12,7 @@ import {
   FileText
 } from 'lucide-react';
 import { jsPDF } from 'jspdf';
+import { useApp } from '../context/AppContext';
 import { numberToIndianWords } from './AcknowledgeReceiptModal';
 import type { AdditionalChargeItem, Booking } from '../types';
 
@@ -28,11 +29,16 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
   booking,
   onSaveQuotation
 }) => {
+  const { rooms } = useApp();
+  const residencyRooms = rooms.filter(r => r.floor !== 'Mahal');
+
   const [quotationNo, setQuotationNo] = useState('');
   const [quotationDate, setQuotationDate] = useState('');
   const [validUntil, setValidUntil] = useState('');
   const [packageName, setPackageName] = useState('Standard');
-  const [baseAmount, setBaseAmount] = useState<number>(150000);
+  const [baseAmount, setBaseAmount] = useState<number>(0);
+  const [selectedRoomIds, setSelectedRoomIds] = useState<string[]>([]);
+  const [roomsAmount, setRoomsAmount] = useState<number>(0);
   const [decorAmount, setDecorAmount] = useState<number>(0);
   const [cateringAmount, setCateringAmount] = useState<number>(0);
   const [extraItems, setExtraItems] = useState<AdditionalChargeItem[]>([]);
@@ -67,7 +73,10 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
     setQuotationDate(today.toISOString().split('T')[0]);
     setValidUntil(booking.quotationValidUntil || valid.toISOString().split('T')[0]);
     setPackageName(booking.packageName || 'Standard');
-    setBaseAmount(booking.financials?.baseAmount || booking.financials?.subtotal || 150000);
+    // Mahal Base Price is set strictly by Admin/Manager (starts at 0 for new online inquiries)
+    setBaseAmount(booking.estimationSentAt ? (booking.financials?.baseAmount || 0) : 0);
+    setSelectedRoomIds(booking.roomIds || []);
+    setRoomsAmount(booking.mahalCharges?.rooms || 0);
     setDecorAmount(booking.eventDetails?.decorator ? 25000 : 0);
     setCateringAmount(booking.eventDetails?.catering ? (booking.guestCount || 300) * 350 : 0);
     setExtraItems(booking.quotationItems ? [...booking.quotationItems] : []);
@@ -75,7 +84,7 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
     setIncludeGst((booking.financials?.tax ?? 1) > 0 || !booking.estimationSentAt);
     setNotes(
       booking.estimationNotes ||
-        'Includes AC Hall access, 2 AC Green Rooms, standard seating & generator backup.'
+        'Electricity (EB) meter charges, generator fuel, and all additional add-ons used during the event will be calculated and billed after the event.'
     );
     if (booking.quotationSignatory) {
       setSignatoryName(booking.quotationSignatory);
@@ -101,10 +110,29 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
 
   if (!isOpen || !booking) return null;
 
+  const selectedRoomNumbers = residencyRooms
+    .filter(r => selectedRoomIds.includes(r.id))
+    .map(r => r.number);
+
+  const toggleRoomSelection = (roomId: string) => {
+    setSelectedRoomIds(prev => {
+      const next = prev.includes(roomId) ? prev.filter(id => id !== roomId) : [...prev, roomId];
+      const suggestedCost = residencyRooms
+        .filter(r => next.includes(r.id))
+        .reduce((sum, r) => sum + Number(r.price || 0), 0);
+      setRoomsAmount(suggestedCost);
+      return next;
+    });
+  };
+
   const extraTotal = extraItems.reduce((sum, it) => sum + Number(it.amount || 0), 0);
   const subtotal = Math.max(
     0,
-    Number(baseAmount || 0) + Number(decorAmount || 0) + Number(cateringAmount || 0) + extraTotal
+    Number(baseAmount || 0) +
+      Number(roomsAmount || 0) +
+      Number(decorAmount || 0) +
+      Number(cateringAmount || 0) +
+      extraTotal
   );
   const taxable = Math.max(0, subtotal - Number(discount || 0));
   const tax = includeGst ? Math.round(taxable * 0.18) : 0;
@@ -212,6 +240,9 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
       `• Package: ${packageName}\n` +
       `--------------------------------\n` +
       `• Hall & Package Base: ₹${Number(baseAmount || 0).toLocaleString('en-IN')}\n` +
+      (Number(roomsAmount) > 0 || selectedRoomNumbers.length > 0
+        ? `• Residency Rooms${selectedRoomNumbers.length > 0 ? ` (Room No: ${selectedRoomNumbers.join(', ')})` : ''}: ₹${Number(roomsAmount || 0).toLocaleString('en-IN')}\n`
+        : '') +
       (Number(decorAmount) > 0 ? `• Stage Floral Decor: ₹${Number(decorAmount).toLocaleString('en-IN')}\n` : '') +
       (Number(cateringAmount) > 0 ? `• Catering & Dining: ₹${Number(cateringAmount).toLocaleString('en-IN')}\n` : '') +
       validLines.map(it => `• ${it.label}: ₹${Number(it.amount || 0).toLocaleString('en-IN')}\n`).join('') +
@@ -235,12 +266,20 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
       ...booking,
       isEstimation: true,
       packageName,
+      roomIds: selectedRoomIds,
       estimationSentAt: new Date().toISOString(),
       estimationNotes: notes,
       quotationNo,
       quotationValidUntil: validUntil,
       quotationItems: extraItems.filter(it => it.label.trim()),
       quotationSignatory: signatoryName,
+      mahalCharges: {
+        electricity: booking.mahalCharges?.electricity || 0,
+        rooms: Number(roomsAmount || 0),
+        generator: booking.mahalCharges?.generator || 0,
+        damages: booking.mahalCharges?.damages || 0,
+        other: booking.mahalCharges?.other || 0
+      },
       financials: {
         ...booking.financials,
         baseAmount: Number(baseAmount || 0),
@@ -319,6 +358,12 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
     const rows: Array<[string, number]> = [
       [`SV Mahal Hall & ${packageName} Package Base`, Number(baseAmount || 0)]
     ];
+    if (Number(roomsAmount) > 0 || selectedRoomNumbers.length > 0) {
+      rows.push([
+        `Residency Rooms${selectedRoomNumbers.length > 0 ? ` (Rooms: ${selectedRoomNumbers.join(', ')})` : ''}`,
+        Number(roomsAmount || 0)
+      ]);
+    }
     if (Number(decorAmount) > 0) rows.push(['Stage Theme Floral Decoration', Number(decorAmount)]);
     if (Number(cateringAmount) > 0) rows.push(['Catering & Dining Setup', Number(cateringAmount)]);
     extraItems.forEach(it => {
@@ -551,14 +596,15 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
-                  HALL & PACKAGE BASE (₹)
+                  HALL & PACKAGE BASE (₹) <span style={{ color: '#2563EB' }}>(Admin/Manager Only)</span>
                 </label>
                 <input
                   type="number"
                   min={0}
                   value={baseAmount}
                   onChange={e => setBaseAmount(Math.max(0, Number(e.target.value)))}
-                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontWeight: 700 }}
+                  placeholder="Enter Mahal price"
+                  style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1.5px solid #93C5FD', backgroundColor: '#FFFFFF', fontWeight: 800, color: '#0F172A' }}
                 />
               </div>
               <div>
@@ -598,6 +644,59 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
                   value={discount}
                   onChange={e => setDiscount(Math.max(0, Number(e.target.value)))}
                   style={{ width: '100%', padding: '8px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontWeight: 700 }}
+                />
+              </div>
+            </div>
+
+            {/* Residency Rooms Selector + Customizable Rooms Cost */}
+            <div style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: '#FFFFFF', border: '1px solid #CBD5E1' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#334155' }}>
+                  🏨 RESIDENCY ROOMS ({selectedRoomNumbers.length} Selected)
+                </span>
+                {selectedRoomNumbers.length > 0 && (
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#1D4ED8' }}>
+                    Rooms: {selectedRoomNumbers.join(', ')}
+                  </span>
+                )}
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '10px', maxHeight: '110px', overflowY: 'auto' }}>
+                {residencyRooms.map(room => {
+                  const selected = selectedRoomIds.includes(room.id);
+                  return (
+                    <button
+                      key={room.id}
+                      type="button"
+                      onClick={() => toggleRoomSelection(room.id)}
+                      title={`${room.type} (₹${room.price})`}
+                      style={{
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        border: selected ? '1.5px solid #2563EB' : '1px solid #CBD5E1',
+                        backgroundColor: selected ? '#EFF6FF' : '#F8FAFC',
+                        color: selected ? '#1D4ED8' : '#475569',
+                        fontSize: '0.72rem',
+                        fontWeight: selected ? 800 : 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {room.number} (₹{room.price})
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
+                  CUSTOMIZABLE ROOMS COST (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={roomsAmount}
+                  onChange={e => setRoomsAmount(Math.max(0, Number(e.target.value)))}
+                  style={{ width: '100%', padding: '7px 9px', borderRadius: '6px', border: '1px solid #CBD5E1', backgroundColor: '#F8FAFC', fontWeight: 700 }}
                 />
               </div>
             </div>
@@ -798,6 +897,14 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
                       <td style={{ padding: '7px 8px', border: '1px solid #E2E8F0' }}>SV Mahal Hall & {packageName} Base</td>
                       <td style={{ padding: '7px 8px', border: '1px solid #E2E8F0', textAlign: 'right', fontWeight: 700 }}>₹{Number(baseAmount || 0).toLocaleString('en-IN')}</td>
                     </tr>
+                    {(Number(roomsAmount) > 0 || selectedRoomNumbers.length > 0) && (
+                      <tr>
+                        <td style={{ padding: '7px 8px', border: '1px solid #E2E8F0' }}>
+                          Residency Rooms {selectedRoomNumbers.length > 0 ? `(Room No: ${selectedRoomNumbers.join(', ')})` : ''}
+                        </td>
+                        <td style={{ padding: '7px 8px', border: '1px solid #E2E8F0', textAlign: 'right', fontWeight: 700 }}>₹{Number(roomsAmount || 0).toLocaleString('en-IN')}</td>
+                      </tr>
+                    )}
                     {Number(decorAmount) > 0 && (
                       <tr>
                         <td style={{ padding: '7px 8px', border: '1px solid #E2E8F0' }}>Stage Theme Floral Decoration</td>
@@ -846,8 +953,8 @@ export const MahalQuotationModal: React.FC<MahalQuotationModalProps> = ({
                 </div>
 
                 {notes.trim() && (
-                  <div style={{ marginTop: '8px', fontSize: '0.72rem', color: '#475569', backgroundColor: '#F8FAFC', padding: '7px 10px', borderRadius: '6px' }}>
-                    <strong>Note:</strong> {notes}
+                  <div style={{ marginTop: '8px', fontSize: '0.72rem', color: '#92400E', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', padding: '8px 10px', borderRadius: '6px' }}>
+                    <strong>Note (EB & Post-Event Add-ons):</strong> {notes}
                   </div>
                 )}
 
