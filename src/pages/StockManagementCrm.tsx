@@ -31,24 +31,24 @@ const CATEGORY_META: Record<
 > = {
   'Room Amenities': {
     emoji: '🧴',
-    accent: '#38BDF8',
-    bg: 'rgba(56, 189, 248, 0.12)',
-    border: 'rgba(56, 189, 248, 0.3)',
-    subtitle: 'Soap, Shampoo, Comb, Dental Kit...'
+    accent: '#1D4ED8',
+    bg: '#EFF6FF',
+    border: '#BFDBFE',
+    subtitle: 'Soap, Shampoo, Comb, Dental Kit'
   },
   'Cleaning Supplies': {
     emoji: '🧹',
-    accent: '#34D399',
-    bg: 'rgba(52, 211, 153, 0.12)',
-    border: 'rgba(52, 211, 153, 0.3)',
-    subtitle: 'Floor Cleaner, Room Spray, Disinfectant...'
+    accent: '#047857',
+    bg: '#ECFDF5',
+    border: '#A7F3D0',
+    subtitle: 'Floor Cleaner, Room Spray, Disinfectant'
   },
   'Linen & Room Products': {
     emoji: '🛏️',
-    accent: '#FBBF24',
-    bg: 'rgba(251, 191, 36, 0.12)',
-    border: 'rgba(251, 191, 36, 0.3)',
-    subtitle: 'Towels, Pillows, Bedsheets, Blankets...'
+    accent: '#B45309',
+    bg: '#FFFBEB',
+    border: '#FDE68A',
+    subtitle: 'Towels, Pillows, Bedsheets, Blankets'
   }
 };
 
@@ -121,7 +121,10 @@ export const StockManagementCrm: React.FC = () => {
   const openAddModal = (presetCategory?: StockCategory) => {
     setEditingItem(null);
     setName('');
-    setCategory(presetCategory || (activeFilter !== 'ALL' && activeFilter !== 'LOW_STOCK' ? activeFilter : 'Room Amenities'));
+    setCategory(
+      presetCategory ||
+        (activeFilter !== 'ALL' && activeFilter !== 'LOW_STOCK' ? activeFilter : 'Room Amenities')
+    );
     setQuantity(10);
     setMinStock(5);
     setUnitSelect('pcs');
@@ -151,7 +154,7 @@ export const StockManagementCrm: React.FC = () => {
     e.preventDefault();
     const trimmedName = name.trim();
     if (!trimmedName) return;
-    const finalUnit = unitSelect === 'Other' ? (customUnit.trim() || 'units') : unitSelect;
+    const finalUnit = unitSelect === 'Other' ? customUnit.trim() || 'units' : unitSelect;
 
     if (editingItem) {
       updateStockItem({
@@ -184,44 +187,95 @@ export const StockManagementCrm: React.FC = () => {
 
   const getStockStatus = (item: StockItem) => {
     if (item.quantity <= 0) {
-      return { label: 'Out of Stock', color: '#F87171', bg: 'rgba(239, 68, 68, 0.16)', border: 'rgba(239, 68, 68, 0.35)' };
+      return {
+        label: 'Out of Stock',
+        color: '#DC2626',
+        bg: '#FEF2F2',
+        border: '#FECACA',
+        barColor: '#DC2626'
+      };
     }
     if (item.quantity <= item.minStock) {
-      return { label: 'Low Stock', color: '#FBBF24', bg: 'rgba(245, 158, 11, 0.16)', border: 'rgba(245, 158, 11, 0.35)' };
+      return {
+        label: 'Low Stock',
+        color: '#D97706',
+        bg: '#FFFBEB',
+        border: '#FDE68A',
+        barColor: '#F59E0B'
+      };
     }
-    return { label: 'In Stock', color: '#34D399', bg: 'rgba(16, 185, 129, 0.14)', border: 'rgba(16, 185, 129, 0.32)' };
+    return {
+      label: 'In Stock',
+      color: '#059669',
+      bg: '#ECFDF5',
+      border: '#A7F3D0',
+      barColor: '#10B981'
+    };
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', maxWidth: '100%' }}>
-      {/* Header Banner */}
+    <div
+      className="animate-fade-in"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '24px',
+        width: '100%',
+        maxWidth: '100%',
+        fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif"
+      }}
+    >
+      {/* 1. EXECUTIVE LIGHT HEADER (Matching DashboardOverview) */}
       <div
+        className="crm-card-pad"
         style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: '16px',
+          padding: '24px 28px',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
           display: 'flex',
           flexWrap: 'wrap',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          gap: '14px',
-          padding: '20px 22px',
-          borderRadius: '18px',
-          background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.85))',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          boxShadow: '0 12px 32px rgba(0, 0, 0, 0.25)'
+          justifyContent: 'space-between',
+          gap: '20px',
+          minWidth: 0
         }}
       >
         <div>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#FBBF24', marginBottom: '4px' }}>
-            HOUSEKEEPING & ROOM INVENTORY
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: '#EFF6FF',
+                color: '#1D4ED8',
+                padding: '3px 10px',
+                borderRadius: '20px',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                border: '1px solid #BFDBFE',
+                letterSpacing: '0.04em'
+              }}
+            >
+              HOUSEKEEPING & INVENTORY
+            </span>
+            <span style={{ fontSize: '0.75rem', color: '#CBD5E1', fontWeight: 600 }}>•</span>
+            <span style={{ fontSize: '0.78rem', color: '#1E3A8A', fontWeight: 700 }}>
+              Live Store & Room Supplies Control
+            </span>
           </div>
-          <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, color: '#F8FAFC' }}>
+
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 850, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
             📦 Stock & Amenities Management
-          </h2>
-          <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: '#94A3B8' }}>
-            Track Room Amenities, Cleaning Supplies, and Linen & Room Products with live quantities.
+          </h1>
+          <p style={{ fontSize: '0.84rem', color: '#475569', margin: '4px 0 0 0', fontWeight: 500 }}>
+            Manage Room Amenities, Cleaning Supplies, and Linen & Room Products with live quantity tracking.
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => {
@@ -230,79 +284,83 @@ export const StockManagementCrm: React.FC = () => {
               }
             }}
             style={{
+              padding: '10px 16px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #CBD5E1',
+              color: '#1E3A8A',
+              borderRadius: '10px',
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '10px 14px',
-              borderRadius: '10px',
-              border: '1px solid rgba(148, 163, 184, 0.25)',
-              backgroundColor: 'rgba(15, 23, 42, 0.65)',
-              color: '#CBD5E1',
-              fontSize: '0.82rem',
-              fontWeight: 600,
-              cursor: 'pointer'
+              gap: '6px'
             }}
           >
             <RotateCcw size={15} />
-            Restore Defaults
+            <span>Restore Defaults</span>
           </button>
 
           <button
             type="button"
             onClick={() => openAddModal()}
             style={{
+              padding: '11px 20px',
+              backgroundColor: '#2563EB',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '10px',
+              fontWeight: 800,
+              fontSize: '0.84rem',
+              cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              padding: '10px 18px',
-              borderRadius: '10px',
-              border: 'none',
-              background: 'linear-gradient(135deg, #D97706, #F59E0B)',
-              color: '#0F172A',
-              fontSize: '0.86rem',
-              fontWeight: 800,
-              cursor: 'pointer',
-              boxShadow: '0 6px 18px rgba(245, 158, 11, 0.3)'
+              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)'
             }}
           >
             <Plus size={16} />
-            Add Stock Item
+            <span>Add Stock Item</span>
           </button>
         </div>
       </div>
 
-      {/* Dashboard Cards */}
+      {/* 2. DASHBOARD KPI CARDS (Matching DashboardOverview Light Theme) */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-          gap: '14px'
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
+          gap: '16px'
         }}
       >
-        {/* Card 1: Total Stock */}
+        {/* Card 1: Total Stock (Royal Blue Surface like Dashboard Card 1) */}
         <button
           type="button"
           onClick={() => setActiveFilter('ALL')}
           style={{
             textAlign: 'left',
-            padding: '18px',
+            background: 'linear-gradient(135deg, #0A2540 0%, #1E3A8A 100%)',
+            color: '#FFFFFF',
             borderRadius: '16px',
-            border: activeFilter === 'ALL' ? '1.5px solid #D97706' : '1px solid rgba(255, 255, 255, 0.08)',
-            background: activeFilter === 'ALL' ? 'rgba(217, 119, 6, 0.14)' : 'rgba(15, 23, 42, 0.78)',
+            padding: '20px',
+            border: activeFilter === 'ALL' ? '2px solid #2563EB' : '1px solid #1E3A8A',
+            boxShadow: '0 6px 18px rgba(10, 37, 64, 0.18)',
             cursor: 'pointer',
             transition: 'all 0.2s ease'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94A3B8' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#BFDBFE' }}>
               All Stock Items
             </span>
-            <Package size={18} color="#FBBF24" />
+            <div style={{ width: '34px', height: '34px', borderRadius: '10px', backgroundColor: 'rgba(255,255,255,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Package size={18} color="#FFFFFF" />
+            </div>
           </div>
-          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#F8FAFC', lineHeight: 1.1 }}>
-            {stats.totalSkus} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#94A3B8' }}>Items</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 850, color: '#FFFFFF', lineHeight: 1.1 }}>
+            {stats.totalSkus} <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#CBD5E1' }}>Items</span>
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#CBD5E1', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.78rem', color: '#DBEAFE', marginTop: '8px', fontWeight: 600 }}>
             Total Quantity: <strong>{stats.totalUnits.toLocaleString('en-IN')}</strong> units
           </div>
         </button>
@@ -313,24 +371,27 @@ export const StockManagementCrm: React.FC = () => {
           onClick={() => setActiveFilter('Room Amenities')}
           style={{
             textAlign: 'left',
-            padding: '18px',
+            backgroundColor: '#FFFFFF',
             borderRadius: '16px',
-            border: activeFilter === 'Room Amenities' ? '1.5px solid #38BDF8' : '1px solid rgba(255, 255, 255, 0.08)',
-            background: activeFilter === 'Room Amenities' ? 'rgba(56, 189, 248, 0.14)' : 'rgba(15, 23, 42, 0.78)',
+            padding: '20px',
+            border: activeFilter === 'Room Amenities' ? '2px solid #2563EB' : '1px solid #E2E8F0',
+            boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.2s ease'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#38BDF8' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#1D4ED8' }}>
               🧴 Room Amenities
             </span>
-            <Sparkles size={18} color="#38BDF8" />
+            <div style={{ width: '34px', height: '34px', borderRadius: '10px', backgroundColor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Sparkles size={18} color="#2563EB" />
+            </div>
           </div>
-          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#F8FAFC', lineHeight: 1.1 }}>
-            {stats.amenitiesUnits.toLocaleString('en-IN')} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#94A3B8' }}>Qty</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 850, color: '#0F172A', lineHeight: 1.1 }}>
+            {stats.amenitiesUnits.toLocaleString('en-IN')} <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#64748B' }}>Qty</span>
           </div>
-          <div style={{ fontSize: '0.76rem', color: '#94A3B8', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.77rem', color: '#475569', marginTop: '8px', fontWeight: 500 }}>
             {stats.amenitiesCount} items · Soap, Shampoo, Comb
           </div>
         </button>
@@ -341,24 +402,27 @@ export const StockManagementCrm: React.FC = () => {
           onClick={() => setActiveFilter('Cleaning Supplies')}
           style={{
             textAlign: 'left',
-            padding: '18px',
+            backgroundColor: '#FFFFFF',
             borderRadius: '16px',
-            border: activeFilter === 'Cleaning Supplies' ? '1.5px solid #34D399' : '1px solid rgba(255, 255, 255, 0.08)',
-            background: activeFilter === 'Cleaning Supplies' ? 'rgba(52, 211, 153, 0.14)' : 'rgba(15, 23, 42, 0.78)',
+            padding: '20px',
+            border: activeFilter === 'Cleaning Supplies' ? '2px solid #059669' : '1px solid #E2E8F0',
+            boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.2s ease'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#34D399' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#047857' }}>
               🧹 Cleaning Stocks
             </span>
-            <Droplets size={18} color="#34D399" />
+            <div style={{ width: '34px', height: '34px', borderRadius: '10px', backgroundColor: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Droplets size={18} color="#059669" />
+            </div>
           </div>
-          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#F8FAFC', lineHeight: 1.1 }}>
-            {stats.cleaningUnits.toLocaleString('en-IN')} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#94A3B8' }}>Qty</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 850, color: '#0F172A', lineHeight: 1.1 }}>
+            {stats.cleaningUnits.toLocaleString('en-IN')} <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#64748B' }}>Qty</span>
           </div>
-          <div style={{ fontSize: '0.76rem', color: '#94A3B8', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.77rem', color: '#475569', marginTop: '8px', fontWeight: 500 }}>
             {stats.cleaningCount} items · Floor Cleaner, Spray
           </div>
         </button>
@@ -369,24 +433,27 @@ export const StockManagementCrm: React.FC = () => {
           onClick={() => setActiveFilter('Linen & Room Products')}
           style={{
             textAlign: 'left',
-            padding: '18px',
+            backgroundColor: '#FFFFFF',
             borderRadius: '16px',
-            border: activeFilter === 'Linen & Room Products' ? '1.5px solid #FBBF24' : '1px solid rgba(255, 255, 255, 0.08)',
-            background: activeFilter === 'Linen & Room Products' ? 'rgba(251, 191, 36, 0.14)' : 'rgba(15, 23, 42, 0.78)',
+            padding: '20px',
+            border: activeFilter === 'Linen & Room Products' ? '2px solid #D97706' : '1px solid #E2E8F0',
+            boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.2s ease'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#FBBF24' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#B45309' }}>
               🛏️ Linen & Products
             </span>
-            <BedDouble size={18} color="#FBBF24" />
+            <div style={{ width: '34px', height: '34px', borderRadius: '10px', backgroundColor: '#FFFBEB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <BedDouble size={18} color="#D97706" />
+            </div>
           </div>
-          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#F8FAFC', lineHeight: 1.1 }}>
-            {stats.linenUnits.toLocaleString('en-IN')} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#94A3B8' }}>Qty</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 850, color: '#0F172A', lineHeight: 1.1 }}>
+            {stats.linenUnits.toLocaleString('en-IN')} <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#64748B' }}>Qty</span>
           </div>
-          <div style={{ fontSize: '0.76rem', color: '#94A3B8', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.77rem', color: '#475569', marginTop: '8px', fontWeight: 500 }}>
             {stats.linenCount} items · Towel, Pillow, Bedsheet
           </div>
         </button>
@@ -397,40 +464,56 @@ export const StockManagementCrm: React.FC = () => {
           onClick={() => setActiveFilter('LOW_STOCK')}
           style={{
             textAlign: 'left',
-            padding: '18px',
+            backgroundColor: stats.lowStockCount > 0 ? '#FEF2F2' : '#FFFFFF',
             borderRadius: '16px',
+            padding: '20px',
             border:
               activeFilter === 'LOW_STOCK'
-                ? '1.5px solid #F87171'
+                ? '2px solid #DC2626'
                 : stats.lowStockCount > 0
-                  ? '1px solid rgba(248, 113, 113, 0.35)'
-                  : '1px solid rgba(255, 255, 255, 0.08)',
-            background:
-              activeFilter === 'LOW_STOCK'
-                ? 'rgba(239, 68, 68, 0.16)'
-                : stats.lowStockCount > 0
-                  ? 'rgba(239, 68, 68, 0.08)'
-                  : 'rgba(15, 23, 42, 0.78)',
+                  ? '1px solid #FECACA'
+                  : '1px solid #E2E8F0',
+            boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
             cursor: 'pointer',
             transition: 'all 0.2s ease'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: stats.lowStockCount > 0 ? '#F87171' : '#94A3B8' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <span
+              style={{
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                color: stats.lowStockCount > 0 ? '#DC2626' : '#64748B'
+              }}
+            >
               ⚠️ Low Stock Alerts
             </span>
-            <AlertTriangle size={18} color={stats.lowStockCount > 0 ? '#F87171' : '#64748B'} />
+            <div
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '10px',
+                backgroundColor: stats.lowStockCount > 0 ? '#FEE2E2' : '#F1F5F9',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <AlertTriangle size={18} color={stats.lowStockCount > 0 ? '#DC2626' : '#64748B'} />
+            </div>
           </div>
-          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: stats.lowStockCount > 0 ? '#FCA5A5' : '#F8FAFC', lineHeight: 1.1 }}>
-            {stats.lowStockCount} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#94A3B8' }}>Alerts</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 850, color: stats.lowStockCount > 0 ? '#B91C1C' : '#0F172A', lineHeight: 1.1 }}>
+            {stats.lowStockCount} <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#64748B' }}>Alerts</span>
           </div>
-          <div style={{ fontSize: '0.76rem', color: '#94A3B8', marginTop: '6px' }}>
+          <div style={{ fontSize: '0.77rem', color: stats.lowStockCount > 0 ? '#991B1B' : '#475569', marginTop: '8px', fontWeight: 500 }}>
             {stats.lowStockCount > 0 ? 'Tap to view items needing refill' : 'All stock levels healthy'}
           </div>
         </button>
       </div>
 
-      {/* Filter Pills + Search Bar */}
+      {/* 3. FILTER PILLS + SEARCH BAR */}
       <div
         style={{
           display: 'flex',
@@ -438,10 +521,11 @@ export const StockManagementCrm: React.FC = () => {
           justifyContent: 'space-between',
           alignItems: 'center',
           gap: '12px',
-          padding: '14px 16px',
+          padding: '14px 18px',
           borderRadius: '14px',
-          backgroundColor: 'rgba(15, 23, 42, 0.72)',
-          border: '1px solid rgba(255, 255, 255, 0.08)'
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)'
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -461,11 +545,11 @@ export const StockManagementCrm: React.FC = () => {
                 type="button"
                 onClick={() => setActiveFilter(pill.id)}
                 style={{
-                  padding: '7px 14px',
+                  padding: '8px 14px',
                   borderRadius: '9999px',
-                  border: active ? '1px solid #F59E0B' : '1px solid rgba(148, 163, 184, 0.2)',
-                  backgroundColor: active ? 'rgba(245, 158, 11, 0.2)' : 'rgba(30, 41, 59, 0.7)',
-                  color: active ? '#FDE68A' : '#CBD5E1',
+                  border: active ? '1px solid #2563EB' : '1px solid #E2E8F0',
+                  backgroundColor: active ? '#EFF6FF' : '#F8FAFC',
+                  color: active ? '#1D4ED8' : '#475569',
                   fontSize: '0.8rem',
                   fontWeight: active ? 700 : 600,
                   cursor: 'pointer'
@@ -480,7 +564,7 @@ export const StockManagementCrm: React.FC = () => {
         <div style={{ position: 'relative', minWidth: '240px', flex: '1 1 260px', maxWidth: '360px' }}>
           <Search
             size={16}
-            color="#94A3B8"
+            color="#64748B"
             style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
           />
           <input
@@ -492,9 +576,9 @@ export const StockManagementCrm: React.FC = () => {
               width: '100%',
               padding: '9px 12px 9px 36px',
               borderRadius: '10px',
-              border: '1px solid rgba(148, 163, 184, 0.25)',
-              backgroundColor: 'rgba(15, 23, 42, 0.9)',
-              color: '#F8FAFC',
+              border: '1px solid #CBD5E1',
+              backgroundColor: '#F8FAFC',
+              color: '#0F172A',
               fontSize: '0.84rem',
               outline: 'none'
             }}
@@ -502,20 +586,20 @@ export const StockManagementCrm: React.FC = () => {
         </div>
       </div>
 
-      {/* Stock Item Cards Grid */}
+      {/* 4. STOCK ITEM CARDS GRID */}
       {filteredItems.length === 0 ? (
         <div
           style={{
             padding: '48px 20px',
             textAlign: 'center',
             borderRadius: '16px',
-            backgroundColor: 'rgba(15, 23, 42, 0.7)',
-            border: '1px dashed rgba(148, 163, 184, 0.25)',
-            color: '#94A3B8'
+            backgroundColor: '#FFFFFF',
+            border: '1px dashed #CBD5E1',
+            color: '#64748B'
           }}
         >
-          <Package size={36} color="#64748B" style={{ marginBottom: '10px' }} />
-          <div style={{ fontSize: '1rem', fontWeight: 700, color: '#E2E8F0' }}>No matching stock items found</div>
+          <Package size={36} color="#94A3B8" style={{ marginBottom: '10px' }} />
+          <div style={{ fontSize: '1rem', fontWeight: 700, color: '#0F172A' }}>No matching stock items found</div>
           <p style={{ fontSize: '0.84rem', margin: '6px 0 14px' }}>
             Try changing the category filter or add a new stock product.
           </p>
@@ -523,11 +607,11 @@ export const StockManagementCrm: React.FC = () => {
             type="button"
             onClick={() => openAddModal()}
             style={{
-              padding: '9px 16px',
+              padding: '9px 18px',
               borderRadius: '10px',
               border: 'none',
-              backgroundColor: '#F59E0B',
-              color: '#0F172A',
+              backgroundColor: '#2563EB',
+              color: '#FFFFFF',
               fontWeight: 700,
               cursor: 'pointer'
             }}
@@ -540,13 +624,14 @@ export const StockManagementCrm: React.FC = () => {
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-            gap: '14px'
+            gap: '16px'
           }}
         >
           {filteredItems.map(item => {
             const meta = CATEGORY_META[item.category];
             const status = getStockStatus(item);
-            const ratio = item.minStock > 0 ? Math.min(100, Math.round((item.quantity / (item.minStock * 3)) * 100)) : 100;
+            const ratio =
+              item.minStock > 0 ? Math.min(100, Math.round((item.quantity / (item.minStock * 3)) * 100)) : 100;
 
             return (
               <div
@@ -558,11 +643,9 @@ export const StockManagementCrm: React.FC = () => {
                   gap: '14px',
                   padding: '18px',
                   borderRadius: '16px',
-                  backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                  border: item.quantity <= item.minStock
-                    ? '1px solid rgba(248, 113, 113, 0.4)'
-                    : '1px solid rgba(255, 255, 255, 0.08)',
-                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)'
+                  backgroundColor: '#FFFFFF',
+                  border: item.quantity <= item.minStock ? '1.5px solid #FCA5A5' : '1px solid #E2E8F0',
+                  boxShadow: '0 4px 14px rgba(15, 23, 42, 0.04)'
                 }}
               >
                 {/* Top Row: Category + Status */}
@@ -601,48 +684,48 @@ export const StockManagementCrm: React.FC = () => {
 
                 {/* Item Title & Notes */}
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#F8FAFC' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#0F172A' }}>
                     {item.name}
                   </h3>
                   {item.notes && (
-                    <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#94A3B8', lineHeight: 1.4 }}>
+                    <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#64748B', lineHeight: 1.4 }}>
                       {item.notes}
                     </p>
                   )}
                 </div>
 
-                {/* Prominent Quantity Display & Progress */}
+                {/* Quantity Display & Progress */}
                 <div
                   style={{
                     padding: '12px 14px',
                     borderRadius: '12px',
-                    backgroundColor: 'rgba(30, 41, 59, 0.65)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)'
+                    backgroundColor: '#F8FAFC',
+                    border: '1px solid #E2E8F0'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#94A3B8' }}>Available Quantity</span>
+                    <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#475569' }}>Available Quantity</span>
                     <span style={{ fontSize: '1.45rem', fontWeight: 900, color: status.color }}>
                       {item.quantity}{' '}
-                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#CBD5E1' }}>{item.unit}</span>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#475569' }}>{item.unit}</span>
                     </span>
                   </div>
 
-                  <div style={{ width: '100%', height: '6px', borderRadius: '9999px', backgroundColor: 'rgba(15, 23, 42, 0.85)', overflow: 'hidden' }}>
+                  <div style={{ width: '100%', height: '6px', borderRadius: '9999px', backgroundColor: '#E2E8F0', overflow: 'hidden' }}>
                     <div
                       style={{
                         width: `${ratio}%`,
                         height: '100%',
                         borderRadius: '9999px',
-                        backgroundColor: status.color,
+                        backgroundColor: status.barColor,
                         transition: 'width 0.25s ease'
                       }}
                     />
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '0.72rem', color: '#64748B' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '6px', fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>
                     <span>Min Alert: {item.minStock} {item.unit}</span>
-                    <span>By {item.updatedBy || 'Staff'}</span>
+                    <span>Updated by {item.updatedBy || 'Staff'}</span>
                   </div>
                 </div>
 
@@ -656,9 +739,9 @@ export const StockManagementCrm: React.FC = () => {
                       style={{
                         padding: '6px 9px',
                         borderRadius: '8px',
-                        border: '1px solid rgba(148, 163, 184, 0.22)',
-                        backgroundColor: 'rgba(30, 41, 59, 0.85)',
-                        color: '#E2E8F0',
+                        border: '1px solid #CBD5E1',
+                        backgroundColor: '#F8FAFC',
+                        color: '#334155',
                         fontSize: '0.75rem',
                         fontWeight: 700,
                         cursor: 'pointer'
@@ -673,9 +756,9 @@ export const StockManagementCrm: React.FC = () => {
                       style={{
                         padding: '6px 8px',
                         borderRadius: '8px',
-                        border: '1px solid rgba(148, 163, 184, 0.22)',
-                        backgroundColor: 'rgba(30, 41, 59, 0.85)',
-                        color: '#E2E8F0',
+                        border: '1px solid #CBD5E1',
+                        backgroundColor: '#F8FAFC',
+                        color: '#334155',
                         display: 'inline-flex',
                         alignItems: 'center',
                         cursor: 'pointer'
@@ -690,9 +773,9 @@ export const StockManagementCrm: React.FC = () => {
                       style={{
                         padding: '6px 8px',
                         borderRadius: '8px',
-                        border: '1px solid rgba(52, 211, 153, 0.3)',
-                        backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                        color: '#34D399',
+                        border: '1px solid #A7F3D0',
+                        backgroundColor: '#ECFDF5',
+                        color: '#059669',
                         display: 'inline-flex',
                         alignItems: 'center',
                         cursor: 'pointer'
@@ -707,9 +790,9 @@ export const StockManagementCrm: React.FC = () => {
                       style={{
                         padding: '6px 9px',
                         borderRadius: '8px',
-                        border: '1px solid rgba(52, 211, 153, 0.3)',
-                        backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                        color: '#34D399',
+                        border: '1px solid #A7F3D0',
+                        backgroundColor: '#ECFDF5',
+                        color: '#059669',
                         fontSize: '0.75rem',
                         fontWeight: 700,
                         cursor: 'pointer'
@@ -727,9 +810,9 @@ export const StockManagementCrm: React.FC = () => {
                       style={{
                         padding: '7px 10px',
                         borderRadius: '8px',
-                        border: '1px solid rgba(56, 189, 248, 0.3)',
-                        backgroundColor: 'rgba(56, 189, 248, 0.12)',
-                        color: '#38BDF8',
+                        border: '1px solid #BFDBFE',
+                        backgroundColor: '#EFF6FF',
+                        color: '#1D4ED8',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '4px',
@@ -748,9 +831,9 @@ export const StockManagementCrm: React.FC = () => {
                       style={{
                         padding: '7px 9px',
                         borderRadius: '8px',
-                        border: '1px solid rgba(248, 113, 113, 0.3)',
-                        backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                        color: '#F87171',
+                        border: '1px solid #FECACA',
+                        backgroundColor: '#FEF2F2',
+                        color: '#DC2626',
                         display: 'inline-flex',
                         alignItems: 'center',
                         cursor: 'pointer'
@@ -766,7 +849,7 @@ export const StockManagementCrm: React.FC = () => {
         </div>
       )}
 
-      {/* Portaled Add / Edit Modal */}
+      {/* 5. PORTALED LIGHT-THEME ADD / EDIT MODAL */}
       {isModalOpen &&
         createPortal(
           <div
@@ -774,8 +857,8 @@ export const StockManagementCrm: React.FC = () => {
               position: 'fixed',
               inset: 0,
               zIndex: 9999,
-              backgroundColor: 'rgba(2, 6, 23, 0.78)',
-              backdropFilter: 'blur(8px)',
+              backgroundColor: 'rgba(15, 23, 42, 0.55)',
+              backdropFilter: 'blur(4px)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -791,18 +874,18 @@ export const StockManagementCrm: React.FC = () => {
                 maxHeight: '92dvh',
                 overflowY: 'auto',
                 borderRadius: '20px',
-                backgroundColor: '#0F172A',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55)',
-                padding: '22px'
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E2E8F0',
+                boxShadow: '0 24px 60px rgba(15, 23, 42, 0.2)',
+                padding: '24px'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
                 <div>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#FBBF24' }}>
-                    STOCK INVENTORY CRUD
+                  <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#2563EB' }}>
+                    STOCK INVENTORY
                   </div>
-                  <h3 style={{ margin: '2px 0 0', fontSize: '1.2rem', fontWeight: 800, color: '#F8FAFC' }}>
+                  <h3 style={{ margin: '2px 0 0', fontSize: '1.22rem', fontWeight: 800, color: '#0F172A' }}>
                     {editingItem ? 'Edit Stock Product' : 'Add New Stock Product'}
                   </h3>
                 </div>
@@ -813,9 +896,9 @@ export const StockManagementCrm: React.FC = () => {
                     width: '34px',
                     height: '34px',
                     borderRadius: '10px',
-                    border: '1px solid rgba(148, 163, 184, 0.25)',
-                    backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                    color: '#CBD5E1',
+                    border: '1px solid #E2E8F0',
+                    backgroundColor: '#F8FAFC',
+                    color: '#475569',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -828,7 +911,7 @@ export const StockManagementCrm: React.FC = () => {
 
               <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                     Product Name *
                   </label>
                   <input
@@ -841,16 +924,16 @@ export const StockManagementCrm: React.FC = () => {
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      border: '1px solid rgba(148, 163, 184, 0.25)',
-                      backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                      color: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#F8FAFC',
+                      color: '#0F172A',
                       fontSize: '0.88rem'
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                     Stock Category *
                   </label>
                   <select
@@ -860,9 +943,9 @@ export const StockManagementCrm: React.FC = () => {
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      border: '1px solid rgba(148, 163, 184, 0.25)',
-                      backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                      color: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#F8FAFC',
+                      color: '#0F172A',
                       fontSize: '0.88rem'
                     }}
                   >
@@ -876,7 +959,7 @@ export const StockManagementCrm: React.FC = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#CBD5E1', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                       Current Quantity *
                     </label>
                     <input
@@ -889,16 +972,16 @@ export const StockManagementCrm: React.FC = () => {
                         width: '100%',
                         padding: '10px 12px',
                         borderRadius: '10px',
-                        border: '1px solid rgba(148, 163, 184, 0.25)',
-                        backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                        color: '#F8FAFC',
+                        border: '1px solid #CBD5E1',
+                        backgroundColor: '#F8FAFC',
+                        color: '#0F172A',
                         fontSize: '0.88rem'
                       }}
                     />
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#CBD5E1', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                       Min Alert Level *
                     </label>
                     <input
@@ -911,9 +994,9 @@ export const StockManagementCrm: React.FC = () => {
                         width: '100%',
                         padding: '10px 12px',
                         borderRadius: '10px',
-                        border: '1px solid rgba(148, 163, 184, 0.25)',
-                        backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                        color: '#F8FAFC',
+                        border: '1px solid #CBD5E1',
+                        backgroundColor: '#F8FAFC',
+                        color: '#0F172A',
                         fontSize: '0.88rem'
                       }}
                     />
@@ -921,7 +1004,7 @@ export const StockManagementCrm: React.FC = () => {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                     Unit *
                   </label>
                   <select
@@ -931,9 +1014,9 @@ export const StockManagementCrm: React.FC = () => {
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      border: '1px solid rgba(148, 163, 184, 0.25)',
-                      backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                      color: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#F8FAFC',
+                      color: '#0F172A',
                       fontSize: '0.88rem'
                     }}
                   >
@@ -947,7 +1030,7 @@ export const StockManagementCrm: React.FC = () => {
 
                 {unitSelect === 'Other' && (
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#FBBF24', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1D4ED8', marginBottom: '6px' }}>
                       Specify Custom Unit *
                     </label>
                     <input
@@ -960,9 +1043,9 @@ export const StockManagementCrm: React.FC = () => {
                         width: '100%',
                         padding: '10px 12px',
                         borderRadius: '10px',
-                        border: '1px solid rgba(251, 191, 36, 0.45)',
-                        backgroundColor: 'rgba(30, 41, 59, 0.85)',
-                        color: '#F8FAFC',
+                        border: '1px solid #93C5FD',
+                        backgroundColor: '#EFF6FF',
+                        color: '#0F172A',
                         fontSize: '0.88rem'
                       }}
                     />
@@ -970,7 +1053,7 @@ export const StockManagementCrm: React.FC = () => {
                 )}
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                     Notes / Brand Details
                   </label>
                   <textarea
@@ -982,9 +1065,9 @@ export const StockManagementCrm: React.FC = () => {
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '10px',
-                      border: '1px solid rgba(148, 163, 184, 0.25)',
-                      backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                      color: '#F8FAFC',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#F8FAFC',
+                      color: '#0F172A',
                       fontSize: '0.84rem',
                       resize: 'vertical'
                     }}
@@ -998,9 +1081,9 @@ export const StockManagementCrm: React.FC = () => {
                     style={{
                       padding: '10px 16px',
                       borderRadius: '10px',
-                      border: '1px solid rgba(148, 163, 184, 0.25)',
-                      backgroundColor: 'transparent',
-                      color: '#CBD5E1',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#FFFFFF',
+                      color: '#475569',
                       fontWeight: 600,
                       cursor: 'pointer'
                     }}
@@ -1013,10 +1096,11 @@ export const StockManagementCrm: React.FC = () => {
                       padding: '10px 20px',
                       borderRadius: '10px',
                       border: 'none',
-                      background: 'linear-gradient(135deg, #D97706, #F59E0B)',
-                      color: '#0F172A',
+                      backgroundColor: '#2563EB',
+                      color: '#FFFFFF',
                       fontWeight: 800,
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 12px rgba(37, 99, 235, 0.25)'
                     }}
                   >
                     {editingItem ? 'Save Changes' : 'Add Stock Item'}
