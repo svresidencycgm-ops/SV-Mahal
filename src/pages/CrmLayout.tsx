@@ -6,7 +6,7 @@ import {
   Inbox, Users, Bed, Building, IndianRupee, Settings, 
   History, BarChart3, Check, ShieldCheck, Globe,
   Bell, User, Camera, ChevronDown, ChevronRight, Plus, X,
-  DoorOpen, Package
+  DoorOpen, Package, LayoutGrid
 } from 'lucide-react';
 import { OnsiteBookingCrm } from './OnsiteBookingCrm';
 import { MahalOnsiteBookingCrm } from './MahalOnsiteBookingCrm';
@@ -79,17 +79,24 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 1024);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 640);
+  const [isTablet, setIsTablet] = useState(window.innerWidth > 640 && window.innerWidth <= 1024);
   const [isTabletOrMobile, setIsTabletOrMobile] = useState(window.innerWidth <= 1024);
-  
+  const [showTabletTileGrid, setShowTabletTileGrid] = useState(
+    window.innerWidth > 640 && window.innerWidth <= 1024
+  );
+
   useEffect(() => {
     const handleResize = () => {
-      const mobile = window.innerWidth <= 768;
+      const mobile = window.innerWidth <= 640;
+      const tablet = window.innerWidth > 640 && window.innerWidth <= 1024;
       const compact = window.innerWidth <= 1024;
       setIsMobile(mobile);
+      setIsTablet(tablet);
       setIsTabletOrMobile(compact);
       if (compact) setIsSidebarOpen(false);
       else setIsSidebarOpen(true);
+      if (!tablet) setShowTabletTileGrid(false);
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -696,6 +703,32 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
             >
               <Menu size={19} />
             </button>
+
+            {isTablet && (
+              <button
+                type="button"
+                onClick={() => setShowTabletTileGrid(prev => !prev)}
+                style={{
+                  height: '40px',
+                  padding: '0 14px',
+                  borderRadius: '10px',
+                  backgroundColor: showTabletTileGrid ? '#1E3A8A' : '#EFF6FF',
+                  border: '1px solid #BFDBFE',
+                  color: showTabletTileGrid ? '#FFFFFF' : '#1D4ED8',
+                  fontWeight: 800,
+                  fontSize: '0.8rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                  boxShadow: showTabletTileGrid ? '0 4px 12px rgba(30, 58, 138, 0.25)' : 'none'
+                }}
+              >
+                <LayoutGrid size={16} />
+                <span>{showTabletTileGrid ? 'View Page' : 'Menu Tiles'}</span>
+              </button>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
               {!isMobile && (
@@ -1392,8 +1425,215 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
         </header>
 
         {/* Page Content viewport */}
-        <main style={{ padding: isMobile ? '16px' : '28px 32px', flexGrow: 1, backgroundColor: '#F1F5F9', minHeight: 'calc(100vh - 80px)', width: '100%', maxWidth: '1600px', margin: '0 auto', boxSizing: 'border-box' }}>
-          {children}
+        <main style={{ padding: isMobile ? '16px' : isTablet ? '20px' : '28px 32px', flexGrow: 1, backgroundColor: '#F1F5F9', minHeight: 'calc(100vh - 80px)', width: '100%', maxWidth: '1600px', margin: '0 auto', boxSizing: 'border-box' }}>
+          {isTablet && showTabletTileGrid ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '860px', margin: '0 auto' }}>
+              <div
+                style={{
+                  background: 'linear-gradient(135deg, #0A2540 0%, #1E3A8A 100%)',
+                  color: '#FFFFFF',
+                  borderRadius: '16px',
+                  padding: '16px 20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  boxShadow: '0 8px 24px rgba(10, 37, 64, 0.18)'
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.08em', color: '#93C5FD', textTransform: 'uppercase' }}>
+                    {currentUserRole === 'admin' ? 'ADMIN TOUCH DESK' : 'MANAGER TOUCH DESK'}
+                  </div>
+                  <div style={{ fontSize: '1.15rem', fontWeight: 900, marginTop: '2px' }}>
+                    SV RESIDENCY & SV THIRUMANA MAHAL
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsSidebarOpen(true)}
+                  style={{
+                    padding: '9px 14px',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(255,255,255,0.25)',
+                    backgroundColor: 'rgba(255,255,255,0.12)',
+                    color: '#FFFFFF',
+                    fontWeight: 700,
+                    fontSize: '0.78rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Menu size={16} /> Full Sidebar
+                </button>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '14px'
+                }}
+              >
+                {[
+                  {
+                    label: 'CHECK-IN',
+                    sub: 'Walk-In Room Stay',
+                    emoji: '🛎️',
+                    bg: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)',
+                    action: () => {
+                      setOfflineServiceType('room');
+                      setIsOfflineModalOpen(true);
+                    }
+                  },
+                  {
+                    label: 'CHECK-OUT / DOORS',
+                    sub: 'Live Door Matrix',
+                    emoji: '🚪',
+                    bg: 'linear-gradient(135deg, #F43F5E 0%, #DC2626 100%)',
+                    action: () => {
+                      setView('crm/door-matrix');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'ALL ROOMS',
+                    sub: `Room Status (${rooms.length})`,
+                    emoji: '🛏️',
+                    bg: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)',
+                    action: () => {
+                      setView('crm/rooms');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'SETTINGS',
+                    sub: 'System Controls',
+                    emoji: '⚙️',
+                    bg: 'linear-gradient(135deg, #94A3B8 0%, #64748B 100%)',
+                    action: () => {
+                      setView('crm/settings');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'HALL BOOKING',
+                    sub: 'SV Mahal Walk-In',
+                    emoji: '🏛️',
+                    bg: 'linear-gradient(135deg, #D946EF 0%, #9333EA 100%)',
+                    action: () => {
+                      setOfflineServiceType('mahal');
+                      setIsOfflineModalOpen(true);
+                    }
+                  },
+                  {
+                    label: currentUserRole === 'admin' ? 'ACCOUNTS' : 'BOOKINGS DESK',
+                    sub: currentUserRole === 'admin' ? 'Cash Flow & Bills' : 'Front Desk Stays',
+                    emoji: '💰',
+                    bg: 'linear-gradient(135deg, #38BDF8 0%, #0284C7 100%)',
+                    action: () => {
+                      setView(currentUserRole === 'admin' ? 'crm/finance' : 'crm/bookings?service=room&source=offline');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'REPORTS',
+                    sub: 'Analytics & Daily',
+                    emoji: '📈',
+                    bg: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
+                    action: () => {
+                      setView('crm/reports');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'GUESTS & WISHES',
+                    sub: 'Profiles & WhatsApp',
+                    emoji: '💬',
+                    bg: 'linear-gradient(135deg, #A855F7 0%, #7C3AED 100%)',
+                    action: () => {
+                      setView('crm/customers');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'STOCK MANAGEMENT',
+                    sub: 'Amenities & Linen',
+                    emoji: '📦',
+                    bg: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
+                    action: () => {
+                      setView('crm/stock');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'ONLINE APPROVALS',
+                    sub: 'Requests & Quotations',
+                    emoji: '✅',
+                    bg: 'linear-gradient(135deg, #818CF8 0%, #4F46E5 100%)',
+                    action: () => {
+                      setView('crm/online-requests');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'MAHAL BOOKINGS',
+                    sub: 'Mandapam Roster',
+                    emoji: '💍',
+                    bg: 'linear-gradient(135deg, #F472B6 0%, #DB2777 100%)',
+                    action: () => {
+                      setView('crm/bookings?service=mahal&source=offline');
+                      setShowTabletTileGrid(false);
+                    }
+                  },
+                  {
+                    label: 'DASHBOARD',
+                    sub: 'Calendar & Overview',
+                    emoji: '📊',
+                    bg: 'linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%)',
+                    action: () => {
+                      setView('crm/overview');
+                      setShowTabletTileGrid(false);
+                    }
+                  }
+                ].map(tile => (
+                  <button
+                    key={tile.label}
+                    type="button"
+                    onClick={tile.action}
+                    style={{
+                      background: tile.bg,
+                      color: '#FFFFFF',
+                      border: 'none',
+                      borderRadius: '18px',
+                      minHeight: '132px',
+                      padding: '18px 14px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      cursor: 'pointer',
+                      boxShadow: '0 8px 20px rgba(15, 23, 42, 0.14)',
+                      transition: 'transform 0.15s ease'
+                    }}
+                  >
+                    <span style={{ fontSize: '2.1rem', lineHeight: 1 }}>{tile.emoji}</span>
+                    <span style={{ fontSize: '0.96rem', fontWeight: 900, letterSpacing: '0.03em', textAlign: 'center' }}>
+                      {tile.label}
+                    </span>
+                    <span style={{ fontSize: '0.74rem', fontWeight: 600, opacity: 0.9, textAlign: 'center' }}>
+                      {tile.sub}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
 
