@@ -662,8 +662,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: isMobile ? '10px 14px' : '12px 32px',
-            gap: isMobile ? '10px' : '24px',
+            padding: isMobile ? '10px 14px' : isTablet ? '10px 18px' : '12px 32px',
+            gap: isMobile ? '10px' : isTablet ? '12px' : '24px',
             position: 'sticky',
             top: 0,
             zIndex: 90,
@@ -671,7 +671,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
           }}
         >
           {/* Left: Menu toggle & Hierarchy Breadcrumb */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '10px' : '16px', minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '10px' : isTablet ? '10px' : '16px', minWidth: 0, flex: '1 1 auto', overflow: 'hidden' }}>
             <button
               type="button"
               aria-label="Toggle navigation menu"
@@ -730,8 +730,8 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
               </button>
             )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-              {!isMobile && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, overflow: 'hidden' }}>
+              {!isTabletOrMobile && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748B' }}>
                   <span>{getPageBreadcrumb(currentView).category}</span>
                   <span
@@ -754,7 +754,7 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
                 </div>
               )}
               <h1 style={{
-                fontSize: isMobile ? '1.05rem' : '1.3rem',
+                fontSize: isMobile ? '1.02rem' : isTablet ? '1.08rem' : '1.3rem',
                 fontWeight: 850,
                 color: '#0F172A',
                 margin: 0,
@@ -769,8 +769,9 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
             </div>
           </div>
 
-          {/* Center: Interactive Omnisearch bar */}
-          <div ref={searchRef} style={{ position: 'relative', width: 'clamp(200px, 20vw, 340px)', flexShrink: 1 }} className="desktop-only">
+          {/* Center: Interactive Omnisearch bar (Desktop > 1024px) */}
+          {!isTabletOrMobile && (
+          <div ref={searchRef} style={{ position: 'relative', width: 'clamp(200px, 20vw, 340px)', flexShrink: 1 }}>
             <div
               style={{
                 display: 'flex',
@@ -869,9 +870,10 @@ export const CrmLayout: React.FC<CrmLayoutProps> = ({ children }) => {
               </div>
             )}
           </div>
+          )}
 
           {/* Right Action Controls: Quick Check-In + Alerts Bell + Language Switch + User Profile */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '14px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: isTabletOrMobile ? '8px' : '14px', flexShrink: 0 }}>
             
             {/* 1. Quick Room Check-In Action Button */}
             <button
